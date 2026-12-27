@@ -60,11 +60,14 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - `python3 tools/paperdoll.py` cuts the layers and builds the idle strips (8 frames). Motion is made in code: every
   layer follows the same offsets, so no per-frame generations. Play and swap gear at `/tools/paperdoll.html`.
 - Swords: Lexi's pencil sketches, cleaned to line art, then `edit_image_pixen` (1 generation each). The Oath line
-  (Rusted Blade, Knight's Sword, Dawnbreaker, Oathkeeper) is in `art/weapons/oath-line/` at 256, point up-right.
+  (Rusted Blade, Knight's Sword, Oathkeeper, Dawnbreaker; last two swapped 2026-12-27) is in `art/weapons/oath-line/` at 256, point up-right.
   `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
 - Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
 - Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
-- To do: shield layer; match the armor to the current Knight's colors; try an attack.
+- Slash: `python3 tools/paperdoll_slash.py` (after `paperdoll.py`) builds 10 frames at 192x128. The back arm is cut off
+  and posed by joint angles in `FRAMES`; the upper arm is drawn in code. The game shows 128-wide hero frames, so
+  wide frames need support in `src/` before this can go in.
+- To do: shield layer; match the armor to the current Knight's colors; wire into the game if Lexi likes the motion.
 
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock

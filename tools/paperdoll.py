@@ -108,7 +108,7 @@ def sway(a, t):
         if y + dy < N: o[y + dy] = np.roll(a[y], dx, 0)
     return o
 
-SWORDS = ['rusted-blade', 'knights-sword', 'dawnbreaker', 'oathkeeper']
+SWORDS = ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker']
 SWORD_SCALE, HAND = .24, (43, 83)     # HAND = centre of the back fist (x, y)
 GRIP = .17                            # how far along the sword, from the pommel, the fist holds it
 
