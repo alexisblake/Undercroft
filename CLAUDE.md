@@ -112,6 +112,13 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   Classes unlock by beating the game in different settings.
 - Floor rules: Floor 2 Rising Tide (+1 enemy attack from turn 4), Floor 3 Falling Stone.
 
+## Art order (decided 2026-12-27)
+1. Finish the Knight's swords: the Bulwark line (Iron Broadsword, Warden's Blade, Bastion Edge, Aegis Brand), then the Riposte
+   line (Dueling Saber, Riposte Blade, Mirror Edge, Skypiercer). Each form = sword art (1 generation) + a full set (19), so
+   about 80 a line and 160 for both, plus redos. Follow the recipe under "Knight looks and paper doll".
+2. Monsters in one consistent style, starting with the ones that still use placeholder art (Floors 3 and 4, the Choirmaster).
+3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
+
 ## Open threads
 - Choirmaster: Lexi is making a new sheet. Floor 3 and Floor 4 enemies still use placeholder art.
 - Rogue: customizer colors don't recolor yet (hair and hood are close navy shades); no shout row for Strength/Focus.
@@ -119,8 +126,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
 - Card art spec: 96×40 (or 32×32 icons) in a 100×44 window on 116×162 cards; lock shop cards to 1× or 2× if painted.
 - The old balance simulator was lost in a workspace reset; rebuild it as `tests/sim` when tuning next.
-- Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Site connected; confirm previews appear on
-  the first PR, then retire the claude.ai artifact as the playtest link.
+- Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Previews confirmed working
+  on PR 3 (2026-12-27); the claude.ai artifact can be retired as the playtest link.
 - Repo visibility (decided 2026-11-10): public for now, since the game is mainly for Lexi; this makes branch
   protection free. If we decide to launch, switch to private + GitHub Pro. Everything in the repo, notes and
   history included, is publicly readable until then.
