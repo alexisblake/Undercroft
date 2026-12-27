@@ -62,6 +62,11 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Swords: Lexi's pencil sketches, cleaned to line art, then `edit_image_pixen` (1 generation each). The Oath line
   (Rusted Blade, Knight's Sword, Oathkeeper, Dawnbreaker; last two swapped 2026-12-27) is in `art/weapons/oath-line/` at 256, point up-right.
   `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
+- The Bulwark line (Iron Broadsword, Warden's Broadsword, Truthteller, The Last Bastion; renamed 2026-12-27) is in
+  `art/weapons/bulwark-line/`, same format. Sketches were traced as symmetric shapes with flat colors, shaded with Pixen
+  (4 generations), then blades and tip facets were corrected by hand. Green gems mark this line (Oath is blue and gold).
+- **Bulwark is wielded with two hands and no shield** (decided 2026-12-27). It needs its own starting still (shield removed,
+  both hands on the grip) before animating; `paperdoll_look.py` and the shield prompts (guard) don't apply as they are.
 - Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
 - Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
 - Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The game would swap
@@ -113,7 +118,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Floor rules: Floor 2 Rising Tide (+1 enemy attack from turn 4), Floor 3 Falling Stone.
 
 ## Art order (decided 2026-12-27)
-1. Finish the Knight's swords: the Bulwark line (Iron Broadsword, Warden's Blade, Bastion Edge, Aegis Brand), then the Riposte
+1. Finish the Knight's swords: the Bulwark line (Iron Broadsword, Warden's Broadsword, Truthteller, The Last Bastion), then the Riposte
    line (Dueling Saber, Riposte Blade, Mirror Edge, Skypiercer). Each form = sword art (1 generation) + a full set (19), so
    about 80 a line and 160 for both, plus redos. Follow the recipe under "Knight looks and paper doll".
 2. Monsters in one consistent style, starting with the ones that still use placeholder art (Floors 3 and 4, the Choirmaster).
