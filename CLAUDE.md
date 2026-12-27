@@ -64,13 +64,14 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
 - The Bulwark line (Iron Broadsword, Warden's Broadsword, Truthteller, The Last Bastion; renamed 2026-12-27) is in
   `art/weapons/bulwark-line/`, same format. Sketches were traced as symmetric shapes with flat colors, shaded with Pixen
-  (4 generations), then blades and tip facets were corrected by hand. Green marks this line (Oath is blue).
+  (4 generations), corrected by hand, then given a final Pixen pass each so the shading
+  matches (decided 2026-12-27). Pixen drops thin facet lines and soft fades: darken those lines in the input first. Green marks this line (Oath is blue).
   Decided 2026-12-27: Truthteller and The Last Bastion both have the open green eye, the same gold and navy grips; The Last
   Bastion's gold base fades up the blade into Truthteller's silver, and its grip is two wraps longer than sketched so both
   fists fit.
 - **Bulwark is wielded with two hands and no shield** (decided 2026-12-27). Starting still:
-  `looks/twohand-iron-broadsword.png` (10 generations: `tools/twohand_pose.py` guide, then `edit_image` for the arms; waiting
-  for Lexi's approval). `paperdoll_look.py` and the shield prompts (guard) don't apply as they are.
+  `looks/twohand-iron-broadsword.png` (10 generations: `tools/twohand_pose.py` guide, then `edit_image` for the arms; the
+  final sword was then placed back in by code). `paperdoll_look.py` and the shield prompts (guard) don't apply as they are.
 - Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
 - Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
 - Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The game would swap
