@@ -19,15 +19,21 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}
 <div class="row" data-k="armor"><button data-v="armor">Navy armor</button><button data-v="">No armor</button></div>
 <div class="row" data-k="sword"><button data-v="rusted-blade">Rusted Blade</button><button data-v="knights-sword">Knight’s Sword</button><button data-v="oathkeeper">Oathkeeper</button><button data-v="dawnbreaker">Dawnbreaker</button><button data-v="">No sword</button></div>
 <div class="row"><button id="play">Pause</button><button id="step">Next frame</button><label>Speed <input id="ms" type="range" min="60" max="260" value="130"> <span id="msv">130</span> ms a frame</label></div>
-<h2>PixelLab slash test</h2>
-<div class="stage" id="slashes">
-<figure><canvas width="128" height="128" data-s="looks/original-rusted-blade-slash"></canvas><figcaption>Original Knight with the Rusted Blade</figcaption></figure>
-<figure><canvas width="128" height="128" data-s="now"></canvas><figcaption>Current Knight in game</figcaption></figure>
+<h2>Rusted Blade set (PixelLab), next to the current Knight</h2>
+<div class="row" id="moves"><button data-m="idle">Idle</button><button data-m="slash">Slash</button><button data-m="guard">Guard</button><button data-m="hurt">Hurt</button></div>
+<div class="stage" id="set">
+<figure><canvas width="128" height="128"></canvas><figcaption>New: Rusted Blade</figcaption></figure>
+<figure><canvas width="128" height="128"></canvas><figcaption>Current Knight in game</figcaption></figure>
 </div>
 <script>
-// slashes play at 70 ms a frame, as in the game, then rest for a moment and repeat
-for(const c of document.querySelectorAll('#slashes canvas')){const i=new Image,x=c.getContext('2d');i.src='../art/heroes/'+(c.dataset.s==='now'?'knight/atk':'knight-paperdoll/'+c.dataset.s)+'.png';
-  i.onload=()=>setInterval(()=>{const f=Math.min(Math.floor(performance.now()/70)%24,i.width/128-1);x.clearRect(0,0,128,128);x.drawImage(i,f*128,0,128,128,0,0,128,128)},35)}
+// a move plays once at game speed, then both return to idle
+{const H='../art/heroes/',MS={idle:130,slash:70,guard:80,hurt:70},P={};let m='idle',t0=performance.now();
+for(const k in MS)P[k]=[H+'knight-paperdoll/looks/original-rusted-blade-'+k+'.png',H+'knight/'+(k==='slash'?'atk':k)+'.png'].map(u=>{const i=new Image;i.src=u;return i});
+document.querySelectorAll('#moves button').forEach(b=>b.onclick=()=>{m=b.dataset.m;t0=performance.now()});
+const cs=[...document.querySelectorAll('#set canvas')];
+requestAnimationFrame(function go(now){const e=Math.max(0,now-t0);if(m!=='idle'&&e>1100){m='idle';t0=now}
+  cs.forEach((c,i)=>{let img=P[m][i],f=Math.floor(e/MS[m]);const n=img.width/128;if(!n)return;if(m!=='idle'&&f>=n){img=P.idle[i];f=0}const x=c.getContext('2d');x.clearRect(0,0,128,128);x.drawImage(img,(f%(img.width/128))*128,0,128,128,0,0,128,128)});
+  document.querySelectorAll('#moves button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));requestAnimationFrame(go)})}
 </script>
 <script>
 const A='../art/heroes/',SRC={now:A+'knight/idle.png'};
