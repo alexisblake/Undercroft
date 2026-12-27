@@ -79,11 +79,11 @@ function weaponLook(k){
   return ((WEAPON_SETS[k]||{})[id]||[])[inRun?run.wtier:tierOf(wxp(k,id))]||'base';
 }
 /* Which pixels are hair and skin, per set (made by tools/color_mask.py): one row per animation.
-   255 = hair, 64 = skin, 128 = never recolored (hair outline, eyes), 0 = the outfit color may apply.
+   255 = hair, 64 = skin, 32 = cloth in an odd shade, 128 = never recolored (outlines, eyes), 0 = the outfit color may apply.
    Her cloth, sword and slash trail share shades with her hair and skin, so shade alone can't tell them apart. */
 const MASK_ROWS=['idle','breathe','spin','atk','guard','hurt','yell','win','dead','fire','thorn','eye','heal'];
 for(const f in ART.runaway.sets)ART.runaway.sets[f].idle.mask=`art/heroes/knight/${f==='base'?'':f+'/'}color-mask.png`;
-const MASK_REF={hair:.84,skin:.87};   // lightness of her main hair and skin shades: these become the chosen color, the rest shade around them
+const MASK_REF={hair:.84,skin:.87,outfit:.28};   // lightness of her main hair and skin shades: these become the chosen color, the rest shade around them
 const KNIGHT_CHIBI='art/heroes/knight/chibi.png';
 const artImg={};
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;
@@ -111,12 +111,12 @@ function artURL(k,look,an){
     if(artImg[ik].mk){x.clearRect(0,0,c.width,c.height);x.drawImage(artImg[ik].mk,0,-A0.h*MASK_ROWS.indexOf(set[an]?an:'idle'));mask=x.getImageData(0,0,c.width,c.height).data;}
     const cls=new Array(a.length/4),sum={},cnt={};
     for(let i=0;i<a.length;i+=4){if(a[i+3]<20)continue;const [h,s,l]=rgb2hsl(a[i],a[i+1],a[i+2]);let q=A.cls(h,s,l);
-      if(mask)q=mask[i]>200?'hair':mask[i]>100?null:mask[i]>40?'skin':q==='outfit'?q:null;
+      if(mask)q=mask[i]>200?'hair':mask[i]>100?null:mask[i]>40?'skin':mask[i]>20||q==='outfit'?'outfit':null;
       if(q&&tgt[q]){cls[i/4]=[q,l,h];sum[q]=(sum[q]||0)+l;cnt[q]=(cnt[q]||0)+1;}}
     for(let i=0;i<a.length;i+=4){const q=cls[i/4];if(!q)continue;const T=tgt[q[0]],ref=sum[q[0]]/cnt[q[0]];
       let nl=q[1]+(T[2]-ref)*.9;
       const mr=mask&&MASK_REF[q[0]];if(mr){const mid=mr+(T[2]-mr)*.9;nl=q[1]<mr?mid*Math.pow(q[1]/mr,1.3):mid+(q[1]-mr)*.9;}   // shadows scale, so dark colors keep their strands
-      nl=Math.max(0,Math.min(1,nl));const pale=mask&&q[0]==='hair'&&T[2]>.85&&q[1]<mr;   // near-white hair gets soft shadows, not neon ones
+      nl=Math.max(0,Math.min(1,nl));const pale=mask&&q[0]!=='skin'&&T[2]>.85&&q[1]<mr;   // near-white hair and cloth get soft shadows, not neon ones
       const blush=mask&&q[0]==='skin'?Math.max(-5,Math.min(0,(q[2]>180?q[2]-360:q[2])-24)):0;   // cheeks stay a little rosier than the rest
       const [r,g,b]=hsl2rgb((T[0]+blush+360)%360,Math.max(pale?Math.min(T[1],.3):mask&&q[0]==='skin'?T[1]*Math.min(1,Math.pow(q[1]/MASK_REF.skin,2.5)):T[1],.05),nl);a[i]=r;a[i+1]=g;a[i+2]=b;}
     x.putImageData(d,0,0);IMG[key]=c.toDataURL();return IMG[key];

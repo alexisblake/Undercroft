@@ -7,7 +7,7 @@
                                               # green = hair shade that is not hair
 
 Writes <set>/color-mask.png: one row per animation (order: ANIMS, same as MASK_ROWS in src/art.js), one 128px cell per frame.
-Values: 255 = hair, 64 = skin, 128 = never recolor (hair outline, eyes), 0 = the outfit color may apply.
+Values: 255 = hair, 64 = skin, 32 = cloth in an odd shade, 128 = never recolor (outlines, eyes), 0 = the outfit color may apply.
 It also lists frames where PixelLab swapped a hair shade and a skin shade; those need fixing in the art itself.
 Shades find the candidates; position rules drop the cloth and sword. Look at the preview after every new set, and add
 what the rules get wrong to FIX.
@@ -47,6 +47,8 @@ SKIN = {
     ('base', 'dead', 4): [(62, 93, 84, 104), (55, 88, 61, 98), (46, 108, 58, 118), (36, 102, 44, 110)],
     ('base', 'dead', 5): [(68, 98, 76, 108), (50, 110, 60, 118), (70, 107, 96, 114)],
 }
+# boxes that are never skin: her white skirt cloth, drawn in a peach shade
+NOSKIN = {('oathkeeper', 'dead', 3): [(66, 104, 72, 118)], ('oathkeeper', 'dead', 4): [(66, 110, 72, 118)]}
 # (set, animation): flat shades of the slash trail and its shadow, never hair
 TRAIL = {('base', 'atk'): [(215, 210, 224), (169, 161, 191), (130, 119, 150)], ('dawnbreaker', 'atk'): [(182, 173, 197)]}
 
@@ -135,7 +137,7 @@ def mask(a, key):
     skin = np.zeros_like(m); swaps = []
     for p in patches(core):
         ring = np.zeros_like(m); ring[tuple(p.T)] = 1; ring = grow(ring, 1) & ~ring
-        if hair[ring].mean() > .6: swaps.append(('skin shade in hair', p)); hair[tuple(p.T)] = 1
+        if hair[ring].mean() > .6 and key[1] != 'spin': swaps.append(('skin shade in hair', p)); hair[tuple(p.T)] = 1
         elif len(p) >= 2: skin[tuple(p.T)] = 1
     soft = (hh >= -28) & (hh <= 27.5) & (s >= .13) & (l > .52) & ~((s > .95) & (l < .7)) & on & ~hair & ~white
     for x0, y0, x1, y1 in SKIN.get(key, []):
@@ -168,7 +170,60 @@ def mask(a, key):
         iris = eyes & grow(steel & (h > 205), 1); beside = grow(iris, 3)
         for p in patches(hair):
             if len(p) < 26 and beside[tuple(p.T)].mean() > .5 and np.ptp(p[:, 0]) < 9: hair[tuple(p.T)] = 0; keep[tuple(p.T)] = 1
-    out = np.zeros((C, C), np.uint8); out[line] = 128; out[skin] = 64; out[eyes | keep] = 128; out[hair] = 255
+    # leftovers in and around the face: blends between skin and hair, and stray specks, belong to the skin
+    face = np.zeros_like(m); fy = (0, 0)
+    if F and len(F[0]) >= 30:
+        face[max(y0 - 5, 0):y1 + 4, max(x0 - 2, 0):x1 + 3] = 1
+        iris_near = grow(eyes & grow(steel & (h > 205), 1), 3)
+        pale = (l > .74) & (s < .5) & (iris_near | grow(white, 1))      # whites of the eyes, teeth
+        gold = (hh >= 28) & (hh <= 45) & (s > .5) & (l < .72)
+        mouth = (hh >= -20) & (hh <= 20) & (s > .3) & (l < .62)
+        warm = (hh >= -75) & (hh <= 36) & (l > .42) & (l < .93) & ~gold & ~mouth & ~steel & ~white & ~pale & on
+        for p in patches(face & (hh >= 5) & (hh <= 30) & (s > .35) & (l > .6) & (l < .9) & on & ~skin & ~gold):   # forehead showing between the bangs
+            t = tuple(p.T)
+            if len(p) < 10 and grow(skin, 3)[t].any() and p[:, 0].mean() < np.median(f[:, 0]) and p[:, 1].min() > x0 + 6: skin[t] = 1; hair[t] = 0
+        for _ in range(2): skin |= face & grow(skin, 1) & warm & ~hair & ~eyes
+        for p in patches(face & on & ~skin & ~eyes & (l > .5) & ~iris_near & ~pale):   # specks shut in by skin
+            t = tuple(p.T); ring = np.zeros_like(m); ring[t] = 1; ring = grow(ring, 1) & ~ring
+            if len(p) <= (9 if gold[t].all() else 3) and skin[ring].mean() > .5: skin[t] = 1; hair[t] = 0; keep[t] = 0
+    if key[1] == 'spin':          # seen from behind: the neck
+        for p in patches((hh >= 5) & (hh <= 26) & (s > .35) & (l > .7) & (l < .92) & on & ~skin):
+            if len(p) > 3: skin[tuple(p.T)] = 1; hair[tuple(p.T)] = 0
+    legs = grow(skin, 1) & ~face & (hh >= -40) & (hh <= 27) & (s > .2) & (l > .5) & on & ~hair & ~white & ~steel
+    skin |= legs
+    for x0_, y0_, x1_, y1_ in NOSKIN.get(key, []): skin[y0_:y1_ + 1, x0_:x1_ + 1] = 0
+    # her skirt cloth: skin patches shut in by cream and gold instead of navy
+    cream = on & ~hair & (((l > .8) & (s < .5)) | ((hh >= 28) & (hh <= 45) & (s > .4)))
+    for p in patches(skin & ~face):
+        t = tuple(p.T); ring = np.zeros_like(m); ring[t] = 1; ring = grow(ring, 1) & ~ring
+        if key not in SKIN and key[1] != 'spin' and len(p) < 40 and cream[ring].mean() > .6: skin[t] = 0
+    if key[1] in ('fire', 'eye', 'heal'):      # pale edges of a flame or glow, away from the body
+        glow = on & (((hh >= 8) & (hh <= 60) & (s > .85) & (l > .45) & (l < .8)) | white | (l > .93))
+        for p in patches(skin & ~face):
+            t = tuple(p.T); ring = np.zeros_like(m); ring[t] = 1; ring = grow(ring, 1) & ~ring
+            if glow[ring].mean() > .3 and (navy | hair)[ring].mean() < .25: skin[t] = 0
+    if face.any():
+        teeth = face & grow(white, 1) & (l > .85) & (s < .5) & ~iris_near; skin &= ~teeth
+        for p in patches(keep & ~iris_near & ~grow(white, 1)): keep[tuple(p.T)] = 0; skin[tuple(p.T)] = 1    # not beside an eye: a stray streak
+    lone = on & ~skin & ~white & (l > .7) & (near(skin, 1) > 6); skin |= lone; hair &= ~lone; keep &= ~lone
+    # outlines are never cloth: the dark rim of the figure, navy beside hair, and loose navy specks (sword edge, hair tips)
+    ink = (h >= 215) & (h <= 262) & (l < .45) & on & ~hair & ~skin & ~eyes
+    rim = ink & grow(~on, 1) & (l < .27)
+    cloth = ink & ~rim & (l > .15)
+    body = cloth & (near(cloth, 1) >= 4)
+    for p in patches(body):
+        if len(p) < 7: body[tuple(p.T)] = 0
+    body = grow(body, 1) & cloth
+    for p in patches(body):          # small loose bits at a hair tip or in the air
+        ring = np.zeros_like(m); ring[tuple(p.T)] = 1; ring = grow(ring, 2) & ~ring
+        if len(p) < 40 and (hair[ring].mean() > .3 or (~on)[ring].mean() > .45): body[tuple(p.T)] = 0
+    line |= rim | (ink & touch & ~(body & (near(cloth, 2) >= 11))) | (ink & ~grow(body, 1))
+    more = np.zeros_like(m)          # the older strips have cloth shades outside the usual navy: closed in by cloth, they are cloth
+    if key[0] == 'base':
+        blue = (h >= 212) & (h <= 285) & (s > .12) & (l > .15) & (l < (.68 if key[1] == 'dead' else .5)) & on & ~hair & ~skin & ~eyes & ~line
+        full = body | more
+        for _ in range(4): more |= blue & ~full & (near(full, 1) >= 3); full = body | more
+    out = np.zeros((C, C), np.uint8); out[more] = 32; out[line] = 128; out[skin] = 64; out[eyes | keep] = 128; out[hair] = 255
     return out, m, swaps
 
 

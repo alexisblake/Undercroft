@@ -87,6 +87,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Custom colors (fixed 2026-12-27): her cloth, sword and slash trail share shades with her hair and skin, so each set has
   a `color-mask.png` that marks hair, skin and eyes pixel by pixel. After adding or changing any Knight strip run
   `python3 tools/color_mask.py <form> --preview DIR`, look at the preview, and correct frames in `FIX`/`KEEP` in that file.
+  Outfit colors never touch outlines (dark rim, navy beside hair, sword edge); dark cloth shades stay dark (`MASK_REF` in
+  `src/art.js`). Check new strips with the darkest skin and a bright outfit (orange, Pearl): both show stray pixels best.
   It also lists hair/skin shades PixelLab may have swapped; look at those frames and fix real ones in the strip.
 - New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
   and compare her proportions with the original before animating.

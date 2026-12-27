@@ -90,6 +90,12 @@ async def main():
               const [a,W]=await px(set[an].src),[b]=await px(u),row=MASK_ROWS.indexOf(an);let leak=0,miss=0,hairN=0;
               for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,isHair=m[((row*128+y)*mw+x)*4]>200;if(a[i+3]<200)continue;
                 const same=a[i]===b[i]&&a[i+1]===b[i+1]&&a[i+2]===b[i+2];if(isHair){hairN++;if(same||b[i]<=b[i+2])miss++;}else if(!same)leak++;}
+              // the dark rim of the figure is outline, never cloth; and no pale specks left inside the skin
+              let rim=0,speck=0;const mv=(x,y)=>m[((row*128+y)*mw+x)*4],al=(x,y)=>a[(y*W+x)*4+3];
+              for(let y=1;y<127;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4;if(a[i+3]<200||x%128<1||x%128>126)continue;const [h,s,l]=rgb2hsl(a[i],a[i+1],a[i+2]),v=mv(x,y);
+                if((v<40)&&h>=222&&h<=255&&s>.25&&l>.1&&l<.26&&[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>al(x+p,y+q)<128))rim++;
+                if(v<64&&l>.7&&l<.95){let k=0;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)if((p||q)&&mv(x+p,y+q)===64)k++;if(k>6)speck++;}}
+              if(rim||speck>1)bad.push([w+t,an,'outline',rim,'specks',speck]);
               n++;if(row<0||leak||miss>hairN*.01||hairN<800)bad.push([w+t,an,leak,miss,hairN]);}
           // skin and outfit: they color their own pixels, and never the eyes or each other's
             for(const [look,want] of [[{skin:4},v=>v>40&&v<100],[{outfit:4},v=>v<40]]){let u;for(let i=0;i<300&&!(u=artURL('runaway',look,'idle')).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
