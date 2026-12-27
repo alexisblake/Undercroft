@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knight paper doll: idle test</title>
+<style>
+body{margin:0;padding:24px;background:#1d1a2b;color:#e9e4f2;font:16px/1.4 system-ui,sans-serif;text-align:center}
+.stage{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+figure{margin:0}canvas{width:min(384px,86vw);image-rendering:pixelated;background:#46505e;border-radius:8px;display:block}
+figcaption{margin-top:8px}
+.row{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+button{min-height:44px;padding:0 16px;font:inherit;color:inherit;background:#332d4a;border:2px solid #57507a;border-radius:8px;cursor:pointer}
+button[aria-pressed=true]{background:#d9a93a;border-color:#d9a93a;color:#1d1a2b}
+label{display:flex;gap:10px;align-items:center;min-height:44px}
+</style>
+<div class="stage">
+<figure><canvas id="doll" width="128" height="128"></canvas><figcaption>Paper doll</figcaption></figure>
+<figure><canvas id="now" width="128" height="128"></canvas><figcaption>Current Knight in game</figcaption></figure>
+</div>
+<div class="row" data-k="hair"><button data-v="ponytail">Ponytail</button><button data-v="bob">Red bob</button><button data-v="">Bald</button></div>
+<div class="row" data-k="armor"><button data-v="armor">Navy armor</button><button data-v="">No armor</button></div>
+<div class="row"><button id="play">Pause</button><button id="step">Next frame</button><label>Speed <input id="ms" type="range" min="60" max="260" value="130"> <span id="msv">130</span> ms a frame</label></div>
+<script>
+const A='../art/heroes/',SRC={now:A+'knight/idle.png'};
+for(const n of ['ponytail-back','body','armor','head','ponytail-front','bob'])SRC[n]=A+'knight-paperdoll/idle/'+n+'.png';
+const S={hair:'ponytail',armor:'armor'},I={},$=id=>document.getElementById(id);let t=0,on=true,last=0;
+function draw(){
+  const L=['body',S.armor,'head'];if(S.hair==='ponytail'){L.unshift('ponytail-back');L.push('ponytail-front')}else if(S.hair)L.push(S.hair);
+  const put=(id,names)=>{const c=$(id).getContext('2d');c.clearRect(0,0,128,128);for(const n of names)if(n){const f=t%(I[n].width/128);c.drawImage(I[n],f*128,0,128,128,0,0,128,128)}};
+  put('doll',L);put('now',['now']);
+  document.querySelectorAll('[data-k] button').forEach(b=>b.setAttribute('aria-pressed',S[b.parentNode.dataset.k]===b.dataset.v));
+}
+document.querySelectorAll('[data-k] button').forEach(b=>b.onclick=()=>{S[b.parentNode.dataset.k]=b.dataset.v;draw()});
+$('play').onclick=()=>{on=!on;$('play').textContent=on?'Pause':'Play'};
+$('step').onclick=()=>{on=false;$('play').textContent='Play';t++;draw()};
+$('ms').oninput=()=>$('msv').textContent=$('ms').value;
+Promise.all(Object.entries(SRC).map(([n,s])=>new Promise((ok,no)=>{const i=I[n]=new Image;i.onload=ok;i.onerror=()=>no(s);i.src=s}))).then(()=>{draw();
+  requestAnimationFrame(function go(now){if(on&&now-last>=+$('ms').value){last=now;t++;draw()}requestAnimationFrame(go)})}).catch(s=>document.body.append('Could not load '+s));
+</script></html>

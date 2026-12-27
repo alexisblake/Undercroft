@@ -52,6 +52,16 @@ eel=Gargoyle Frog, leech=Rat Zealot, siren=Drowned Siren, ooze=Lil Ooze, crab=Re
 choir=The Choirmaster (miniboss, placeholder art), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
 Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art folders use the names, not ids.
 
+### Knight paper doll (experiment, started 2026-12-27; not used by the game yet)
+- Goal: one bald base in the in-game fighting pose, with hair and armor as swappable layers. Lexi picked the
+  softer-faced base (`art/heroes/knight-paperdoll/source/base.png`).
+- New gear: edit that exact base in PixelLab (`edit_image_pixen`, 1 generation each: "Add X only, change nothing
+  else"). The body stays put, so the piece can be cut out by comparing it with the base.
+- `python3 tools/paperdoll.py` cuts the layers and builds the idle strips (8 frames). Motion is made in code: every
+  layer follows the same offsets, so no per-frame generations. Play and swap gear at `/tools/paperdoll.html`.
+- Draw order: ponytail-back, body, armor, head, then ponytail-front or bob.
+- To do: sword and shield layers; match the armor to the current Knight's colors; try an attack.
+
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock
   (`phaseLock`) so re-renders never restart them.
