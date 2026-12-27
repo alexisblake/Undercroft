@@ -2,6 +2,8 @@
 
 Usage: python3 tools/twohand_pose.py SWORD OUT.png     e.g. iron-broadsword guide.png
 PixelLab's edit_image (10 generations) then redraws only the arms. Result: looks/twohand-<sword>.png
+
+python3 tools/twohand_pose.py --swap SWORD OUT.png     puts another Bulwark sword in the finished Iron Broadsword pose, free
 """
 import math, sys
 import numpy as np
@@ -25,6 +27,15 @@ def body():
     g=me[...,0].astype(int)>me[...,2]+20; me[g&(x>=182)&(y>122)&(y<200)]=0
     me[(x<103)&(y>=160)&(y<178)]=0
     return me
+ANCHOR = {'wardens-broadsword': (67, 199), 'truthteller': (73, 196), 'the-last-bastion': (59, 206)}   # grip point in each sword's art
+def swap(name):
+    pose=np.array(Image.open(R+'art/heroes/knight-paperdoll/looks/twohand-iron-broadsword.png').convert('RGBA')).astype(int); under=body().astype(int)
+    old=sword('iron-broadsword',.52,30,(140,173),(70,194)).astype(int); x=np.mgrid[0:256,0:256][1]; om=old[...,3]>0
+    seen=om&(abs(old-pose).sum(2)<75); hands=om&~seen&(x<148); stray=om&~seen&(x>=148)
+    dark=seen&(x<140)&(x>=112)&(pose[...,:3].sum(2)<230)&(under[...,:3].sum(2)>330)   # finger outlines, not sword
+    im=pose.copy(); im[seen|stray]=under[seen|stray]; im[dark]=pose[dark]
+    s=sword(name,.52,30,(140,173),ANCHOR[name]).astype(int); m=(s[...,3]>0)&~hands; im[m]=s[m]; return im.astype(np.uint8)
 if __name__ == '__main__':
+    if sys.argv[1] == '--swap': Image.fromarray(swap(sys.argv[2])).save(sys.argv[3]); sys.exit()
     b = body(); s = sword(sys.argv[1], .52, 30, (140, 173), (70, 194)); m = s[..., 3] > 0; b[m] = s[m]
     Image.fromarray(b).save(sys.argv[2])

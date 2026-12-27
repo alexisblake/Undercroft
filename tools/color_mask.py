@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 
 ANIMS = ['idle', 'breathe', 'spin', 'atk', 'guard', 'hurt', 'yell', 'win', 'dead', 'fire', 'thorn', 'eye', 'heal']
-SETS = ['base', 'rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword']
+SETS = ['base', 'rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'wardens-broadsword', 'truthteller', 'the-last-bastion']
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'heroes', 'knight')
 C = 128
 # (set, animation, frame): [(x0, y0, x1, y1), ...] boxes that are not hair, whatever their shade
@@ -48,12 +48,44 @@ SKIN = {
     ('base', 'dead', 4): [(62, 93, 84, 104), (55, 88, 61, 98), (46, 108, 58, 118), (36, 102, 44, 110)],
     ('base', 'dead', 5): [(68, 98, 76, 108), (50, 110, 60, 118), (70, 107, 96, 114)],
 }
+# the same for single patches of face or hair cut off by a raised sword, in otherwise clean strips
+FACE = {('the-last-bastion', 'thorn', 0): [(77, 36, 84, 45)], ('truthteller', 'guard', 1): [(80, 37, 86, 47)],
+        ('wardens-broadsword', 'guard', 1): [(80, 35, 86, 47)], ('wardens-broadsword', 'thorn', 0): [(72, 33, 84, 47)]}
+LOCK = {('the-last-bastion', 'thorn', 0): [(72, 16, 75, 37)], ('the-last-bastion', 'thorn', 1): [(63, 16, 66, 42)],
+        ('the-last-bastion', 'guard', 1): [(85, 28, 88, 38)], ('the-last-bastion', 'atk', 1): [(53, 32, 54, 38)],
+        ('truthteller', 'heal', 1): [(55, 16, 58, 42)]}
+FIX['the-last-bastion', 'atk', 2] = [(17, 13, 27, 33, 4)]
 # boxes that are never skin: her white skirt cloth, drawn in a peach shade
 NOSKIN = {('oathkeeper', 'dead', 3): [(66, 104, 72, 118)], ('oathkeeper', 'dead', 4): [(66, 110, 72, 118)]}
 # (set, animation): flat shades of the slash trail and its shadow, never hair
 TRAIL = {('base', 'atk'): [(215, 210, 224), (169, 161, 191), (130, 119, 150)], ('dawnbreaker', 'atk'): [(182, 173, 197)]}
 
 IRON = {'iron-broadsword'}   # sets with a plain gray blade: its cool grays sit one notch from her hair shades
+
+BLADE = {'wardens-broadsword', 'truthteller', 'the-last-bastion'}   # silver blades: hair shades inside the blade's own outline are the blade
+
+
+def inside_blade(h, s, l, on):
+    """Pixels between the edges of the biggest silver patch: a straight strip as wide as the blade, plus any flare."""
+    steel = on & (((h >= 192) & (h < 240) & (s < .35)) | (s < .06)) & (l > .42)
+    o = np.zeros_like(on); P = patches(steel)
+    if not P or not 50 < len(P[0]) < 700: return o
+    c = P[0].mean(0); d = np.linalg.svd(P[0] - c, full_matrices=False)[2][0]; n = np.array([-d[1], d[0]])
+    a, b = (P[0] - c) @ d, (P[0] - c) @ n
+    if np.ptp(a) < 2.5 * np.percentile(abs(b), 90): return o
+    yy, xx = np.mgrid[0:C, 0:C]; q = np.dstack([yy, xx]) - c; A, B = q @ d, q @ n; rows = []
+    for k in range(int(a.min()) - 1, int(a.max()) + 2):
+        w = abs(a - k) <= 3
+        if w.sum() > 4:
+            lo, hi = np.percentile(b[w], 4) - .3, np.percentile(b[w], 96) + .3; rows.append((k, lo, hi)); o |= (abs(A - k) <= .75) & (B >= lo) & (B <= hi)
+    R = np.array(rows); wide = R[:, 2] - R[:, 1]; W = np.percentile(wide, 70); full = R[wide >= .85 * W]
+    if len(full) > 4 and W < 16:
+        g = np.polyfit(full[:, 0], (full[:, 1] + full[:, 2]) / 2, 1); strip = abs(B - np.polyval(g, A)) <= W / 2 + .2
+        lo, hi = a.min(), a.max()
+        for _ in range(3):           # the rest of the blade, past a break in the silver
+            e = A[strip & steel & (A > lo - 7) & (A < hi + 7)]; lo, hi = min(lo, e.min()), max(hi, e.max())
+        o |= strip & (A >= lo) & (A <= hi)
+    return o & on
 
 
 def hsl(a):
@@ -105,6 +137,7 @@ def mask(a, key):
     for c in TRAIL.get(key[:2], []): m &= ~(a[..., :3] == c).all(-1)
     if key[0] in IRON:               # hair shades shut in by iron gray are the blade
         k = near(on & (s < .1) & (l > .38) & (l < .8), 2); m &= ~(((k >= 8) & (s < .16)) | (k >= 13))
+    if key[0] in BLADE: m &= ~inside_blade(h, s, l, on)
     # slash trail: flat patches lying along the cool near-white of the trail (her own shine is warm)
     white = (a[..., :3].min(-1) >= 246) & on
     if white.sum() > 120:
@@ -121,6 +154,8 @@ def mask(a, key):
         ring = np.zeros_like(m); ring[tuple(p.T)] = 1; ring = grow(ring, 1) & ~ring
         return steel[ring].mean() > .15
     for x0, y0, x1, y1 in KEEP.get(key, []): hair[y0:y1 + 1, x0:x1 + 1] |= m[y0:y1 + 1, x0:x1 + 1]
+    for x0, y0, x1, y1 in LOCK.get(key, []):
+        b = np.s_[y0:y1 + 1, x0:x1 + 1]; hair[b] |= (on & (l > .5) & ((h >= 240) | (h < 60)))[b]
     rest = [p for p in P if p is not head and (len(p) > 150 or not blade(p))]; again = True
     while again:
         again = False; g3, g8, g12 = grow(hair, 3), grow(hair, 8), grow(hair, 12); left = []
@@ -147,6 +182,8 @@ def mask(a, key):
     soft = (hh >= -28) & (hh <= 27.5) & (s >= .13) & (l > .52) & ~((s > .95) & (l < .7)) & on & ~hair & ~white
     for x0, y0, x1, y1 in SKIN.get(key, []):
         b = np.s_[y0:y1 + 1, x0:x1 + 1]; skin[b] |= (on & ~hair & (hh >= -120) & (l > .6) & (hh <= np.where(l > .8, 33, 27)))[b]
+    for x0, y0, x1, y1 in FACE.get(key, []):
+        b = np.s_[y0:y1 + 1, x0:x1 + 1]; skin[b] |= (on & ~hair & (hh >= -28) & (hh <= 33) & (l > .55) & ~white)[b]
     for _ in range(3): skin |= grow(skin, 1) & soft
     skin |= (near(skin, 1) >= 5) & (hh >= -28) & (hh <= 33) & (l > .55) & on & ~hair & ~white
     keep = np.zeros_like(m)
@@ -228,8 +265,8 @@ def mask(a, key):
         blue = (h >= 212) & (h <= 285) & (s > .12) & (l > .15) & (l < (.68 if key[1] == 'dead' else .5)) & on & ~hair & ~skin & ~eyes & ~line
         full = body | more
         for _ in range(4): more |= blue & ~full & (near(full, 1) >= 3); full = body | more
-    if key[0] in IRON:               # loose navy dots along the blade's edge are its outline
-        loose = ink & ~line & (s > .25); blade = on & (s < .16) & (l > .38) & (l < .85) & ~hair & ~skin
+    if key[0] in IRON | BLADE:       # loose navy dots along the blade's edge are its outline
+        loose = ink & ~line & (s > .25); blade = on & (s < (.16 if key[0] in IRON else .35)) & ((s < .16) | (h < 240)) & (l > .38) & (l < .85) & ~hair & ~skin
         line |= loose & (near(loose, 1) <= 2) & (near(blade, 2) >= 5)
     out = np.zeros((C, C), np.uint8); out[more] = 32; out[line] = 128; out[skin] = 64; out[eyes | keep] = 128; out[hair] = 255
     return out, m, swaps
