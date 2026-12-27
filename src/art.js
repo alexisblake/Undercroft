@@ -78,6 +78,11 @@ function weaponLook(k){
   const inRun=run&&run.hero===k&&!['home','custom','arms','pact'].includes(S.screen),id=inRun?run.weapon:curWeapon(k).id;
   return ((WEAPON_SETS[k]||{})[id]||[])[inRun?run.wtier:tierOf(wxp(k,id))]||'base';
 }
+/* Which pixels are hair, per set (made by tools/hair_mask.py): one row per animation, red 255 = hair, 128 = its dark outline.
+   Her cloth, sword and slash trail use the same shades as her hair, so shade alone can't tell them apart. */
+const HAIR_ROWS=['idle','breathe','spin','atk','guard','hurt','yell','win','dead','fire','thorn','eye','heal'];
+for(const f in ART.runaway.sets)ART.runaway.sets[f].idle.hair=`art/heroes/knight/${f==='base'?'':f+'/'}hair-mask.png`;
+const HAIR_REF=.84;   // lightness of her main hair shade: this one becomes the chosen color, the rest shade around it
 const KNIGHT_CHIBI='art/heroes/knight/chibi.png';
 const artImg={};
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;
@@ -87,13 +92,13 @@ function hsl2rgb(h,s,l){h/=360;if(s===0){const v=Math.round(l*255);return [v,v,v
   return [f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255));}
 function hexHsl(hex){return rgb2hsl(parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16));}
 function artURL(k,look,an){
-  const A0=ART[k],A=A0.anims?{src:(A0.anims[an||'idle']||A0.anims.idle).src,cls:A0.cls}:A0,ik=k+'|'+A.src;look=look||{};
+  const A0=ART[k],set=A0.anims,A=set?{src:(set[an||'idle']||set.idle).src,cls:A0.cls,mask:set.idle.hair}:A0,ik=k+'|'+A.src;look=look||{};
   if(!Object.keys(look).length)return A.src;
   const key='art|'+ik+'|'+JSON.stringify(look);
   if(key in IMG)return IMG[key];
-  if(!artImg[ik]){try{const im=new Image();artImg[ik]={im,ready:false};im.onload=()=>{artImg[ik].ready=true;if(!A0.anims)return render();
+  if(!artImg[ik]){try{const im=new Image(),mk=A.mask?new Image():null;let wait=mk?2:1;artImg[ik]={im,mk,ready:false};const loaded=()=>{if(--wait)return;artImg[ik].ready=true;if(!A0.anims)return render();
     /* Recolor strips in place: a full redraw here would cut the running animation short. */
-    document.querySelectorAll(`[data-hk="${k}"]`).forEach(e=>{if(e.style.backgroundImage.includes(A.src))e.style.backgroundImage=`url(${artURL(k,look,an)})`;});};im.src=A.src;}catch(e){}return A.src;}
+    document.querySelectorAll(`[data-hk="${k}"]`).forEach(e=>{if(e.style.backgroundImage.includes(A.src))e.style.backgroundImage=`url(${artURL(k,look,an)})`;});};im.onload=loaded;if(mk){mk.onload=loaded;mk.src=A.mask;}im.src=A.src;}catch(e){}return A.src;}
   if(!artImg[ik].ready)return A.src;
   try{
     const im=artImg[ik].im,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
@@ -101,11 +106,17 @@ function artURL(k,look,an){
     if(look.hair!=null)tgt.hair=hexHsl(LOOKS.hair[look.hair]);
     if(look.outfit!=null)tgt.outfit=hexHsl(LOOKS.outfit[look.outfit]);
     if(look.skin!=null)tgt.skin=hexHsl(LOOKS.skin[look.skin]);
+    let mask=null;
+    if(artImg[ik].mk){x.clearRect(0,0,c.width,c.height);x.drawImage(artImg[ik].mk,0,-A0.h*HAIR_ROWS.indexOf(set[an]?an:'idle'));mask=x.getImageData(0,0,c.width,c.height).data;}
     const cls=new Array(a.length/4),sum={},cnt={};
-    for(let i=0;i<a.length;i+=4){if(a[i+3]<20)continue;const [h,s,l]=rgb2hsl(a[i],a[i+1],a[i+2]);const q=A.cls(h,s,l);
+    for(let i=0;i<a.length;i+=4){if(a[i+3]<20)continue;const [h,s,l]=rgb2hsl(a[i],a[i+1],a[i+2]);let q=A.cls(h,s,l);
+      if(mask)q=mask[i]>200?'hair':mask[i]>60||q==='hair'?null:q;
       if(q&&tgt[q]){cls[i/4]=[q,l];sum[q]=(sum[q]||0)+l;cnt[q]=(cnt[q]||0)+1;}}
     for(let i=0;i<a.length;i+=4){const q=cls[i/4];if(!q)continue;const T=tgt[q[0]],ref=sum[q[0]]/cnt[q[0]];
-      const nl=Math.max(0,Math.min(1,q[1]+(T[2]-ref)*.9));const [r,g,b]=hsl2rgb(T[0],Math.max(T[1],.05),nl);a[i]=r;a[i+1]=g;a[i+2]=b;}
+      let nl=q[1]+(T[2]-ref)*.9;
+      if(mask&&q[0]==='hair'){const mid=HAIR_REF+(T[2]-HAIR_REF)*.9;nl=q[1]<HAIR_REF?mid*Math.pow(q[1]/HAIR_REF,1.3):mid+(q[1]-HAIR_REF)*.9;}   // shadows scale, so dark colors keep their strands
+      nl=Math.max(0,Math.min(1,nl));const pale=mask&&q[0]==='hair'&&T[2]>.85&&q[1]<HAIR_REF;   // near-white hair gets soft shadows, not neon ones
+      const [r,g,b]=hsl2rgb(T[0],Math.max(pale?Math.min(T[1],.3):T[1],.05),nl);a[i]=r;a[i+1]=g;a[i+2]=b;}
     x.putImageData(d,0,0);IMG[key]=c.toDataURL();return IMG[key];
   }catch(e){return A.src;}
 }

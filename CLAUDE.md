@@ -84,6 +84,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   `dead` has no last frame pinned. `spin` came out turning the other way, so its frames are reversed.
 - Thorn brambles are brown on every sword (decided 2026-12-27). PixelLab drew them red on three of the four, so they were
   recolored by hand to one brown range, from (14,8,8) to (240,204,150). Do the same for new sets.
+- Custom hair (fixed 2026-12-27): her white cloth, sword and slash trail share her hair's shades, so each set has a
+  `hair-mask.png` that marks the hair pixel by pixel. After adding or changing any Knight strip run
+  `python3 tools/hair_mask.py <form> --preview DIR`, look at the preview, and correct frames in `FIX`/`KEEP` in that file.
 - New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
   and compare her proportions with the original before animating.
 
