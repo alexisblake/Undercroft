@@ -72,9 +72,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   cut, no generations; nothing else on her changes. She keeps her armor, colors and shield.
 - Recipe: `animate_image_pixminimax`, 16 frames = 2 generations, first and last frame = the still, same prompt and seed
   for every sword. Slash test with the Rusted Blade kept her frame, hair, shield and sword. Keep the 13 frames that move.
-- Rusted Blade set so far (`looks/original-rusted-blade-*.png`; `-256` = raw PixelLab frames): slash 13, idle 8, guard 7,
-  hurt 7 frames. Idle, guard and hurt: 8 frames = 1 generation each. PixelLab adds impact effects even when told not to:
-  never write "attack", "blow" or "lands" in a prompt; skip covered frames and erase detached effect pixels.
+- Rusted Blade set, all 13 animations (`looks/original-rusted-blade-*.png`; `-256` = raw PixelLab frames), 19 generations:
+  idle 8, breathe 8, spin 8, atk (`slash`) 13, guard 7, hurt 7, yell 9, win 12, dead 6, fire/thorn/eye/heal 15 frames.
+  Not in the game yet; `win` needs a `run12` keyframe in `css/style.css`. 8 frames = 1 generation, 12-16 = 2; 8 jobs at a time.
+- Prompts: PixelLab adds impact effects to words like "attack", "blow" or "lands", even when told "no effects". Describe
+  only her movement and write "the air around her stays empty". For spells, describe the effect and that it fades completely.
+  `dead` has no last frame pinned. `spin` came out turning the other way, so its frames are reversed.
 - New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
   and compare her proportions with the original before animating.
 
