@@ -52,7 +52,7 @@ eel=Gargoyle Frog, leech=Rat Zealot, siren=Drowned Siren, ooze=Lil Ooze, crab=Re
 choir=The Choirmaster (miniboss, placeholder art), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
 Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art folders use the names, not ids.
 
-### Knight paper doll (experiment, started 2026-12-27; not used by the game yet)
+### Knight looks and paper doll (started 2026-12-27)
 - Goal: one bald base in the in-game fighting pose, with hair and armor as swappable layers. Lexi picked the
   softer-faced base (`art/heroes/knight-paperdoll/source/base.png`).
 - New gear: edit that exact base in PixelLab (`edit_image_pixen`, 1 generation each: "Add X only, change nothing
@@ -72,9 +72,13 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   cut, no generations; nothing else on her changes. She keeps her armor, colors and shield.
 - Recipe: `animate_image_pixminimax`, 16 frames = 2 generations, first and last frame = the still, same prompt and seed
   for every sword. Slash test with the Rusted Blade kept her frame, hair, shield and sword. Keep the 13 frames that move.
-- Rusted Blade set, all 13 animations (`looks/original-rusted-blade-*.png`; `-256` = raw PixelLab frames), 19 generations:
-  idle 8, breathe 8, spin 8, atk (`slash`) 13, guard 7, hurt 7, yell 9, win 12, dead 6, fire/thorn/eye/heal 15 frames.
-  Not in the game yet; `win` needs a `run12` keyframe in `css/style.css`. 8 frames = 1 generation, 12-16 = 2; 8 jobs at a time.
+- **In the game: the Knight's art follows her sword.** Each Oath form has its own 13 strips in `art/heroes/knight/<form>/`
+  (rusted-blade, knights-sword, oathkeeper, dawnbreaker). The Bulwark and Riposte lines still use the base strips.
+  `WEAPON_SETS` in `src/art.js` maps weapon line -> folders; `ART.runaway.anims` picks the set (`weaponLook`). To add a
+  line: make 13 strips with the frame counts in `SET_FRAMES`, add its folders to `WEAPON_SETS`. Boot loads them by itself.
+- Raw 256 frames: `looks/original-<form>-<animation>-256.png`. Cost: 19 generations a set; 8 frames = 1, 12-16 = 2; 8 jobs at a time.
+- Check each set for swapped shades: PixelLab sometimes trades hair (224,218,226) and skin (252,216,192), mostly in `dead`
+  and the front frames of `spin`. Swap them back by hand in the affected patches; no generations needed.
 - Prompts: PixelLab adds impact effects to words like "attack", "blow" or "lands", even when told "no effects". Describe
   only her movement and write "the air around her stays empty". For spells, describe the effect and that it fades completely.
   `dead` has no last frame pinned. `spin` came out turning the other way, so its frames are reversed.

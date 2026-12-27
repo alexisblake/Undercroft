@@ -19,17 +19,20 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}
 <div class="row" data-k="armor"><button data-v="armor">Navy armor</button><button data-v="">No armor</button></div>
 <div class="row" data-k="sword"><button data-v="rusted-blade">Rusted Blade</button><button data-v="knights-sword">Knight’s Sword</button><button data-v="oathkeeper">Oathkeeper</button><button data-v="dawnbreaker">Dawnbreaker</button><button data-v="">No sword</button></div>
 <div class="row"><button id="play">Pause</button><button id="step">Next frame</button><label>Speed <input id="ms" type="range" min="60" max="260" value="130"> <span id="msv">130</span> ms a frame</label></div>
-<h2>Rusted Blade set (PixelLab), next to the current Knight</h2>
+<h2>Oath line sets in the game, next to the base Knight</h2>
+<div class="row" id="swords"><button data-w="rusted-blade">Rusted Blade</button><button data-w="knights-sword">Knight’s Sword</button><button data-w="oathkeeper">Oathkeeper</button><button data-w="dawnbreaker">Dawnbreaker</button></div>
 <div class="row" id="moves"><button data-m="idle">Idle</button><button data-m="slash">Slash</button><button data-m="guard">Guard</button><button data-m="hurt">Hurt</button><button data-m="yell">Yell</button><button data-m="win">Win</button><button data-m="dead">Defeat</button></div>
 <div class="row" id="moves2"><button data-m="breathe">Tired idle</button><button data-m="spin">Spin</button><button data-m="fire">Fire</button><button data-m="thorn">Thorns</button><button data-m="eye">Eye</button><button data-m="heal">Heal</button></div>
 <div class="stage" id="set">
-<figure><canvas width="128" height="128"></canvas><figcaption>New: Rusted Blade</figcaption></figure>
+<figure><canvas width="128" height="128"></canvas><figcaption>With this sword</figcaption></figure>
 <figure><canvas width="128" height="128"></canvas><figcaption>Current Knight in game</figcaption></figure>
 </div>
 <script>
 // a move plays once at game speed, then both return to idle
 {const H='../art/heroes/',MS={idle:130,slash:70,guard:80,hurt:70,breathe:170,spin:170,yell:80,win:110,dead:220,fire:70,thorn:70,eye:75,heal:75},P={};let m='idle',t0=performance.now();
-for(const k in MS)P[k]=[H+'knight-paperdoll/looks/original-rusted-blade-'+k+'.png',H+'knight/'+(k==='slash'?'atk':k)+'.png'].map(u=>{const i=new Image;i.src=u;return i});
+const pick=w=>{for(const k in MS){const f=(k==='slash'?'atk':k)+'.png';P[k]=[H+'knight/'+w+'/'+f,H+'knight/'+f].map(u=>{const i=new Image;i.src=u;return i})}
+  document.querySelectorAll('#swords button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w))};pick('rusted-blade');
+document.querySelectorAll('#swords button').forEach(b=>b.onclick=()=>pick(b.dataset.w));
 document.querySelectorAll('#moves button,#moves2 button').forEach(b=>b.onclick=()=>{m=b.dataset.m;t0=performance.now()});
 const cs=[...document.querySelectorAll('#set canvas')];
 requestAnimationFrame(function go(now){const e=Math.max(0,now-t0);if(m!=='idle'&&e>Math.max(...P[m].map(i=>i.width/128))*MS[m]+(m==='dead'?1200:200)){m='idle';t0=now}

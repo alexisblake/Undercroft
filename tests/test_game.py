@@ -36,16 +36,16 @@ AUDIT = """() => {
     }
     out.push([k, a, name === 'run' + n, back]);
   }
-  for (const k in ART) if (ART[k].anims) for (const a in ART[k].anims) {
+  for (const k in ART) for (let t = 0; t < (ART[k].sets ? 4 : 1); t++) if (ART[k].anims) { run.wtier = t; for (const a in ART[k].anims) {
     box.innerHTML = stripHTML(k, '', '', a); const e = box.querySelector('.strip') || box.firstChild;
     out.push([k, a, getComputedStyle(e).animationName === 'run' + ART[k].anims[a].n, 'n/a']);
-  }
+  } }
   box.remove(); return out; }"""
 
 DIMS = """async () => {
   const L = [], bad = [];
   for (const k in EANIM) { const E = EANIM[k]; for (const a in E.anims) L.push([k, a, E.anims[a], E.w / E.h]); }
-  for (const k in ART) { const A = ART[k]; if (A.anims) for (const a in A.anims) L.push([k, a, A.anims[a], A.w / A.h]); }
+  for (const k in ART) { const A = ART[k]; for (const [f, set] of A.sets ? Object.entries(A.sets) : A.anims ? [['', A.anims]] : []) for (const a in set) L.push([k + ' ' + f, a, set[a], A.w / A.h]); }
   for (const [k, a, s, r] of L) { const im = new Image(); im.src = s.src; await im.decode().catch(() => {});
     if (Math.abs(im.naturalWidth / im.naturalHeight - s.n * r) > 0.01) bad.push(k + '/' + a); }
   return [L.length, bad]; }"""
@@ -71,6 +71,16 @@ async def main():
         stuck = [f'{k}/{a}' for k, a, _, back in rows if back == 'STUCK']
         check(not dead, f'{len(rows)} animations all play {dead[:6]}')
         check(not stuck, f'one-shot animations return to idle {stuck[:6]}')
+
+        print('Knight art follows the sword')
+        looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],[WEAPONS.runaway[1].id,0]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
+        check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'base'], f'each form shows its own set, other weapons keep the base art {looks}')
+
+        await pg.evaluate("()=>{hs('runaway').look={hair:3};startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=f.m.max=60;f.plays=2;f.hand[0]='strike';play(0)}")
+        await pg.wait_for_timeout(300)
+        first = await pg.evaluate("()=>{const e=document.querySelector('.fig.me [data-hk]');return [e.className,e.style.backgroundImage.slice(0,9)]}")
+        await pg.evaluate("()=>{hs('runaway').look={}}")
+        check('anim-atk' in first[0] and 'data' in first[1], f'a customized Knight is recolored without cutting her first attack short {first}')
 
         print('Finishing blow')
         await pg.evaluate("()=>{startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
