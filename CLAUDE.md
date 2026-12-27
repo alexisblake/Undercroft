@@ -72,9 +72,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - **Bulwark is wielded with two hands and no shield** (decided 2026-12-27). Starting still:
   `looks/twohand-iron-broadsword.png` (10 generations: `tools/twohand_pose.py` guide, then `edit_image` for the arms; the
   final sword was then placed back in by code). `paperdoll_look.py` and the shield prompts (guard) don't apply as they are.
-  Raw frames: `looks/twohand-<form>-<animation>-256.png`. Idle, slash and guard are done for the Iron Broadsword (waiting for
-  Lexi's check, not in the game yet). For the block, describe the sword tilting upright with hands at her belt; words like
-  "wall" gave a double-ended blade.
+  Raw frames: `looks/twohand-<form>-<animation>-256.png`. The Iron Broadsword's full set is in
+  the game (19 generations with 2 redos); the other three forms still use the base strips. For the
+  block, describe the sword tilting upright with hands at her belt; words like "wall" gave a double-ended blade.
+- **Attacks strike toward the enemy, on the right** (Lexi, 2026-12-27). Say it in the prompt: the blade goes over the top of her
+  head, comes down in front of her and stops level, pointing right. Without that, the slash and fire swung low behind her.
+- Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
 - Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
 - Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
 - Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The game would swap
@@ -86,7 +89,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Recipe: `animate_image_pixminimax`, 16 frames = 2 generations, first and last frame = the still, same prompt and seed
   for every sword. Slash test with the Rusted Blade kept her frame, hair, shield and sword. Keep the 13 frames that move.
 - **In the game: the Knight's art follows her sword.** Each Oath form has its own 13 strips in `art/heroes/knight/<form>/`
-  (rusted-blade, knights-sword, oathkeeper, dawnbreaker). The Bulwark and Riposte lines still use the base strips.
+  (rusted-blade, knights-sword, oathkeeper, dawnbreaker), and so does the Iron Broadsword (iron-broadsword). The other
+  Bulwark forms and the Riposte line still use the base strips.
   `WEAPON_SETS` in `src/art.js` maps weapon line -> folders; `ART.runaway.anims` picks the set (`weaponLook`). To add a
   line: make 13 strips with the frame counts in `SET_FRAMES`, add its folders to `WEAPON_SETS`. Boot loads them by itself.
 - Raw 256 frames: `looks/original-<form>-<animation>-256.png`. Cost: 19 generations a set; 8 frames = 1, 12-16 = 2; 8 jobs at a time.

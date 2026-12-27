@@ -73,8 +73,8 @@ async def main():
         check(not stuck, f'one-shot animations return to idle {stuck[:6]}')
 
         print('Knight art follows the sword')
-        looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],[WEAPONS.runaway[1].id,0]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
-        check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'base'], f'each form shows its own set, other weapons keep the base art {looks}')
+        looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['spear',0]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
+        check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'base', 'base'], f'each form shows its own set, other weapons keep the base art {looks}')
 
         await pg.evaluate("()=>{hs('runaway').look={hair:3};startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=f.m.max=60;f.plays=2;f.hand[0]='strike';play(0)}")
         await pg.wait_for_timeout(300)
@@ -84,7 +84,7 @@ async def main():
 
         print('Custom colors')
         hair = await pg.evaluate("""async()=>{const bad=[],px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,c.width,c.height];};
-          let n=0;const forms=[['blade',0],['blade',1],['blade',2],['blade',3],[WEAPONS.runaway[1].id,0]];
+          let n=0;const forms=[['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['spear',0]];
           for(const [w,t] of forms){run.weapon=w;run.wtier=t;const set=ART.runaway.anims,[m,mw,mh]=await px(set.idle.mask);if(mh!==128*MASK_ROWS.length)bad.push('mask size '+w+t);
             for(const an in set){let u;for(let i=0;i<300&&!(u=artURL('runaway',{hair:3},an)).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
               const [a,W]=await px(set[an].src),[b]=await px(u),row=MASK_ROWS.indexOf(an);let leak=0,miss=0,hairN=0;
@@ -103,7 +103,7 @@ async def main():
               for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,v=m[(y*mw+x)*4];if(a[i+3]<200)continue;if(v>40&&v<100)skin++;if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])want(v)?hit++:leak++;}
               if(leak||hit<(look.skin!=null?skin*.98:1000)||skin<900)bad.push([w+t,JSON.stringify(look),leak,hit,skin]);}}
           run.weapon='blade';run.wtier=0;return [n,bad];}""")
-        check(hair[0] == 65 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
+        check(hair[0] == 78 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
 
         print('Finishing blow')
         await pg.evaluate("()=>{startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")

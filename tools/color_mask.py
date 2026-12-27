@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 
 ANIMS = ['idle', 'breathe', 'spin', 'atk', 'guard', 'hurt', 'yell', 'win', 'dead', 'fire', 'thorn', 'eye', 'heal']
-SETS = ['base', 'rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker']
+SETS = ['base', 'rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword']
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'heroes', 'knight')
 C = 128
 # (set, animation, frame): [(x0, y0, x1, y1), ...] boxes that are not hair, whatever their shade
@@ -32,11 +32,12 @@ FIX = {
     ('base', 'dead', 1): [(60, 80, 127, 127), (62, 61, 76, 72)], ('base', 'dead', 0): [(62, 45, 73, 54)], ('base', 'dead', 3): [(57, 76, 67, 127), (60, 98, 127, 127)],
     ('base', 'dead', 4): [(60, 104, 80, 127)], ('base', 'dead', 5): [(80, 114, 127, 127)],
 }
+FIX.update({('iron-broadsword', 'atk', 0): [(63, 9, 58, 58, 4.5)], ('iron-broadsword', 'thorn', 0): [(70, 4, 70, 50, 4.5)], ('iron-broadsword', 'thorn', 1): [(67, 4, 68, 48, 4.5)], ('iron-broadsword', 'heal', 1): [(73, 16, 69, 58, 4.5)]})
 for t in range(7, 13): FIX['base', 'fire', t] = [(13, 35, 36, 59, 4)]
 for t in range(4, 9): FIX['oathkeeper', 'fire', t] = [(9, 26, 29, 54, 3)]
 # boxes where every hair shade is hair, even though a blade touches it
 KEEP = {('base', 'thorn', 4): [(46, 8, 58, 22)], ('oathkeeper', 'fire', 3): [(36, 12, 50, 27)],
-        ('oathkeeper', 'win', 5): [(78, 45, 86, 64)]}
+        ('oathkeeper', 'win', 5): [(78, 45, 86, 64)], ('iron-broadsword', 'atk', 1): [(38, 66, 52, 84)]}
 for t in range(4, 9): KEEP['oathkeeper', 'fire', t] = [(18, 12, 52, 76)]
 # boxes where every light warm shade is skin: the old defeat strip has its own, noisier peach range
 SKIN = {
@@ -51,6 +52,8 @@ SKIN = {
 NOSKIN = {('oathkeeper', 'dead', 3): [(66, 104, 72, 118)], ('oathkeeper', 'dead', 4): [(66, 110, 72, 118)]}
 # (set, animation): flat shades of the slash trail and its shadow, never hair
 TRAIL = {('base', 'atk'): [(215, 210, 224), (169, 161, 191), (130, 119, 150)], ('dawnbreaker', 'atk'): [(182, 173, 197)]}
+
+IRON = {'iron-broadsword'}   # sets with a plain gray blade: its cool grays sit one notch from her hair shades
 
 
 def hsl(a):
@@ -100,6 +103,8 @@ def mask(a, key):
         f = np.clip(((xx - x0) * (x1 - x0) + (yy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
         m[np.hypot(xx - x0 - f * (x1 - x0), yy - y0 - f * (y1 - y0)) <= w[0]] = 0
     for c in TRAIL.get(key[:2], []): m &= ~(a[..., :3] == c).all(-1)
+    if key[0] in IRON:               # hair shades shut in by iron gray are the blade
+        k = near(on & (s < .1) & (l > .38) & (l < .8), 2); m &= ~(((k >= 8) & (s < .16)) | (k >= 13))
     # slash trail: flat patches lying along the cool near-white of the trail (her own shine is warm)
     white = (a[..., :3].min(-1) >= 246) & on
     if white.sum() > 120:
@@ -223,6 +228,9 @@ def mask(a, key):
         blue = (h >= 212) & (h <= 285) & (s > .12) & (l > .15) & (l < (.68 if key[1] == 'dead' else .5)) & on & ~hair & ~skin & ~eyes & ~line
         full = body | more
         for _ in range(4): more |= blue & ~full & (near(full, 1) >= 3); full = body | more
+    if key[0] in IRON:               # loose navy dots along the blade's edge are its outline
+        loose = ink & ~line & (s > .25); blade = on & (s < .16) & (l > .38) & (l < .85) & ~hair & ~skin
+        line |= loose & (near(loose, 1) <= 2) & (near(blade, 2) >= 5)
     out = np.zeros((C, C), np.uint8); out[more] = 32; out[line] = 128; out[skin] = 64; out[eyes | keep] = 128; out[hair] = 255
     return out, m, swaps
 
