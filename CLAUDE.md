@@ -64,13 +64,16 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
 - Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
 - Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
-- Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The paper doll is
-  the outfit builder: `python3 tools/paperdoll_look.py SWORD` stacks a finished look at 256, PixelLab animates that
-  still, and the game would swap whole animation sets per look (animating layers costs far more).
-- Recipe: `animate_image_pixminimax`, 16 frames = 2 generations, first and last frame = the still, same prompt and
-  seed for every look. Slash test on Rusted Blade and Oathkeeper: motion and gear stayed consistent. Drop the first
-  two frames (motionless), then downscale to 128.
-- To do: shield; match the armor to the current Knight's colors; settle hair and armor before making full sets.
+- Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The game would swap
+  whole animation sets per look (animating layers costs far more).
+- **Start from Lexi's original Knight, not the bald base** (decided 2026-12-27). Pixen's redraws lost her: waist 29 → 41px,
+  58 → 25 colors, flat gray hair. The bald base and its layers stay as an experiment only.
+- `python3 tools/paperdoll_look.py SWORD` puts a sword in the original's hand (`source/original.png`, 256) by hand-made
+  cut, no generations; nothing else on her changes. She keeps her armor, colors and shield.
+- Recipe: `animate_image_pixminimax`, 16 frames = 2 generations, first and last frame = the still, same prompt and seed
+  for every sword. Slash test with the Rusted Blade kept her frame, hair, shield and sword. Keep the 13 frames that move.
+- New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
+  and compare her proportions with the original before animating.
 
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock
