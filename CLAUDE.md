@@ -72,6 +72,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - **Bulwark is wielded with two hands and no shield** (decided 2026-12-27). Starting still:
   `looks/twohand-iron-broadsword.png` (10 generations: `tools/twohand_pose.py` guide, then `edit_image` for the arms; the
   final sword was then placed back in by code). `paperdoll_look.py` and the shield prompts (guard) don't apply as they are.
+  Raw frames: `looks/twohand-<form>-<animation>-256.png`. Idle, slash and guard are done for the Iron Broadsword (waiting for
+  Lexi's check, not in the game yet). For the block, describe the sword tilting upright with hands at her belt; words like
+  "wall" gave a double-ended blade.
 - Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
 - Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
 - Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The game would swap
