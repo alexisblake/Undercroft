@@ -52,6 +52,47 @@ eel=Gargoyle Frog, leech=Rat Zealot, siren=Drowned Siren, ooze=Lil Ooze, crab=Re
 choir=The Choirmaster (miniboss, placeholder art), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
 Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art folders use the names, not ids.
 
+### Knight looks and paper doll (started 2026-12-27)
+- Goal: one bald base in the in-game fighting pose, with hair and armor as swappable layers. Lexi picked the
+  softer-faced base (`art/heroes/knight-paperdoll/source/base.png`).
+- New gear: edit that exact base in PixelLab (`edit_image_pixen`, 1 generation each: "Add X only, change nothing
+  else"). The body stays put, so the piece can be cut out by comparing it with the base.
+- `python3 tools/paperdoll.py` cuts the layers and builds the idle strips (8 frames). Motion is made in code: every
+  layer follows the same offsets, so no per-frame generations. Play and swap gear at `/tools/paperdoll.html`.
+- Swords: Lexi's pencil sketches, cleaned to line art, then `edit_image_pixen` (1 generation each). The Oath line
+  (Rusted Blade, Knight's Sword, Oathkeeper, Dawnbreaker; last two swapped 2026-12-27) is in `art/weapons/oath-line/` at 256, point up-right.
+  `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
+- Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
+- Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
+- Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The game would swap
+  whole animation sets per look (animating layers costs far more).
+- **Start from Lexi's original Knight, not the bald base** (decided 2026-12-27). Pixen's redraws lost her: waist 29 → 41px,
+  58 → 25 colors, flat gray hair. The bald base and its layers stay as an experiment only.
+- `python3 tools/paperdoll_look.py SWORD` puts a sword in the original's hand (`source/original.png`, 256) by hand-made
+  cut, no generations; nothing else on her changes. She keeps her armor, colors and shield.
+- Recipe: `animate_image_pixminimax`, 16 frames = 2 generations, first and last frame = the still, same prompt and seed
+  for every sword. Slash test with the Rusted Blade kept her frame, hair, shield and sword. Keep the 13 frames that move.
+- **In the game: the Knight's art follows her sword.** Each Oath form has its own 13 strips in `art/heroes/knight/<form>/`
+  (rusted-blade, knights-sword, oathkeeper, dawnbreaker). The Bulwark and Riposte lines still use the base strips.
+  `WEAPON_SETS` in `src/art.js` maps weapon line -> folders; `ART.runaway.anims` picks the set (`weaponLook`). To add a
+  line: make 13 strips with the frame counts in `SET_FRAMES`, add its folders to `WEAPON_SETS`. Boot loads them by itself.
+- Raw 256 frames: `looks/original-<form>-<animation>-256.png`. Cost: 19 generations a set; 8 frames = 1, 12-16 = 2; 8 jobs at a time.
+- Check each set for swapped shades: PixelLab sometimes trades hair (224,218,226) and skin (252,216,192), mostly in `dead`
+  and the front frames of `spin`. Swap them back by hand in the affected patches; no generations needed.
+- Prompts: PixelLab adds impact effects to words like "attack", "blow" or "lands", even when told "no effects". Describe
+  only her movement and write "the air around her stays empty". For spells, describe the effect and that it fades completely.
+  `dead` has no last frame pinned. `spin` came out turning the other way, so its frames are reversed.
+- Thorn brambles are brown on every sword (decided 2026-12-27). PixelLab drew them red on three of the four, so they were
+  recolored by hand to one brown range, from (14,8,8) to (240,204,150). Do the same for new sets.
+- Custom colors (fixed 2026-12-27): her cloth, sword and slash trail share shades with her hair and skin, so each set has
+  a `color-mask.png` that marks hair, skin and eyes pixel by pixel. After adding or changing any Knight strip run
+  `python3 tools/color_mask.py <form> --preview DIR`, look at the preview, and correct frames in `FIX`/`KEEP` in that file.
+  Outfit colors never touch outlines (dark rim, navy beside hair, sword edge); dark cloth shades stay dark (`MASK_REF` in
+  `src/art.js`). Check new strips with the darkest skin and a bright outfit (orange, Pearl): both show stray pixels best.
+  It also lists hair/skin shades PixelLab may have swapped; look at those frames and fix real ones in the strip.
+- New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
+  and compare her proportions with the original before animating.
+
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock
   (`phaseLock`) so re-renders never restart them.

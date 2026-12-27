@@ -62,13 +62,28 @@ function spriteURL(key,over){
 /* Hero art: the Runaway's portrait plus 6-frame animation strips for the Cutpurse and Ashbound.
    Customization recolors by hue band so the same looks apply to every piece of hero art. */
 const ART={
-  runaway:{anims:{spin:{src:'art/heroes/knight/spin.png',n:8},fire:{src:'art/heroes/knight/fire.png',n:17},eye:{src:'art/heroes/knight/eye.png',n:17},hurt:{src:'art/heroes/knight/hurt.png',n:9},idle:{src:'art/heroes/knight/idle.png',n:9},yell:{src:'art/heroes/knight/yell.png',n:9},heal:{src:'art/heroes/knight/heal.png',n:17},win:{src:'art/heroes/knight/win.png',n:13},atk:{src:'art/heroes/knight/atk.png',n:13},thorn:{src:'art/heroes/knight/thorn.png',n:17},breathe:{src:'art/heroes/knight/breathe.png',n:5},guard:{src:'art/heroes/knight/guard.png',n:9},dead:{src:'art/heroes/knight/dead.png',n:6}},src:'',frames:9,w:128,h:128,pix:1,cx:.48,rw:96,sw:192,
+  runaway:{sets:{base:{spin:{src:'art/heroes/knight/spin.png',n:8},fire:{src:'art/heroes/knight/fire.png',n:17},eye:{src:'art/heroes/knight/eye.png',n:17},hurt:{src:'art/heroes/knight/hurt.png',n:9},idle:{src:'art/heroes/knight/idle.png',n:9},yell:{src:'art/heroes/knight/yell.png',n:9},heal:{src:'art/heroes/knight/heal.png',n:17},win:{src:'art/heroes/knight/win.png',n:13},atk:{src:'art/heroes/knight/atk.png',n:13},thorn:{src:'art/heroes/knight/thorn.png',n:17},breathe:{src:'art/heroes/knight/breathe.png',n:5},guard:{src:'art/heroes/knight/guard.png',n:9},dead:{src:'art/heroes/knight/dead.png',n:6}}},get anims(){return this.sets[weaponLook('runaway')]||this.sets.base;},src:'',frames:9,w:128,h:128,pix:1,cx:.48,rw:96,sw:192,
     cls:(h,s,l)=>(h>=245&&h<=295&&s>.08&&s<.4&&l>.7)?'hair':(h>=222&&h<=255&&s>.25&&l>.1&&l<.45)?'outfit':(h>=12&&h<=35&&s>.3&&l>.75)?'skin':null},
   cutpurse:{anims:{spin:{src:'art/heroes/rogue/spin.png',n:8},ultdef:{src:'art/heroes/rogue/ultdef.png',n:17},atk:{src:'art/heroes/rogue/atk.png',n:9},thorn:{src:'art/heroes/rogue/thorn.png',n:13},ultatk:{src:'art/heroes/rogue/ultatk.png',n:17},fire:{src:'art/heroes/rogue/fire.png',n:9},guard:{src:'art/heroes/rogue/guard.png',n:9},idle:{src:'art/heroes/rogue/idle.png',n:5},eye:{src:'art/heroes/rogue/eye.png',n:13},hurt:{src:'art/heroes/rogue/hurt.png',n:9},heal:{src:'art/heroes/rogue/heal.png',n:9},win:{src:'art/heroes/rogue/win.png',n:13},dead:{src:'art/heroes/rogue/dead.png',n:13}},src:'',frames:9,w:128,h:128,pix:1,cx:.48,rw:96,sw:192,
     cls:()=>null},
   ashbound:{src:'art/heroes/ashbound/portrait.png',frames:6,w:51,h:47,
     cls:(h,s,l)=>((h>=300||h<5)&&s>.35&&l>.55&&l<.9)?'hair':(h>=250&&h<=285&&s>.3&&l>.28&&l<.68)?'outfit':(h>=12&&h<=35&&s>.25&&l>.72)?'skin':null},
 };
+/* A hero can have a full set of strips per weapon form: art/heroes/knight/<form>/<animation>.png. Forms without a set use the base art. */
+const SET_FRAMES={idle:8,breathe:8,spin:8,atk:13,guard:7,hurt:7,yell:9,win:12,dead:6,fire:15,thorn:15,eye:15,heal:15};
+const WEAPON_SETS={runaway:{blade:['rusted-blade','knights-sword','oathkeeper','dawnbreaker']}};   // weapon line -> folder for each form, in order
+for(const f of WEAPON_SETS.runaway.blade){const o=ART.runaway.sets[f]={};for(const a in SET_FRAMES)o[a]={src:`art/heroes/knight/${f}/${a}.png`,n:SET_FRAMES[a]};}
+/* The set to show: the weapon a run started with, or the equipped one on the menu screens. */
+function weaponLook(k){
+  const inRun=run&&run.hero===k&&!['home','custom','arms','pact'].includes(S.screen),id=inRun?run.weapon:curWeapon(k).id;
+  return ((WEAPON_SETS[k]||{})[id]||[])[inRun?run.wtier:tierOf(wxp(k,id))]||'base';
+}
+/* Which pixels are hair and skin, per set (made by tools/color_mask.py): one row per animation.
+   255 = hair, 64 = skin, 32 = cloth in an odd shade, 128 = never recolored (outlines, eyes), 0 = the outfit color may apply.
+   Her cloth, sword and slash trail share shades with her hair and skin, so shade alone can't tell them apart. */
+const MASK_ROWS=['idle','breathe','spin','atk','guard','hurt','yell','win','dead','fire','thorn','eye','heal'];
+for(const f in ART.runaway.sets)ART.runaway.sets[f].idle.mask=`art/heroes/knight/${f==='base'?'':f+'/'}color-mask.png`;
+const MASK_REF={hair:.84,skin:.87,outfit:.28};   // lightness of her main hair and skin shades: these become the chosen color, the rest shade around them
 const KNIGHT_CHIBI='art/heroes/knight/chibi.png';
 const artImg={};
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;
@@ -78,11 +93,13 @@ function hsl2rgb(h,s,l){h/=360;if(s===0){const v=Math.round(l*255);return [v,v,v
   return [f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255));}
 function hexHsl(hex){return rgb2hsl(parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16));}
 function artURL(k,look,an){
-  const A0=ART[k],A=A0.anims?{src:(A0.anims[an||'idle']||A0.anims.idle).src,cls:A0.cls}:A0,ik=k+'|'+(an||'');look=look||{};
+  const A0=ART[k],set=A0.anims,A=set?{src:(set[an||'idle']||set.idle).src,cls:A0.cls,mask:set.idle.mask}:A0,ik=k+'|'+A.src;look=look||{};
   if(!Object.keys(look).length)return A.src;
   const key='art|'+ik+'|'+JSON.stringify(look);
   if(key in IMG)return IMG[key];
-  if(!artImg[ik]){try{const im=new Image();artImg[ik]={im,ready:false};im.onload=()=>{artImg[ik].ready=true;render();};im.src=A.src;}catch(e){}return A.src;}
+  if(!artImg[ik]){try{const im=new Image(),mk=A.mask?new Image():null;let wait=mk?2:1;artImg[ik]={im,mk,ready:false};const loaded=()=>{if(--wait)return;artImg[ik].ready=true;if(!A0.anims)return render();
+    /* Recolor strips in place: a full redraw here would cut the running animation short. */
+    document.querySelectorAll(`[data-hk="${k}"]`).forEach(e=>{if(e.style.backgroundImage.includes(A.src))e.style.backgroundImage=`url(${artURL(k,look,an)})`;});};im.onload=loaded;if(mk){mk.onload=loaded;mk.src=A.mask;}im.src=A.src;}catch(e){}return A.src;}
   if(!artImg[ik].ready)return A.src;
   try{
     const im=artImg[ik].im,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
@@ -90,11 +107,18 @@ function artURL(k,look,an){
     if(look.hair!=null)tgt.hair=hexHsl(LOOKS.hair[look.hair]);
     if(look.outfit!=null)tgt.outfit=hexHsl(LOOKS.outfit[look.outfit]);
     if(look.skin!=null)tgt.skin=hexHsl(LOOKS.skin[look.skin]);
+    let mask=null;
+    if(artImg[ik].mk){x.clearRect(0,0,c.width,c.height);x.drawImage(artImg[ik].mk,0,-A0.h*MASK_ROWS.indexOf(set[an]?an:'idle'));mask=x.getImageData(0,0,c.width,c.height).data;}
     const cls=new Array(a.length/4),sum={},cnt={};
-    for(let i=0;i<a.length;i+=4){if(a[i+3]<20)continue;const [h,s,l]=rgb2hsl(a[i],a[i+1],a[i+2]);const q=A.cls(h,s,l);
-      if(q&&tgt[q]){cls[i/4]=[q,l];sum[q]=(sum[q]||0)+l;cnt[q]=(cnt[q]||0)+1;}}
+    for(let i=0;i<a.length;i+=4){if(a[i+3]<20)continue;const [h,s,l]=rgb2hsl(a[i],a[i+1],a[i+2]);let q=A.cls(h,s,l);
+      if(mask)q=mask[i]>200?'hair':mask[i]>100?null:mask[i]>40?'skin':mask[i]>20||q==='outfit'?'outfit':null;
+      if(q&&tgt[q]){cls[i/4]=[q,l,h];sum[q]=(sum[q]||0)+l;cnt[q]=(cnt[q]||0)+1;}}
     for(let i=0;i<a.length;i+=4){const q=cls[i/4];if(!q)continue;const T=tgt[q[0]],ref=sum[q[0]]/cnt[q[0]];
-      const nl=Math.max(0,Math.min(1,q[1]+(T[2]-ref)*.9));const [r,g,b]=hsl2rgb(T[0],Math.max(T[1],.05),nl);a[i]=r;a[i+1]=g;a[i+2]=b;}
+      let nl=q[1]+(T[2]-ref)*.9;
+      const mr=mask&&MASK_REF[q[0]];if(mr){const mid=mr+(T[2]-mr)*.9;nl=q[1]<mr?mid*Math.pow(q[1]/mr,1.3):mid+(q[1]-mr)*.9;}   // shadows scale, so dark colors keep their strands
+      nl=Math.max(0,Math.min(1,nl));const pale=mask&&q[0]!=='skin'&&T[2]>.85&&q[1]<mr;   // near-white hair and cloth get soft shadows, not neon ones
+      const blush=mask&&q[0]==='skin'?Math.max(-5,Math.min(0,(q[2]>180?q[2]-360:q[2])-24)):0;   // cheeks stay a little rosier than the rest
+      const [r,g,b]=hsl2rgb((T[0]+blush+360)%360,Math.max(pale?Math.min(T[1],.3):mask&&q[0]==='skin'?T[1]*Math.min(1,Math.pow(q[1]/MASK_REF.skin,2.5)):T[1],.05),nl);a[i]=r;a[i+1]=g;a[i+2]=b;}
     x.putImageData(d,0,0);IMG[key]=c.toDataURL();return IMG[key];
   }catch(e){return A.src;}
 }

@@ -36,16 +36,16 @@ AUDIT = """() => {
     }
     out.push([k, a, name === 'run' + n, back]);
   }
-  for (const k in ART) if (ART[k].anims) for (const a in ART[k].anims) {
+  for (const k in ART) for (let t = 0; t < (ART[k].sets ? 4 : 1); t++) if (ART[k].anims) { run.wtier = t; for (const a in ART[k].anims) {
     box.innerHTML = stripHTML(k, '', '', a); const e = box.querySelector('.strip') || box.firstChild;
     out.push([k, a, getComputedStyle(e).animationName === 'run' + ART[k].anims[a].n, 'n/a']);
-  }
+  } }
   box.remove(); return out; }"""
 
 DIMS = """async () => {
   const L = [], bad = [];
   for (const k in EANIM) { const E = EANIM[k]; for (const a in E.anims) L.push([k, a, E.anims[a], E.w / E.h]); }
-  for (const k in ART) { const A = ART[k]; if (A.anims) for (const a in A.anims) L.push([k, a, A.anims[a], A.w / A.h]); }
+  for (const k in ART) { const A = ART[k]; for (const [f, set] of A.sets ? Object.entries(A.sets) : A.anims ? [['', A.anims]] : []) for (const a in set) L.push([k + ' ' + f, a, set[a], A.w / A.h]); }
   for (const [k, a, s, r] of L) { const im = new Image(); im.src = s.src; await im.decode().catch(() => {});
     if (Math.abs(im.naturalWidth / im.naturalHeight - s.n * r) > 0.01) bad.push(k + '/' + a); }
   return [L.length, bad]; }"""
@@ -71,6 +71,39 @@ async def main():
         stuck = [f'{k}/{a}' for k, a, _, back in rows if back == 'STUCK']
         check(not dead, f'{len(rows)} animations all play {dead[:6]}')
         check(not stuck, f'one-shot animations return to idle {stuck[:6]}')
+
+        print('Knight art follows the sword')
+        looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],[WEAPONS.runaway[1].id,0]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
+        check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'base'], f'each form shows its own set, other weapons keep the base art {looks}')
+
+        await pg.evaluate("()=>{hs('runaway').look={hair:3};startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=f.m.max=60;f.plays=2;f.hand[0]='strike';play(0)}")
+        await pg.wait_for_timeout(300)
+        first = await pg.evaluate("()=>{const e=document.querySelector('.fig.me [data-hk]');return [e.className,e.style.backgroundImage.slice(0,9)]}")
+        await pg.evaluate("()=>{hs('runaway').look={}}")
+        check('anim-atk' in first[0] and 'data' in first[1], f'a customized Knight is recolored without cutting her first attack short {first}')
+
+        print('Custom colors')
+        hair = await pg.evaluate("""async()=>{const bad=[],px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,c.width,c.height];};
+          let n=0;const forms=[['blade',0],['blade',1],['blade',2],['blade',3],[WEAPONS.runaway[1].id,0]];
+          for(const [w,t] of forms){run.weapon=w;run.wtier=t;const set=ART.runaway.anims,[m,mw,mh]=await px(set.idle.mask);if(mh!==128*MASK_ROWS.length)bad.push('mask size '+w+t);
+            for(const an in set){let u;for(let i=0;i<300&&!(u=artURL('runaway',{hair:3},an)).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
+              const [a,W]=await px(set[an].src),[b]=await px(u),row=MASK_ROWS.indexOf(an);let leak=0,miss=0,hairN=0;
+              for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,isHair=m[((row*128+y)*mw+x)*4]>200;if(a[i+3]<200)continue;
+                const same=a[i]===b[i]&&a[i+1]===b[i+1]&&a[i+2]===b[i+2];if(isHair){hairN++;if(same||b[i]<=b[i+2])miss++;}else if(!same)leak++;}
+              // the dark rim of the figure is outline, never cloth; and no pale specks left inside the skin
+              let rim=0,speck=0;const mv=(x,y)=>m[((row*128+y)*mw+x)*4],al=(x,y)=>a[(y*W+x)*4+3];
+              for(let y=1;y<127;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4;if(a[i+3]<200||x%128<1||x%128>126)continue;const [h,s,l]=rgb2hsl(a[i],a[i+1],a[i+2]),v=mv(x,y);
+                if((v<40)&&h>=222&&h<=255&&s>.25&&l>.1&&l<.26&&[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>al(x+p,y+q)<128))rim++;
+                if(v<64&&l>.7&&l<.95){let k=0;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)if((p||q)&&mv(x+p,y+q)===64)k++;if(k>6)speck++;}}
+              if(rim||speck>1)bad.push([w+t,an,'outline',rim,'specks',speck]);
+              n++;if(row<0||leak||miss>hairN*.01||hairN<800)bad.push([w+t,an,leak,miss,hairN]);}
+          // skin and outfit: they color their own pixels, and never the eyes or each other's
+            for(const [look,want] of [[{skin:4},v=>v>40&&v<100],[{outfit:4},v=>v<40]]){let u;for(let i=0;i<300&&!(u=artURL('runaway',look,'idle')).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
+              const [a,W]=await px(set.idle.src),[b]=await px(u);let leak=0,hit=0,skin=0;
+              for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,v=m[(y*mw+x)*4];if(a[i+3]<200)continue;if(v>40&&v<100)skin++;if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])want(v)?hit++:leak++;}
+              if(leak||hit<(look.skin!=null?skin*.98:1000)||skin<900)bad.push([w+t,JSON.stringify(look),leak,hit,skin]);}}
+          run.weapon='blade';run.wtier=0;return [n,bad];}""")
+        check(hair[0] == 65 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
 
         print('Finishing blow')
         await pg.evaluate("()=>{startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")

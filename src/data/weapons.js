@@ -45,7 +45,7 @@ const plus=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k+'+',v]));
 const W=(id,ic,forms,blurb,k1,k2,pass)=>({id,ic,forms,blurb,kits:[k1,k2,plus(k2),plus(k2)],pass});
 const WEAPONS={
   runaway:[
-    W('blade','sword',['Rusted Blade','Knight\u2019s Sword','Dawnbreaker','Oathkeeper'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
+    W('blade','sword',['Rusted Blade','Knight\u2019s Sword','Oathkeeper','Dawnbreaker'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
     W('shield','shield',['Iron Broadsword','Warden\u2019s Blade','Bastion Edge','Aegis Brand'],'Stack Block, then slam the enemy with it.',{plank:2,slam:1},{shove:2,slam:1},{n:'Bulwark',x:'Every card that Blocks gives 1 more Block.',bulwark:1}),
     W('spear','target',['Dueling Saber','Riposte Blade','Mirror Edge','Skypiercer'],'Read the enemy. Your cards punish attacks; your blade shatters guards.',{poke:2,pole:1},{thrust:2,setspear:1},{n:'Guard Break',x:'Whenever an enemy gains Guard, shatter up to 5 of it. Shattered Guard hits the enemy for that much damage.',gbreak:5,gbDmg:1}),
   ],
