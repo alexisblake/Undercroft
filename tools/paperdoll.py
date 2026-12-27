@@ -5,7 +5,8 @@ Usage: python3 tools/paperdoll.py
 Reads  art/heroes/knight-paperdoll/source/{base,ponytail,bob,armor}.png  (256 canvas, all edits of base.png)
 Writes art/heroes/knight-paperdoll/layers/<layer>.png  (one 128 frame each)
        art/heroes/knight-paperdoll/idle/<layer>.png    (8-frame strips)
-Draw order, back to front: ponytail-back, body, armor, head, then ponytail-front or bob.
+Also reads art/weapons/oath-line/*.png (256 canvas, point up-right) as swords held in her back hand.
+Draw order, back to front: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
 Every layer follows the same per-frame offsets, so any combination lines up.
 """
 import math, os
@@ -15,7 +16,7 @@ from slice_sheet import ROOT, downscale
 
 DIR = os.path.join(ROOT, 'art', 'heroes', 'knight-paperdoll')
 N = 128
-NECK, HIP, KNEE = 60, 92, 104       # first row of the chest, thighs and shins at 128
+NECK, HIP, KNEE = 60, 94, 107       # first row of the chest, thighs and shins at 128; HIP and KNEE sit on rows without gold trim
 CUT = 14                            # colour change that counts as "this pixel was edited"
 
 def load(n): return downscale(Image.open(f'{DIR}/source/{n}.png').convert('RGBA'), N)
@@ -107,13 +108,32 @@ def sway(a, t):
         if y + dy < N: o[y + dy] = np.roll(a[y], dx, 0)
     return o
 
+SWORDS = ['rusted-blade', 'knights-sword', 'dawnbreaker', 'oathkeeper']
+SWORD_SCALE, HAND = .24, (43, 83)     # HAND = centre of the back fist (x, y)
+GRIP = .17                            # how far along the sword, from the pommel, the fist holds it
+
+def sword(name):
+    """Turn the sword to point down-left (a flip, so no blurry rotation), shrink it, put its grip in the fist."""
+    im = Image.open(f'{ROOT}/art/weapons/oath-line/{name}.png').convert('RGBA').transpose(Image.Transpose.TRANSPOSE)
+    k = round(256 * SWORD_SCALE); a = np.array(im).astype(np.float32); al = a[..., 3:4] / 255
+    ch = [np.array(Image.fromarray(c).resize((k, k), Image.BOX)) for c in np.dstack([a[..., :3] * al, al]).transpose(2, 0, 1)]
+    rgb = np.dstack(ch[:3]) / np.maximum(ch[3], 1e-6)[..., None]
+    s = np.dstack([rgb, np.where(ch[3] >= .4, 255, 0)]).clip(0, 255).astype(np.uint8)   # .4 keeps thin guard rays
+    ys, xs = np.where(solid(s)); gx = xs.max() - GRIP * np.ptp(xs); gy = ys.min() + GRIP * np.ptp(ys)
+    o = np.zeros((N, N, 4), np.uint8); dx, dy = round(HAND[0] - gx), round(HAND[1] - gy)
+    for y, x in zip(ys, xs):
+        if 0 <= y + dy < N and 0 <= x + dx < N: o[y + dy, x + dx] = s[y, x]
+        else: print(f'  {name}: a pixel falls outside the frame')
+    return o
+
 def pose(name, a, t):
+    if name in SWORDS: return np.roll(a, CHEST[t], 0)
     if name in ('body', 'armor'): return bands(a, [(0, HIP, CHEST[t]), (HIP, KNEE, HIPS[t]), (KNEE, N, 0)])
     if name == 'ponytail-back': return sway(a, t)
     return np.roll(a, HEAD[t], 0)
 
 def main():
-    L = build_layers()
+    L = {**build_layers(), **{n: sword(n) for n in SWORDS}}
     for d in ('layers', 'idle'): os.makedirs(f'{DIR}/{d}', exist_ok=True)
     for n, a in L.items():
         Image.fromarray(a).save(f'{DIR}/layers/{n}.png')

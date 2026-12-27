@@ -59,8 +59,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   else"). The body stays put, so the piece can be cut out by comparing it with the base.
 - `python3 tools/paperdoll.py` cuts the layers and builds the idle strips (8 frames). Motion is made in code: every
   layer follows the same offsets, so no per-frame generations. Play and swap gear at `/tools/paperdoll.html`.
-- Draw order: ponytail-back, body, armor, head, then ponytail-front or bob.
-- To do: sword and shield layers; match the armor to the current Knight's colors; try an attack.
+- Swords: Lexi's pencil sketches, cleaned to line art, then `edit_image_pixen` (1 generation each). The Oath line
+  (Rusted Blade, Knight's Sword, Dawnbreaker, Oathkeeper) is in `art/weapons/oath-line/` at 256, point up-right.
+  `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
+- Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
+- Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
+- To do: shield layer; match the armor to the current Knight's colors; try an attack.
 
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock

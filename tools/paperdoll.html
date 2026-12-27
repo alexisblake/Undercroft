@@ -17,13 +17,14 @@ label{display:flex;gap:10px;align-items:center;min-height:44px}
 </div>
 <div class="row" data-k="hair"><button data-v="ponytail">Ponytail</button><button data-v="bob">Red bob</button><button data-v="">Bald</button></div>
 <div class="row" data-k="armor"><button data-v="armor">Navy armor</button><button data-v="">No armor</button></div>
+<div class="row" data-k="sword"><button data-v="rusted-blade">Rusted Blade</button><button data-v="knights-sword">Knight’s Sword</button><button data-v="dawnbreaker">Dawnbreaker</button><button data-v="oathkeeper">Oathkeeper</button><button data-v="">No sword</button></div>
 <div class="row"><button id="play">Pause</button><button id="step">Next frame</button><label>Speed <input id="ms" type="range" min="60" max="260" value="130"> <span id="msv">130</span> ms a frame</label></div>
 <script>
 const A='../art/heroes/',SRC={now:A+'knight/idle.png'};
-for(const n of ['ponytail-back','body','armor','head','ponytail-front','bob'])SRC[n]=A+'knight-paperdoll/idle/'+n+'.png';
-const S={hair:'ponytail',armor:'armor'},I={},$=id=>document.getElementById(id);let t=0,on=true,last=0;
+for(const n of ['ponytail-back','body','armor','head','ponytail-front','bob','rusted-blade','knights-sword','dawnbreaker','oathkeeper'])SRC[n]=A+'knight-paperdoll/idle/'+n+'.png';
+const S={hair:'ponytail',armor:'armor',sword:'rusted-blade'},I={},$=id=>document.getElementById(id);let t=0,on=true,last=0;
 function draw(){
-  const L=['body',S.armor,'head'];if(S.hair==='ponytail'){L.unshift('ponytail-back');L.push('ponytail-front')}else if(S.hair)L.push(S.hair);
+  const L=[S.sword,'body',S.armor,'head'];if(S.hair==='ponytail'){L.unshift('ponytail-back');L.push('ponytail-front')}else if(S.hair)L.push(S.hair);
   const put=(id,names)=>{const c=$(id).getContext('2d');c.clearRect(0,0,128,128);for(const n of names)if(n){const f=t%(I[n].width/128);c.drawImage(I[n],f*128,0,128,128,0,0,128,128)}};
   put('doll',L);put('now',['now']);
   document.querySelectorAll('[data-k] button').forEach(b=>b.setAttribute('aria-pressed',S[b.parentNode.dataset.k]===b.dataset.v));
