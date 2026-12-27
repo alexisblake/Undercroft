@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Mark which pixels of the Knight's strips are hair, so custom hair colors never touch her cloth, sword or effects.
+"""Mark which pixels of the Knight's strips are hair and skin, so custom colors never touch her cloth, sword, eyes or effects.
 
-  python3 tools/hair_mask.py                 # every set
-  python3 tools/hair_mask.py dawnbreaker     # one set ("base" = art/heroes/knight/*.png)
-  python3 tools/hair_mask.py --preview DIR   # also write review sheets: red = hair, blue = hair outline, green = left alone
+  python3 tools/color_mask.py                 # every set
+  python3 tools/color_mask.py dawnbreaker     # one set ("base" = art/heroes/knight/*.png)
+  python3 tools/color_mask.py --preview DIR   # also write review sheets: red = hair, yellow = skin, blue = never recolored,
+                                              # green = hair shade that is not hair
 
-Writes <set>/hair-mask.png: one row per animation (order: ANIMS, same as HAIR_ROWS in src/art.js), one 128px cell per frame.
-Red channel 255 = hair, 128 = dark hair outline (never takes the outfit color), 0 = anything else.
+Writes <set>/color-mask.png: one row per animation (order: ANIMS, same as MASK_ROWS in src/art.js), one 128px cell per frame.
+Values: 255 = hair, 64 = skin, 128 = never recolor (hair outline, eyes), 0 = the outfit color may apply.
+It also lists frames where PixelLab swapped a hair shade and a skin shade; those need fixing in the art itself.
 Shades find the candidates; position rules drop the cloth and sword. Look at the preview after every new set, and add
 what the rules get wrong to FIX.
 """
@@ -21,18 +23,30 @@ C = 128
 # (set, animation, frame): [(x0, y0, x1, y1), ...] boxes that are not hair, whatever their shade
 # (a 5th number makes it a line of that half-width from (x0, y0) to (x1, y1): a blade crossing her hair)
 FIX = {
-    ('base', 'atk', 5): [(0, 62, 127, 127), (98, 44, 127, 127)], ('base', 'atk', 6): [(0, 63, 127, 127), (0, 40, 44, 62)],
+    ('base', 'atk', 5): [(0, 62, 127, 127), (98, 44, 127, 127), (58, 50, 61, 58)],
+    ('base', 'atk', 6): [(0, 63, 127, 127), (0, 40, 44, 62), (55, 49, 60, 57)], ('base', 'atk', 9): [(73, 50, 78, 56)],
     ('rusted-blade', 'atk', 4): [(0, 63, 127, 127), (0, 57, 56, 127), (0, 30, 14, 60), (103, 26, 127, 127)],
     ('dawnbreaker', 'atk', 4): [(0, 64, 127, 127), (0, 61, 56, 127), (0, 38, 12, 60), (101, 14, 127, 127)],
     ('dawnbreaker', 'atk', 5): [(0, 63, 127, 127), (101, 40, 127, 127)],
     ('base', 'fire', 13): [(10, 43, 35, 61, 4)], ('base', 'thorn', 1): [(8, 44, 33, 61, 4)],
-    ('base', 'dead', 1): [(60, 80, 127, 127), (62, 61, 76, 72)], ('base', 'dead', 3): [(57, 76, 67, 127), (60, 98, 127, 127)],
+    ('base', 'dead', 1): [(60, 80, 127, 127), (62, 61, 76, 72)], ('base', 'dead', 0): [(62, 45, 73, 54)], ('base', 'dead', 3): [(57, 76, 67, 127), (60, 98, 127, 127)],
+    ('base', 'dead', 4): [(60, 104, 80, 127)], ('base', 'dead', 5): [(80, 114, 127, 127)],
 }
 for t in range(7, 13): FIX['base', 'fire', t] = [(13, 35, 36, 59, 4)]
 for t in range(4, 9): FIX['oathkeeper', 'fire', t] = [(9, 26, 29, 54, 3)]
 # boxes where every hair shade is hair, even though a blade touches it
-KEEP = {('base', 'thorn', 4): [(46, 8, 58, 22)], ('oathkeeper', 'fire', 3): [(36, 12, 50, 27)]}
+KEEP = {('base', 'thorn', 4): [(46, 8, 58, 22)], ('oathkeeper', 'fire', 3): [(36, 12, 50, 27)],
+        ('oathkeeper', 'win', 5): [(78, 45, 86, 64)]}
 for t in range(4, 9): KEEP['oathkeeper', 'fire', t] = [(18, 12, 52, 76)]
+# boxes where every light warm shade is skin: the old defeat strip has its own, noisier peach range
+SKIN = {
+    ('base', 'dead', 0): [(57, 42, 78, 54), (46, 46, 52, 53), (42, 78, 50, 85), (59, 84, 69, 94), (81, 80, 92, 91)],
+    ('base', 'dead', 1): [(77, 60, 99, 72), (74, 54, 80, 64), (54, 90, 62, 97), (84, 88, 93, 97)],
+    ('base', 'dead', 2): [(75, 70, 94, 82), (67, 66, 73, 75), (52, 98, 64, 108), (83, 96, 92, 104)],
+    ('base', 'dead', 3): [(70, 78, 90, 88), (62, 73, 68, 82), (39, 99, 49, 108), (54, 108, 66, 117), (72, 98, 82, 108)],
+    ('base', 'dead', 4): [(62, 93, 84, 104), (55, 88, 61, 98), (46, 108, 58, 118), (36, 102, 44, 110)],
+    ('base', 'dead', 5): [(68, 98, 76, 108), (50, 110, 60, 118), (70, 107, 96, 114)],
+}
 # (set, animation): flat shades of the slash trail and its shadow, never hair
 TRAIL = {('base', 'atk'): [(215, 210, 224), (169, 161, 191), (130, 119, 150)], ('dawnbreaker', 'atk'): [(182, 173, 197)]}
 
@@ -78,8 +92,9 @@ def mask(a, key):
     h, s, l = hsl(a); on = a[..., 3] > 127
     m = (h >= 240) & (h <= 300) & (s >= .07) & (s <= .4) & (l > .38) & on
     yy, xx = np.mgrid[0:C, 0:C]
+    never = np.zeros_like(m)
     for x0, y0, x1, y1, *w in FIX.get(key, []):
-        if not w: m[y0:y1 + 1, x0:x1 + 1] = 0; continue
+        if not w: m[y0:y1 + 1, x0:x1 + 1] = 0; never[y0:y1 + 1, x0:x1 + 1] = 1; continue
         f = np.clip(((xx - x0) * (x1 - x0) + (yy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
         m[np.hypot(xx - x0 - f * (x1 - x0), yy - y0 - f * (y1 - y0)) <= w[0]] = 0
     for c in TRAIL.get(key[:2], []): m &= ~(a[..., :3] == c).all(-1)
@@ -92,7 +107,7 @@ def mask(a, key):
                 if len(p) >= 6 and gw[tuple(p.T)].sum() >= max(6, .18 * len(p)): m[tuple(p.T)] = 0
     steel = (h >= 198) & (h <= 236) & (s > .15) & (l > .42) & on   # blade and eyes
     P = patches(m); hair = np.zeros_like(m)
-    if not P: return hair.astype(np.uint8), m
+    if not P: return hair.astype(np.uint8), m, []
     # the head is the big patch that sits highest
     head = min([p for p in P if len(p) > 250] or P[:1], key=lambda p: p[:, 0].min()); top = head[:, 0].min(); hair[tuple(head.T)] = 1
     def blade(p):
@@ -114,8 +129,47 @@ def mask(a, key):
     navy = (h >= 222) & (h <= 255) & (s > .25) & (l > .1) & (l < .45) & on & ~hair
     touch = grow(hair, 1); solid = near(navy & ~touch, 2)
     line = navy & touch & (l < .3) & (solid <= 4)
-    out = np.zeros((C, C), np.uint8); out[line] = 128; out[hair] = 255
-    return out, m
+    # skin: the main peach shades, then the blush and soft edges that touch them
+    hh = np.where(h > 180, h - 360, h)
+    core = (hh >= 13) & (hh <= 27.5) & (s > .55) & (l > .79) & on & ~hair
+    skin = np.zeros_like(m); swaps = []
+    for p in patches(core):
+        ring = np.zeros_like(m); ring[tuple(p.T)] = 1; ring = grow(ring, 1) & ~ring
+        if hair[ring].mean() > .6: swaps.append(('skin shade in hair', p)); hair[tuple(p.T)] = 1
+        elif len(p) >= 2: skin[tuple(p.T)] = 1
+    soft = (hh >= -28) & (hh <= 27.5) & (s >= .13) & (l > .52) & ~((s > .95) & (l < .7)) & on & ~hair & ~white
+    for x0, y0, x1, y1 in SKIN.get(key, []):
+        b = np.s_[y0:y1 + 1, x0:x1 + 1]; skin[b] |= (on & ~hair & (hh >= -120) & (l > .6) & (hh <= np.where(l > .8, 33, 27)))[b]
+    for _ in range(3): skin |= grow(skin, 1) & soft
+    skin |= (near(skin, 1) >= 5) & (hh >= -28) & (hh <= 33) & (l > .55) & on & ~hair & ~white
+    keep = np.zeros_like(m)
+    for p in patches(hair):          # a hair shade closed in by skin: the white of an eye, or a swap
+        ring = np.zeros_like(m); ring[tuple(p.T)] = 1; ring = grow(ring, 1) & ~ring
+        if len(p) < 60 and skin[ring].mean() > .45:
+            swaps.append(('hair shade in skin', p))
+            if len(p) < 10: hair[tuple(p.T)] = 0; keep[tuple(p.T)] = 1
+            elif 14 < len(p) < 26: hair[tuple(p.T)] = 0; skin[tuple(p.T)] = 1
+    if key in SKIN:      # noisy strip: no skin outside the boxes, no hair specks on the armor, pinkish hair rims count as hair
+        box = np.zeros_like(m)
+        for x0, y0, x1, y1 in SKIN[key]: box[y0:y1 + 1, x0:x1 + 1] = 1
+        skin &= box
+        for p in patches(hair):
+            ring = np.zeros_like(m); ring[tuple(p.T)] = 1; ring = grow(ring, 2) & ~ring
+            if len(p) < 40 and navy[ring].mean() > .25: hair[tuple(p.T)] = 0
+        for _ in range(2): hair |= grow(hair, 1) & on & ~skin & ~never & (l > .6) & (s < .5) & ((h >= 236) | (h < 12)) & ~steel
+    # eyes: small navy patches inside the face
+    eyes = np.zeros_like(m); F = [p for p in patches(skin) if p[:, 0].mean() - top < 58]
+    if F and len(F[0]) >= 30:
+        near_face = np.zeros_like(m); near_face[tuple(F[0].T)] = 1; near_face = grow(near_face, 14)
+        f = np.concatenate([p for p in F if near_face[tuple(p.T)].any()]); y0, x0 = f.min(0) - 3; y1, x1 = f.max(0) + (-2, 3)
+        for p in patches(navy & ~line):
+            if len(p) < 70 and p[:, 0].min() >= y0 and p[:, 0].max() <= y1 and p[:, 1].min() >= x0 and p[:, 1].max() <= x1: eyes[tuple(p.T)] = 1
+    if eyes.any():       # whites of the eyes: small hair-shade patches right beside an iris, away from the big locks
+        iris = eyes & grow(steel & (h > 205), 1); beside = grow(iris, 3)
+        for p in patches(hair):
+            if len(p) < 26 and beside[tuple(p.T)].mean() > .5 and np.ptp(p[:, 0]) < 9: hair[tuple(p.T)] = 0; keep[tuple(p.T)] = 1
+    out = np.zeros((C, C), np.uint8); out[line] = 128; out[skin] = 64; out[eyes | keep] = 128; out[hair] = 255
+    return out, m, swaps
 
 
 def main():
@@ -125,12 +179,14 @@ def main():
         cols = max(i.width // C for i in ims); sheet = np.zeros((C * len(ANIMS), C * cols), np.uint8); view = np.full(sheet.shape + (3,), (40, 60, 50), np.uint8)
         for r, (n, im) in enumerate(zip(ANIMS, ims)):
             for t in range(im.width // C):
-                a = np.array(im.crop((t * C, 0, t * C + C, C))); m, cand = mask(a, (st, n, t)); box = np.s_[r * C:r * C + C, t * C:t * C + C]; sheet[box] = m
+                a = np.array(im.crop((t * C, 0, t * C + C, C))); m, cand, sw = mask(a, (st, n, t)); box = np.s_[r * C:r * C + C, t * C:t * C + C]; sheet[box] = m
+                for w, p in sw:
+                    if len(p) > 9: print('  shade swap?', st, n, t, w, len(p), 'px at', p.min(0)[::-1].tolist())
                 g = (np.where(a[..., 3:] > 127, a[..., :3], (40, 60, 50)) * .55).astype(np.uint8)
-                g[cand & (m == 0)] = (60, 255, 90); g[m == 255] = (255, 60, 60); g[m == 128] = (70, 130, 255); view[box] = g
-        Image.fromarray(sheet).save(os.path.join(d, 'hair-mask.png'), optimize=True)
-        if o.preview: Image.fromarray(view).save(os.path.join(o.preview, f'hair-{st}.png'))
-        print(st, sheet.shape, os.path.getsize(os.path.join(d, 'hair-mask.png')), 'bytes')
+                g[cand & (m == 0)] = (60, 255, 90); g[m == 255] = (255, 60, 60); g[m == 128] = (70, 130, 255); g[m == 64] = (255, 220, 60); view[box] = g
+        Image.fromarray(sheet).save(os.path.join(d, 'color-mask.png'), optimize=True)
+        if o.preview: Image.fromarray(view).save(os.path.join(o.preview, f'mask-{st}.png'))
+        print(st, sheet.shape, os.path.getsize(os.path.join(d, 'color-mask.png')), 'bytes')
 
 
 if __name__ == '__main__': main()

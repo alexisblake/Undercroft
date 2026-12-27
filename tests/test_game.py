@@ -82,17 +82,22 @@ async def main():
         await pg.evaluate("()=>{hs('runaway').look={}}")
         check('anim-atk' in first[0] and 'data' in first[1], f'a customized Knight is recolored without cutting her first attack short {first}')
 
-        print('Custom hair colors')
+        print('Custom colors')
         hair = await pg.evaluate("""async()=>{const bad=[],px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,c.width,c.height];};
           let n=0;const forms=[['blade',0],['blade',1],['blade',2],['blade',3],[WEAPONS.runaway[1].id,0]];
-          for(const [w,t] of forms){run.weapon=w;run.wtier=t;const set=ART.runaway.anims,[m,mw,mh]=await px(set.idle.hair);if(mh!==128*HAIR_ROWS.length)bad.push('mask size '+w+t);
+          for(const [w,t] of forms){run.weapon=w;run.wtier=t;const set=ART.runaway.anims,[m,mw,mh]=await px(set.idle.mask);if(mh!==128*MASK_ROWS.length)bad.push('mask size '+w+t);
             for(const an in set){let u;for(let i=0;i<300&&!(u=artURL('runaway',{hair:3},an)).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
-              const [a,W]=await px(set[an].src),[b]=await px(u),row=HAIR_ROWS.indexOf(an);let leak=0,miss=0,hairN=0;
+              const [a,W]=await px(set[an].src),[b]=await px(u),row=MASK_ROWS.indexOf(an);let leak=0,miss=0,hairN=0;
               for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,isHair=m[((row*128+y)*mw+x)*4]>200;if(a[i+3]<200)continue;
                 const same=a[i]===b[i]&&a[i+1]===b[i+1]&&a[i+2]===b[i+2];if(isHair){hairN++;if(same||b[i]<=b[i+2])miss++;}else if(!same)leak++;}
-              n++;if(row<0||leak||miss>hairN*.01||hairN<800)bad.push([w+t,an,leak,miss,hairN]);}}
+              n++;if(row<0||leak||miss>hairN*.01||hairN<800)bad.push([w+t,an,leak,miss,hairN]);}
+          // skin and outfit: they color their own pixels, and never the eyes or each other's
+            for(const [look,want] of [[{skin:4},v=>v>40&&v<100],[{outfit:4},v=>v<40]]){let u;for(let i=0;i<300&&!(u=artURL('runaway',look,'idle')).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
+              const [a,W]=await px(set.idle.src),[b]=await px(u);let leak=0,hit=0,skin=0;
+              for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,v=m[(y*mw+x)*4];if(a[i+3]<200)continue;if(v>40&&v<100)skin++;if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])want(v)?hit++:leak++;}
+              if(leak||hit<(look.skin!=null?skin*.98:1000)||skin<900)bad.push([w+t,JSON.stringify(look),leak,hit,skin]);}}
           run.weapon='blade';run.wtier=0;return [n,bad];}""")
-        check(hair[0] == 65 and not hair[1], f'{hair[0]} Knight strips: all of her hair takes the color, nothing else does {hair[1][:4]}')
+        check(hair[0] == 65 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
 
         print('Finishing blow')
         await pg.evaluate("()=>{startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
