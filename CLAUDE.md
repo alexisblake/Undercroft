@@ -82,6 +82,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Prompts: PixelLab adds impact effects to words like "attack", "blow" or "lands", even when told "no effects". Describe
   only her movement and write "the air around her stays empty". For spells, describe the effect and that it fades completely.
   `dead` has no last frame pinned. `spin` came out turning the other way, so its frames are reversed.
+- Thorn brambles are brown on every sword (decided 2026-12-27). PixelLab drew them red on three of the four, so they were
+  recolored by hand to one brown range, from (14,8,8) to (240,204,150). Do the same for new sets.
 - New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
   and compare her proportions with the original before animating.
 
