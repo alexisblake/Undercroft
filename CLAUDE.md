@@ -64,10 +64,13 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
 - Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
 - Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
-- Slash: `python3 tools/paperdoll_slash.py` (after `paperdoll.py`) builds 10 frames at 192x128. The back arm is cut off
-  and posed by joint angles in `FRAMES`; the upper arm is drawn in code. The game shows 128-wide hero frames, so
-  wide frames need support in `src/` before this can go in.
-- To do: shield layer; match the armor to the current Knight's colors; wire into the game if Lexi likes the motion.
+- Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The paper doll is
+  the outfit builder: `python3 tools/paperdoll_look.py SWORD` stacks a finished look at 256, PixelLab animates that
+  still, and the game would swap whole animation sets per look (animating layers costs far more).
+- Recipe: `animate_image_pixminimax`, 16 frames = 2 generations, first and last frame = the still, same prompt and
+  seed for every look. Slash test on Rusted Blade and Oathkeeper: motion and gear stayed consistent. Drop the first
+  two frames (motionless), then downscale to 128.
+- To do: shield; match the armor to the current Knight's colors; settle hair and armor before making full sets.
 
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock
