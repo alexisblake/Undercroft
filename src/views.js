@@ -214,9 +214,16 @@ function eventV(){
   <div class="tbox" style="margin-top:12px"><div>${run.event.result||E.x}</div></div>
   <div class="stack" style="margin-top:16px">${run.event.result?(run.event.after?`<button class="btn" data-act="evrew">CLAIM YOUR WINNINGS</button>`:`<button class="btn" data-act="doors">CONTINUE</button>`):E.opts.map((o,i)=>`<button class="btn ghost" style="width:100%;text-align:left;line-height:1.6" data-act="ev:${i}" ${o.can&&!o.can()?'disabled':''}>${up(o.l)}</button>`).join('')}</div>`;
 }
+function testBox(k){
+  const p=testFor(k);
+  return `<div class="box stack" style="margin-top:14px"><h3>PLAYTEST</h3><p class="muted">Preview only. Pick any weapon to use it now. Your unlocks stay as they are, and runs still earn mastery.</p>
+    ${WEAPONS[k].map(w=>`<div class="row" style="flex-wrap:wrap">${w.forms.map((f,t)=>{const on=p&&p.id===w.id&&p.t===t;return `<button class="btn ${on?'':'ghost'}" data-act="testw:${w.id}.${t}" aria-pressed="${!!on}">${up(f)}</button>`;}).join('')}</div>`).join('')}
+    ${p?`<p><button class="btn ghost" data-act="testw:off">STOP TESTING</button></p>`:''}</div>`;
+}
 function arms(){
   const k=S.wh,h=hs(k),cur=curWeapon(k);
   return `<h2>WEAPONS: ${up(heroName(k))}</h2><p class="muted">Weapons earn mastery from the Embers you bank. Each evolution makes them stronger; the final form adds a passive.</p>
+  ${CAN_TEST?testBox(k):''}
   <div class="stack" style="margin-top:14px">${WEAPONS[k].map((w,i)=>{
     const open=weaponOpen(k,i),x=wxp(k,w.id),t=tierOf(x),nx=WTIER[t+1],kit=w.kits[t];
     if(!open)return `<div class="box" style="opacity:.6"><div class="row">${icon(w.ic,32)}<div><h3>${up(w.forms[0])}</h3><span class="muted">Unlocks at hero level ${WUNLOCK[i]}. ${w.blurb}</span></div></div></div>`;

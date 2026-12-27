@@ -20,6 +20,8 @@ vision; Claude handles the details and executes.
 
 ## Running and testing
 - Play locally: `python3 -m http.server` in the repo root, then open http://localhost:8000
+- Playtest picker: the Weapons screen lets you use any weapon at any form, only on localhost and Netlify previews
+  (`CAN_TEST` in `src/data/weapons.js`), never on the live site. It is not saved; a reload clears it.
 - Tests: `pip install playwright && playwright install chromium`, then `python3 tests/test_game.py`.
   They also run on every push (GitHub Actions). Run them before every commit that touches `src/` or `art/`.
 
@@ -79,6 +81,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - **Attacks strike toward the enemy, on the right** (Lexi, 2026-12-27). Say it in the prompt: the blade goes over the top of her
   head, comes down in front of her and stops level, pointing right. Without that, the slash and fire swung low behind her.
   With a long sword add "elbows bent, the whole sword stays inside the picture".
+- The Riposte line (renamed 2026-12-27: Rapier, Duelist's Rapier, Seventh Cloud, Sky Piercer) is held in one hand like a
+  fencer, no shield. Red-orange marks this line.
 - Shout prompt: "calling out loudly, only her body and hair move". "Fierce battle cry" drew a red slash.
 - Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
   Silver blades go in `BLADE` instead, which finds the blade's outline. `FACE` and `LOCK` hold bits of face or hair cut off by a raised sword.
@@ -134,8 +138,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Floor rules: Floor 2 Rising Tide (+1 enemy attack from turn 4), Floor 3 Falling Stone.
 
 ## Art order (decided 2026-12-27)
-1. Finish the Knight's swords: Oath and Bulwark are done (2026-12-27); the Riposte line is next (Dueling Saber, Riposte Blade,
-   Mirror Edge, Skypiercer). Each form = sword art (1 generation) + a full set (19), so about 80 for the line, plus redos. Follow the recipe under "Knight looks and paper doll".
+1. Finish the Knight's swords: Oath and Bulwark are done (2026-12-27); the Riposte line is in progress (Rapier, Duelist's Rapier,
+   Seventh Cloud, Sky Piercer). Each form = sword art (1 generation) + a full set (19), so about 80 for the line, plus redos. Follow the recipe under "Knight looks and paper doll".
 2. Monsters in one consistent style, starting with the ones that still use placeholder art (Floors 3 and 4, the Choirmaster).
 3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 

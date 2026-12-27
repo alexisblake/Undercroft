@@ -76,6 +76,15 @@ async def main():
         looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['shield',2],['shield',3],['spear',0]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
         check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'wardens-broadsword', 'truthteller', 'the-last-bastion', 'base'], f'each form shows its own set, other weapons keep the base art {looks}')
 
+        print('Playtest picker')
+        got = await pg.evaluate("""()=>{const out=[];let same=true;S.wh='runaway';S.screen='arms';render();
+          for(const b of [...document.querySelectorAll('[data-act^="testw:"]')].map(x=>x.dataset.act)){S.screen='arms';render();const keep=JSON.stringify(meta);document.querySelector(`[data-act="${b}"]`).click();same=same&&JSON.stringify(meta)===keep;
+            startRun('runaway');const [id,t]=b.split(':')[1].split('.');out.push(run.weapon===id&&run.wtier===+t);}
+          S.screen='arms';render();document.querySelector('[data-act="testw:off"]').click();startRun('runaway');
+          return {n:out.length,ok:out.every(Boolean),same,off:run.weapon+run.wtier,hosts:['undercroftroguelite.netlify.app','deploy-preview-4--undercroftroguelite.netlify.app','deploy-preview-4--x.netlify.app.evil.com'].map(testHost)}}""")
+        check(got['n'] == 12 and got['ok'] and got['off'] == 'blade0', f'every weapon and form can be picked and turned off again {got}')
+        check(got['same'] and got['hosts'] == [False, True, False], 'picking leaves the save alone, and the live site has no picker')
+
         await pg.evaluate("()=>{hs('runaway').look={hair:3};startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=f.m.max=60;f.plays=2;f.hand[0]='strike';play(0)}")
         await pg.wait_for_timeout(300)
         first = await pg.evaluate("()=>{const e=document.querySelector('.fig.me [data-hk]');return [e.className,e.style.backgroundImage.slice(0,9)]}")

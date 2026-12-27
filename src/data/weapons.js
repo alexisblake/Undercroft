@@ -47,7 +47,7 @@ const WEAPONS={
   runaway:[
     W('blade','sword',['Rusted Blade','Knight\u2019s Sword','Oathkeeper','Dawnbreaker'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
     W('shield','shield',['Iron Broadsword','Warden\u2019s Broadsword','Truthteller','The Last Bastion'],'Stack Block, then slam the enemy with it.',{plank:2,slam:1},{shove:2,slam:1},{n:'Bulwark',x:'Every card that Blocks gives 1 more Block.',bulwark:1}),
-    W('spear','target',['Dueling Saber','Riposte Blade','Mirror Edge','Skypiercer'],'Read the enemy. Your cards punish attacks; your blade shatters guards.',{poke:2,pole:1},{thrust:2,setspear:1},{n:'Guard Break',x:'Whenever an enemy gains Guard, shatter up to 5 of it. Shattered Guard hits the enemy for that much damage.',gbreak:5,gbDmg:1}),
+    W('spear','target',['Rapier','Duelist\u2019s Rapier','Seventh Cloud','Sky Piercer'],'Read the enemy. Your cards punish attacks; your blade shatters guards.',{poke:2,pole:1},{thrust:2,setspear:1},{n:'Guard Break',x:'Whenever an enemy gains Guard, shatter up to 5 of it. Shattered Guard hits the enemy for that much damage.',gbreak:5,gbDmg:1}),
   ],
   cutpurse:[
     W('daggers','dagger',['Chipped Shivs','Twin Daggers','Viper Fangs','Nightfang Pair'],'Many small hits and a finishing stab.',{nick:2,shiv:1},{twin:2,backstab:1},{n:'Venom',x:'Cards that hit more than once hit one extra time and apply 1 Exposed.',venom:1,extraHit:1}),
@@ -62,7 +62,12 @@ const WEAPONS={
 };
 const WTIER=[0,20,60,140], WUNLOCK=[1,3,6];
 const tierOf=xp=>WTIER.reduce((t,th,i)=>xp>=th?i:t,0);
-function weaponOpen(k,i){return hs(k).level>=WUNLOCK[i];}
-function curWeapon(k){const h=hs(k),L=WEAPONS[k];let w=L.find(x=>x.id===h.weapon);if(!w||!weaponOpen(k,L.indexOf(w)))w=L[0];return w;}
-function wxp(k,id){return (hs(k).wxp||{})[id]||0;}
+/* Playtest picker: only on this computer and on Netlify previews, never on the live site. Tries any weapon at any form
+   without touching the save; a reload clears it. */
+const testHost=h=>/^(localhost|127\.0\.0\.1|deploy-preview-\d+--[a-z0-9-]+\.netlify\.app)$/.test(h), CAN_TEST=testHost(location.hostname);
+const testPick={};   // hero -> {id,t}
+const testFor=(k,id)=>CAN_TEST&&testPick[k]&&(!id||testPick[k].id===id)?testPick[k]:null;
+function weaponOpen(k,i){return hs(k).level>=WUNLOCK[i]||!!testFor(k,WEAPONS[k][i].id);}
+function curWeapon(k){const h=hs(k),L=WEAPONS[k],tp=testFor(k);if(tp)return L.find(x=>x.id===tp.id);let w=L.find(x=>x.id===h.weapon);if(!w||!weaponOpen(k,L.indexOf(w)))w=L[0];return w;}
+function wxp(k,id){const tp=testFor(k,id);return tp?WTIER[tp.t]:(hs(k).wxp||{})[id]||0;}
 function weaponName(k,w){w=w||curWeapon(k);return w.forms[tierOf(wxp(k,w.id))];}
