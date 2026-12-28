@@ -71,7 +71,8 @@ const ART={
 };
 /* A hero can have a full set of strips per weapon form: art/heroes/knight/<form>/<animation>.png. Forms without a set use the base art. */
 const SET_FRAMES={idle:8,breathe:8,spin:8,atk:13,guard:7,hurt:7,yell:9,win:12,dead:6,fire:15,thorn:15,eye:15,heal:15};
-const WEAPON_SETS={runaway:{blade:['rusted-blade','knights-sword','oathkeeper','dawnbreaker'],shield:['iron-broadsword','wardens-broadsword','truthteller','the-last-bastion']}};   // weapon line -> folder for each form, in order (missing forms use the base art)
+const WEAPON_SETS={runaway:{blade:['rusted-blade','knights-sword','oathkeeper','dawnbreaker'],shield:['iron-broadsword','wardens-broadsword','truthteller','the-last-bastion'],
+  spear:['rapier','duelists-rapier','seventh-cloud','sky-piercer']}};   // weapon line -> folder for each form, in order (missing forms use the base art)
 for(const f of Object.values(WEAPON_SETS.runaway).flat()){const o=ART.runaway.sets[f]={};for(const a in SET_FRAMES)o[a]={src:`art/heroes/knight/${f}/${a}.png`,n:SET_FRAMES[a]};}
 /* The set to show: the weapon a run started with, or the equipped one on the menu screens. */
 function weaponLook(k){

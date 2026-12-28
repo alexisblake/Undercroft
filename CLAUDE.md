@@ -92,6 +92,14 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   thrust fits). Attack = a level thrust to the right. For the parry, say the blade stands in the empty space right of her
   face with a clear gap: a thin blade vanishes in front of her hair. Thrust frames used: 1,2,2,7-16 (3-6 look like the
   sword changes hands).
+- All four Riposte forms have their full set in the game (2026-12-27; 19 generations each, two moves redone). Raw frames:
+  `looks/fencer-<form>-<animation>-256.png`. Other starting stills: `python3 tools/fencer_pose.py --swap SWORD OUT.png`, free.
+  - Fire is a burning thrust to the right, not a ring: the ring sent the blade behind her.
+  - Hurt: say "its blade keeps pointing up and to the right", or the sword flips backward (the Rapier's just dips).
+  - Thrust frames for the other three: 1,1,2,2,8-16. Victory starts and ends on the still; its first and last frames get peach in the hair.
+  - Sky Piercer's flames came in two oranges; all were set to the bright one.
+- Thin blades: list the set in `THIN` in `tools/color_mask.py`. It finds the blade as a straight line, because its silver and the
+  white guards share shades with her hair and skin. A rapier raised in front of her hair needs a line in `FIX`.
 - Shout prompt: "calling out loudly, only her body and hair move". "Fierce battle cry" drew a red slash.
 - Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
   Silver blades go in `BLADE` instead, which finds the blade's outline. `FACE` and `LOCK` hold bits of face or hair cut off by a raised sword.
@@ -107,7 +115,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   for every sword. Slash test with the Rusted Blade kept her frame, hair, shield and sword. Keep the 13 frames that move.
 - **In the game: the Knight's art follows her sword.** Each Oath form has its own 13 strips in `art/heroes/knight/<form>/`
   (rusted-blade, knights-sword, oathkeeper, dawnbreaker), and so does each Bulwark form (iron-broadsword,
-  wardens-broadsword, truthteller, the-last-bastion). The Riposte line still uses the base strips.
+  wardens-broadsword, truthteller, the-last-bastion) and each Riposte form (rapier, duelists-rapier, seventh-cloud, sky-piercer).
+  The base strips are only a fallback now.
   `WEAPON_SETS` in `src/art.js` maps weapon line -> folders; `ART.runaway.anims` picks the set (`weaponLook`). To add a
   line: make 13 strips with the frame counts in `SET_FRAMES`, add its folders to `WEAPON_SETS`. Boot loads them by itself.
 - Raw 256 frames: `looks/original-<form>-<animation>-256.png`. Cost: 19 generations a set; 8 frames = 1, 12-16 = 2; 8 jobs at a time.
@@ -147,8 +156,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Floor rules: Floor 2 Rising Tide (+1 enemy attack from turn 4), Floor 3 Falling Stone.
 
 ## Art order (decided 2026-12-27)
-1. Finish the Knight's swords: Oath and Bulwark are done (2026-12-27); the Riposte line is in progress (Rapier, Duelist's Rapier,
-   Seventh Cloud, Sky Piercer). Each form = sword art (1 generation) + a full set (19), so about 80 for the line, plus redos. Follow the recipe under "Knight looks and paper doll".
+1. The Knight's swords: done (2026-12-27). All 12 have their own art and full animation set.
 2. Monsters in one consistent style, starting with the ones that still use placeholder art (Floors 3 and 4, the Choirmaster).
 3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
