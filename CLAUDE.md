@@ -167,8 +167,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
    - Shared look: very dark navy outlines, cool violet shadows, silver, muted gold trim. Navy cloth stays the Knight's. Floor 1's
      accent is wine red. Lexi approved Floor 1's line weight and colors (2026-12-27): match them on every floor.
    - Eyes: PixelLab gives monsters full eye outlines and flicked lashes, which Lexi rejected. Repaint them by hand from the Knight's
-     eye: one thick dark lash on top, tall iris fading lighter toward the bottom, no outline at the sides or below. White beside the
-     iris only on the rats; other creatures get iris and highlight only.
+     eye: one thick dark lash on top, tall iris fading lighter toward the bottom, no outline at the sides or below.
+     That is for people and rats. The Wandering Wisp, Ghoulish Puppy and Ghost Moth keep the exact eyes of their old art (Lexi,
+     2026-12-27), and the Rat Vagrant keeps his eyepatch. The Dungeon Goblin is approved.
    - Suggested, not decided: Floor 2 teal, Floor 3 sandstone and rust, Floor 4 orchid.
    - Restyle or redesign = `edit_image_pixen` on an old idle frame doubled to 256 (1 generation), which keeps proportions and pixel size
      consistent. Characters made from text alone (`create_image_pixen`) came out bigger, smoother and off style.
