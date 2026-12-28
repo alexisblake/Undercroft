@@ -145,7 +145,7 @@ function endTurn(){
   if(m.stun){m.stun=0;k='none';log(m.n+' is stunned and loses its turn.');}
   if(k==='m'){const L=f.last;if(L&&L.dmg>0){k='a';v=L.dmg;log(m.n+' mirrors your last card!');}else if(L&&L.blk>0){k='b';v=L.blk;log(m.n+' mirrors your last card!');}else k='a';}
   if(k==='x'){const st=Math.min(v,run.embers);run.embers-=st;log(m.n+' steals '+st+' Embers.');k='a';v=4;}
-  if(k==='c'){for(let q=0;q<v;q++)f.disc.push('glyph');log(m.n+' inscribes a Cursed Glyph into your discard.');}
+  if(k==='c'){S.singFoe=1;for(let q=0;q<v;q++)f.disc.push('glyph');log(m.n+' inscribes a Cursed Glyph into your discard.');}
   if(k==='a'){
     const d=atkVal(m,v),n=m.hits||1;let taken=0,blocked=0,td=0;
     for(let h=0;h<n;h++){const a=Math.min(f.blk,d);f.blk-=a;blocked+=a;taken+=d-a;

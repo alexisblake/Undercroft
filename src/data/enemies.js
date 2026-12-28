@@ -27,11 +27,11 @@ const POOL2={e:['eel','leech','siren'],h:['ooze','crab','ghoul','eel'],m:['choir
 Object.assign(MON,MON2);
 const MON3={
   robber:{n:'Grave Robber',hp:20,i:[['a',6],['x',3],['a',7]],tier:'Ruins',note:'Steals your Embers.'},
-  rubble:{n:'Rubble Swarm',hp:22,i:[['a',3],['a',4]],hits:2,tier:'Ruins',note:'Attacks twice.'},
-  glyph:{n:'Glyph Spirit',hp:20,i:[['c',1],['a',7],['w',1]],tier:'Ruins',note:'Inscribes Cursed Glyphs into your discard.'},
+  rubble:{n:'Rat Warlock',hp:22,i:[['a',3],['a',4]],hits:2,tier:'Ruins',note:'Hurls two bolts of fire: attacks twice.'},
+  glyph:{n:'Hollow Kodama',hp:20,i:[['c',1],['a',7],['w',1]],tier:'Ruins',note:'Inscribes Cursed Glyphs into your discard.'},
   sentry:{n:'Ruin Sentry',hp:28,i:[['b',8],['a',12]],tier:'Deep Ruins',note:'Braces, then swings hard.'},
   stonehound:{n:'Stone Hound',hp:24,i:[['a',5],['a',6]],grow:1,tier:'Deep Ruins',note:'Grows: +1 Attack after every turn.'},
-  golem:{n:'The Old Golem',hp:50,i:[['b',10],['a',11],['a',8],['a',15]],keepBlk:1,mini:1,tier:'Miniboss',note:'Stoneskin: its Guard never wears off. Burn and Exposed get around it.'},
+  golem:{n:'The Dryad',hp:50,i:[['b',10],['a',11],['a',8],['a',15]],keepBlk:1,mini:1,tier:'Miniboss',note:'Barkskin: her Guard never wears off. Burn and Exposed get around it.'},
   shaman:{n:'The Ruin Shaman',hp:62,i:[['a',8],['c',1],['w',1],['h',8],['a',11]],boss:1,split:1,splitText:'calls down the storm! It now attacks twice.',tier:'Boss',note:'At half HP it calls the storm and attacks twice.'},
 };
 const MON4={
