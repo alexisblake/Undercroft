@@ -149,65 +149,6 @@ function battleHero(k,anim){if(ART[k].anims)return stripHTML(k,'',ART[k].pix?'po
 function px(key,cls,alt,over){return `<img class="px-img ${cls||''}" src="${spriteURL(key,over)}" alt="${alt||''}" ${alt?'':'aria-hidden="true"'}>`;}
 function heroPx(k,cls,alt){return px(k,cls,alt,lookPal(k,hs(k).look));}
 /* Scene backdrops: drawn once at 128x80, two frames for torch flicker and water. */
-function bgURL(layer,frame){
-  const ck='bg'+layer+'_'+frame;if(ck in IMG)return IMG[ck];
-  try{
-    const W=128,H=80,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-    let seed=layer*97+13;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-    const put=(col,xx,yy,w=1,h=1)=>{x.fillStyle=col;x.fillRect(xx,yy,w,h);};
-    if(layer===1){
-      put('#241A2E',0,0,W,H);
-      for(let y=0,r=0;y<52;y+=6,r++){const off=r%2?6:0;for(let bx=-off;bx<W;bx+=12){put(['#3A2D47','#41324F','#352941'][Math.floor(R()*3)],bx+1,y+1,10,4);if(R()<.25)put('#4B3B5A',bx+2,y+1,4,1);}}
-      [[22,14],[104,14]].forEach(([tx,ty])=>{
-        x.globalAlpha=.07;for(let r=16;r>2;r-=3)put('#F2B31C',tx-r,ty-r+4,r*2,r*2);x.globalAlpha=1;
-        put('#2A1B1B',tx-2,ty+3,5,2);put('#5A4A3A',tx-1,ty+5,3,7);
-        (frame?[[0,0,'#F0508C'],[0,-1,'#F2B31C'],[-1,0,'#F2B31C'],[1,0,'#F0508C'],[0,-2,'#FFE38A'],[0,-3,'#F2B31C']]
-              :[[0,0,'#F0508C'],[0,-1,'#F2B31C'],[1,-1,'#F2B31C'],[-1,0,'#F0508C'],[1,-2,'#FFE38A'],[1,-3,'#F2B31C'],[-1,-2,'#F0508C']])
-          .forEach(([dx,dy,col])=>put(col,tx+dx,ty+2+dy));
-      });
-      put('#4A3B58',0,52,W,28);put('#1E1628',0,52,W,1);
-      for(let y=58,i=0;y<H;y+=7,i++){put('#3E3049',0,y,W,1);for(let bx=(i%2)*10;bx<W;bx+=20)put('#3E3049',bx,y-6,1,6);}
-      for(let i=0;i<14;i++)put('#57476A',Math.floor(R()*W),53+Math.floor(R()*26),2,1);
-    }else if(layer===2){
-      put('#0C262D',0,0,W,H);
-      for(let y=0,r=0;y<52;y+=6,r++){const off=r%2?6:0;for(let bx=-off;bx<W;bx+=12)put(['#16404A','#1A4852','#123840'][Math.floor(R()*3)],bx+1,y+1,10,4);}
-      [[24,8],[88,8]].forEach(([wx,wy])=>{
-        put('#08191E',wx-1,wy-1,18,33);
-        for(let i=0;i<16;i++){const top=(i<2||i>13)?4:(i<4||i>11)?1:0;put('#6FD0D0',wx+i,wy+top,1,31-top);}
-        put('#A8ECEC',wx+4,wy+2,2,29);put('#A8ECEC',wx+11,wy+3,1,28);put('#08191E',wx+7,wy,2,31);put('#08191E',wx,wy+14,16,2);
-      });
-      x.globalAlpha=.1;put('#A8ECEC',16,42,34,10);put('#A8ECEC',80,42,34,10);x.globalAlpha=1;
-      put('#12605F',0,52,W,28);put('#1FA6A0',0,52,W,2);
-      for(let y=57,i=0;y<H;y+=5,i++)for(let bx=((i*7+frame*5)%18);bx<W;bx+=18)put('#3CC7C0',bx,y,5,1);
-      for(let i=0;i<6;i++)put('#A8ECEC',Math.floor(R()*W),55+Math.floor(R()*24),1,1);
-    }else if(layer===3){
-      put('#2E2418',0,0,W,H);
-      for(let y=0,r=0;y<52;y+=6,r++){const off=r%2?6:0;for(let bx=-off;bx<W;bx+=12){put(['#4A3A28','#524230','#433422'][Math.floor(R()*3)],bx+1,y+1,10,4);if(R()<.18)put('#4A6A3A',bx+1+Math.floor(R()*7),y+4,3,1);}}
-      [[10,6],[104,16]].forEach(([cx,top],n)=>{put('#6A5A44',cx,top,12,52-top);put('#8A7A60',cx+1,top,9,52-top);put('#A89878',cx+2,top,2,52-top);put('#6A5A44',cx-2,top,16,3);put('#8A7A60',cx-1,top,14,2);
-        if(n===1){put('#2E2418',cx+6,top-1,8,4);}for(let i=0;i<5;i++)put('#4A6A3A',cx+Math.floor(R()*12),48+Math.floor(R()*4),2,1);});
-      const rc=frame?'#2A9A90':'#40E0D0';[[60,16],[62,16],[64,16],[60,18],[64,18],[61,20],[63,20],[62,22],[58,20],[66,20]].forEach(([xx,yy])=>put(rc,xx,yy));
-      x.globalAlpha=.08;put('#40E0D0',52,10,22,18);x.globalAlpha=1;
-      put('#5A4A38',0,52,W,28);put('#221A10',0,52,W,1);
-      for(let i=0;i<10;i++){const xx=Math.floor(R()*W),yy=54+Math.floor(R()*24);put('#3E3226',xx,yy,Math.floor(R()*6)+2,1);}
-      for(let i=0;i<12;i++)put('#7A6A52',Math.floor(R()*W),53+Math.floor(R()*26),2,1);
-    }else{
-      put('#140C28',0,0,W,52);put('#1C1236',0,18,W,16);put('#261848',0,34,W,18);
-      for(let i=0;i<26;i++){const xx=Math.floor(R()*W),yy=Math.floor(R()*44);put(i%2===frame?'#F8F0FF':'#6A5A98',xx,yy);}
-      put('#F8F0D8',97,8,6,6);put('#F8F0D8',96,9,8,4);put('#140C28',99,8,5,4);
-      [[10,30],[102,34]].forEach(([mx,top])=>{
-        x.globalAlpha=.12;put('#40E0D0',mx-6,top+6,24,18);x.globalAlpha=1;
-        put('#E8D8C8',mx+4,top+6,4,52-top-4);put('#C8B8A8',mx+6,top+6,2,52-top-4);
-        put('#E060A0',mx+2,top,8,2);put('#E060A0',mx,top+2,12,2);put('#E060A0',mx-2,top+4,16,3);put('#A83878',mx-2,top+6,16,1);
-        [[mx+1,top+3],[mx+6,top+1],[mx+10,top+4],[mx+3,top+5]].forEach(([dx,dy])=>put('#F8F0FF',dx,dy));
-      });
-      put('#1E3A2E',0,52,W,28);put('#0E2018',0,52,W,1);
-      for(let i=0;i<30;i++){const xx=Math.floor(R()*W),yy=53+Math.floor(R()*26);put('#2A4A3A',xx,yy,1,2);}
-      for(let i=0;i<14;i++){const xx=Math.floor(R()*W),yy=55+Math.floor(R()*23);put(['#F0508C','#F2B31C','#3CC7C0','#C890F0'][i%4],xx,yy,2,2);put('#2A4A3A',xx,yy+2,1,1);}
-      for(let i=0;i<9;i++){const xx=(Math.floor(R()*W)+frame*3)%W,yy=10+Math.floor(R()*50)+(frame?1:-1);put('#FFE38A',xx,yy);if(i%3===0){x.globalAlpha=.3;put('#FFE38A',xx-1,yy-1,3,3);x.globalAlpha=1;}}
-    }
-    IMG[ck]=c.toDataURL();
-  }catch(e){IMG[ck]='';}
-  return IMG[ck];
-}
-let BG1='art/backgrounds/floor1.jpg';
-function bgHTML(layer){if(layer===1)return `<img class="bg" src="${BG1}" alt="" style="image-rendering:auto">`;return `<img class="bg a" src="${bgURL(layer,0)}" alt=""><img class="bg b" src="${bgURL(layer,1)}" alt="">`;}
+/* Fight backgrounds, one per floor: a still picture plus a 4-frame strip of only the moving pixels (tools/backgrounds.py). */
+const BGS=[null,...[1,2,3,4].map(n=>({src:`art/backgrounds/floor${n}.png`,fx:`art/backgrounds/floor${n}-fx.png`}))];
+function bgHTML(layer){const b=BGS[layer];return `<img class="bg" src="${b.src}" alt=""><i class="bgfx f${layer}" style="background-image:url(${b.fx})"></i>`;}

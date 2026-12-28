@@ -244,7 +244,7 @@ function renderDock(){
   dock.innerHTML=`<div class="in"><div class="plays" aria-label="${f.plays} plays left">PLAYS ${Array.from({length:total},(_,i)=>`<i class="${i<f.plays?'on':''}"></i>`).join('')}</div><button class="btn" data-act="end">END TURN</button></div>`;
 }
 /* Looping sprite animations stay in step with one shared clock, so rebuilding the screen never restarts them mid-loop. */
-function phaseLock(){const t=performance.now()/1000;document.querySelectorAll('.strip').forEach(e=>{if(!/anim-(idle|breathe|spin)\b/.test(e.className))return;const d=parseFloat(getComputedStyle(e).animationDuration)||0;if(d>0)e.style.animationDelay=(-(t%d)).toFixed(3)+'s';});}
+function phaseLock(){const t=performance.now()/1000;document.querySelectorAll('.strip,.bgfx').forEach(e=>{if(!/bgfx|anim-(idle|breathe|spin)\b/.test(e.className))return;const d=parseFloat(getComputedStyle(e).animationDuration)||0;if(d>0)e.style.animationDelay=(-(t%d)).toFixed(3)+'s';});}
 function render(){
   const v={home,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV}[S.screen];
   app.innerHTML=v();renderDock();

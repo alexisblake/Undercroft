@@ -206,7 +206,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      - Every attack is hit pose first, then 8 frames toward it. Put the hit pose's feet on the still's ground line before animating.
      - Defeats: say "sinks straight down". "Folds down" made a somersault, and the crab floated up twice, so his is his hurt crouch joined to a fallen ending.
      - `drop` and `feet` in `EANIM` are both the empty space under the feet: `drop` puts the monster on the Knight's ground line, `feet` puts the
-       shadow under it. Floor 1 has no `feet` yet, so those monsters stand a few pixels above their shadows.
+       shadow under it.
      The Choirmaster is a woman: a drowned spirit in torn choir robes with a baton and hymn book (Lexi's direction; replaces the planned sheet).
      The Saint Unveiled keeps wine red so phase 2 feels like a shock. The Reliquary Crab carries a small gold reliquary on its shell.
    - New people: start `edit_image_pixen` from the Knight's original ("same big head and small body chibi proportions"), mirrored so they face left.
@@ -236,7 +236,18 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      consistent. Characters made from text alone (`create_image_pixen`) came out bigger, smoother and off style.
      256 stills: `art/enemies/source/floor1/`. New designs: Dungeon Goblin (hooded, dagger) and Key Master (old sewer hermit with a
      giant key). Lexi approves the stills of a floor before anything is animated.
-3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
+3. Smaller pieces that round the game out (Lexi, 2026-12-28), in this order: backgrounds, opening screen, icons, portraits and dialogue.
+   - **Backgrounds: done for all four floors** (2026-12-28, branch `art/backgrounds`, 9 generations). Floor 1 was redone too, so they are one set.
+     - `create_image_pixen` at 560x240, all with one shared prompt: side view, empty scene, "a deep, wide floor of large flagstones seen in perspective
+       covers the whole bottom quarter", a calm dark middle, dark navy outlines, violet shadows, plus the floor's colors. Without the deep floor, feet stand on its edge.
+     - They are shown at their real size and never scaled, so their pixels match the characters'. A phone shows only the middle 356px; wide screens show up to 526px.
+       Keep the area behind the enemy (right of the middle) quiet.
+     - `python3 tools/backgrounds.py` builds `floorN.png` and `floorN-fx.png` (4 frames of only the moving pixels) from `source/`. Color fixes and movement
+       (torches, candles, turquoise lights, lanterns) are all made there in code, no generations.
+     - Floor 3 has plants breaking through (Lexi): ivy, ferns, moss, roots, a rust-leaved tree at the far right (wide screens only).
+       "Rusty stains" looked like blood: ask for dry, clean stone with plain cracks.
+     - Floor 1 monsters now have `feet`, so they stand on their shadows.
+4. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
 - Rogue: customizer colors don't recolor yet (hair and hood are close navy shades); no shout row for Strength/Focus.
