@@ -141,6 +141,14 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
   and compare her proportions with the original before animating.
 
+## Loading screen and portraits (2026-12-27)
+- Loading screen: Lexi's sketch of a flame that swells and shrinks, `art/ui/loading-flame.png` (8 frames of 36x48, shown at 2x, wisp colors).
+  Drawn in code from the sketch, no generations. `boot.js` only updates the percent while loading, so the flame never restarts.
+- Portraits are for dialogue later (not in the game yet): `art/portraits/knight.png` (128), 256 original and Lexi's sketch in `source/`.
+  Recipe, 1 generation: clean the pencil photo to white paper, shrink to 256, `edit_image_pixen` with "Turn this pencil drawing into a finished,
+  fully colored pixel art character portrait... Keep the drawing exactly" plus a color list. Then swap its colors for the sprite's own
+  and add a 2px dark navy outline in code.
+
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock
   (`phaseLock`) so re-renders never restart them.

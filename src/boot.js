@@ -6,7 +6,9 @@ for(const f in ART.runaway.sets)for(const a in ART.runaway.sets[f]){for(const p 
 for(const k in WTILE)ASSETS.push(WTILE[k]);
 function swapAssets(o){if(!o||typeof o!=='object')return;for(const k in o){const v=o[k];if(typeof v==='string'){if(ASSET_URL[v])o[k]=ASSET_URL[v];}else if(v&&typeof v==='object')swapAssets(v);}}
 function preloadAssets(){
-  let done=0;const show=()=>{app.innerHTML=`<div style="padding:40vh 0 0;text-align:center"><h2>UNDERCROFT</h2><p class="muted" style="margin-top:12px">Loading the dungeon\u2026 ${Math.round(done/ASSETS.length*100)}%</p></div>`;};show();
+  app.innerHTML=`<div class="loading"><div class="loadflame" aria-hidden="true"></div><h2>UNDERCROFT</h2><p class="muted" style="margin-top:12px">Loading the dungeon\u2026 <span id="loadpct">0</span>%</p></div>`;
+  /* Only the number changes while loading, so the flame never restarts. */
+  let done=0;const pct=document.getElementById('loadpct'),show=()=>{pct.textContent=Math.round(done/ASSETS.length*100);};
   return Promise.all(ASSETS.map(p=>fetch(p).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{const u=URL.createObjectURL(b);ASSET_URL[p]=u;const im=new Image();im.src=u;ASSET_KEEP.push(im);return im.decode?im.decode().catch(()=>{}):0;}).catch(()=>{}).then(()=>{done++;if(done%5===0||done===ASSETS.length)show();})))
   .then(()=>{swapAssets(ART);swapAssets(EANIM);swapAssets(ESTRIP);swapAssets(SKULL);swapAssets(WTILE);if(ASSET_URL[BG1])BG1=ASSET_URL[BG1];});
 }
