@@ -196,7 +196,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      - `pad` in `EANIM` = empty pixels on the left of a wide canvas; it keeps the shadow under the monster.
      - Defeats play at 220ms a frame, so keep 8-11 of the 16 frames. Flying monsters sink to the floor over the defeat.
      - Regular monsters `--scale 0.5`, Rat King 171 canvas. `drop` is the empty space under the feet minus 3px.
-   - Suggested, not decided: Floor 2 teal, Floor 3 sandstone and rust, Floor 4 orchid.
+   - **Floor 2 accent: deep teal** (2026-12-27), with silver and muted gold. All 9 stills are drawn (`art/enemies/source/floor2/`), waiting for Lexi's approval.
+     The Choirmaster is a woman: a drowned spirit in torn choir robes with a baton and hymn book (Lexi's direction; replaces the planned sheet).
+     The Saint Unveiled keeps wine red so phase 2 feels like a shock. The Reliquary Crab carries a small gold reliquary on its shell.
+   - New people: start `edit_image_pixen` from the Knight's original ("same big head and small body chibi proportions"), mirrored so they face left.
+     Starting from the Key Master gave a small head and a tall, realistic body.
+   - Suggested, not decided: Floor 3 sandstone and rust, Floor 4 orchid.
    - Restyle or redesign = `edit_image_pixen` on an old idle frame doubled to 256 (1 generation), which keeps proportions and pixel size
      consistent. Characters made from text alone (`create_image_pixen`) came out bigger, smoother and off style.
      256 stills: `art/enemies/source/floor1/`. New designs: Dungeon Goblin (hooded, dagger) and Key Master (old sewer hermit with a
@@ -204,7 +209,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
-- Choirmaster: Lexi is making a new sheet. Floor 3 and Floor 4 enemies still use placeholder art.
+- Floor 3 and Floor 4 enemies still use placeholder art.
 - Rogue: customizer colors don't recolor yet (hair and hood are close navy shades); no shout row for Strength/Focus.
 - Knight sheet has no ultimate rows. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
