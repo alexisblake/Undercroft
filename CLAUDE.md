@@ -209,11 +209,16 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      The Saint Unveiled keeps wine red so phase 2 feels like a shock. The Reliquary Crab carries a small gold reliquary on its shell.
    - New people: start `edit_image_pixen` from the Knight's original ("same big head and small body chibi proportions"), mirrored so they face left.
      Starting from the Key Master gave a small head and a tall, realistic body.
-   - **Floor 3: sandstone and rust, turquoise glow. Floor 4: orchid, silver lavender, dark violet** (2026-12-28). All 14 stills are drawn
-     (17 generations, in `art/enemies/source/floor3/` and `floor4/`), waiting for Lexi's approval; nothing is animated yet.
-     - Lexi wants the Ruin Sentry "less tribal": he is a carved marble royal guard with a longsword. No crest, spear or loincloth.
+   - **Floor 3: sandstone and rust, turquoise glow. Floor 4: orchid, silver lavender, dark violet** (2026-12-28). 14 stills in
+     `art/enemies/source/floor3/` and `floor4/` (22 generations). Nothing is animated or in the game yet.
+     - Approved: Grave Robber, Stone Hound, Old Golem, Ruin Shaman; Pixie Swarm (two pixies), Changeling, Glamour Stag, Moon Moth,
+       Corpse Bloom, Fairy King. Waiting for approval: Rat Warlock, the kodama, the Dryad, Rattrick.
+     - **A rat on every floor** (Lexi, 2026-12-28): Rat Vagrant and Rat King, Rat Zealot, Rat Warlock, Rattrick, The Rat Fairy.
+     - Lineup changes, still to be made in `src/`; the internal ids stay: rubble = Rat Warlock (Rubble Swarm was too cheeky), glyph = the kodama,
+       sentry = the Dryad, thornsprite = Corpse Bloom (now a regular monster; the Thorn Sprite is gone), bloom = Rattrick, The Rat Fairy (Floor 4 miniboss).
+     - Lexi rejected "tribal" looks (crest, spear, loincloth) and cute smiles. The Dryad is calm and elegant: root gown, leaf circlet, no club.
      - The Grave Robber holds one long shovel with both hands, gripping the handle properly. Check this in every animation frame.
-     - PixelLab gives fae peach skin even when told lavender: recolor it in code (Changeling, Fairy King).
+     - Recolored in code: lavender skin (Changeling, Fairy King), rust hair and pale wood skin (Dryad, who came out with the Knight's silver hair).
    - Restyle or redesign = `edit_image_pixen` on an old idle frame doubled to 256 (1 generation), which keeps proportions and pixel size
      consistent. Characters made from text alone (`create_image_pixen`) came out bigger, smoother and off style.
      256 stills: `art/enemies/source/floor1/`. New designs: Dungeon Goblin (hooded, dagger) and Key Master (old sewer hermit with a
