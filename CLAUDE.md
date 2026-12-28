@@ -82,7 +82,11 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   head, comes down in front of her and stops level, pointing right. Without that, the slash and fire swung low behind her.
   With a long sword add "elbows bent, the whole sword stays inside the picture".
 - The Riposte line (renamed 2026-12-27: Rapier, Duelist's Rapier, Seventh Cloud, Sky Piercer) is held in one hand like a
-  fencer, no shield. Red-orange marks this line.
+  fencer, no shield. Red-orange marks this line: the hilt is white on the Rapier, orange creeps up from the bottom on the
+  Duelist's Rapier and Seventh Cloud, and Sky Piercer's is all orange.
+- Rules all three lines share (2026-12-27): form 1 is plain iron with a brown leather grip; later forms get gold fittings and
+  a dark navy grip (Dawnbreaker's is white); metal colors stay muted, blades have a center ridge and facet lines at the tip, outlines are thin navy.
+  Always check new swords next to the other lines before showing them.
 - Shout prompt: "calling out loudly, only her body and hair move". "Fierce battle cry" drew a red slash.
 - Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
   Silver blades go in `BLADE` instead, which finds the blade's outline. `FACE` and `LOCK` hold bits of face or hair cut off by a raised sword.
