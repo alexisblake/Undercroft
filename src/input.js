@@ -49,7 +49,8 @@ document.addEventListener('click',e=>{
   else if(a==='arms'){S.wh=arg;S.screen='arms';render();}
   else if(a==='pact'){S.ph=arg;S.screen='pact';render();}
   else if(a==='ptog'){const h=hs(S.ph),L=(h.pacts||[]).slice(),i=L.indexOf(arg);if(i>=0)L.splice(i,1);else L.push(arg);h.pacts=L;save();render();}
-  else if(a==='equip'){hs(S.wh).weapon=arg;save();render();}
+  else if(a==='testw'){if(CAN_TEST){const [id,t]=arg.split('.');if(id==='off')delete testPick[S.wh];else testPick[S.wh]={id,t:+t};render();}}
+  else if(a==='equip'){delete testPick[S.wh];hs(S.wh).weapon=arg;save();render();}
   else if(a==='look'){const [part,v]=arg.split('.'),h=hs(S.cust);h.look=Object.assign({},h.look||{});if(+v<0)delete h.look[part];else h.look[part]=+v;save();render();}
 
   else if(a==='buyt')buyT(+arg);

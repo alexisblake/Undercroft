@@ -73,8 +73,23 @@ async def main():
         check(not stuck, f'one-shot animations return to idle {stuck[:6]}')
 
         print('Knight art follows the sword')
-        looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],[WEAPONS.runaway[1].id,0]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
-        check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'base'], f'each form shows its own set, other weapons keep the base art {looks}')
+        looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['shield',2],['shield',3],['spear',0],['spear',1],['spear',2],['spear',3]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
+        check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'wardens-broadsword', 'truthteller', 'the-last-bastion', 'rapier', 'duelists-rapier', 'seventh-cloud', 'sky-piercer'], f'each form shows its own set {looks}')
+
+        print('Weapon tiles and style screen')
+        got = await pg.evaluate("""async()=>{const out={};S.wh='runaway';S.screen='arms';render();const im=[...document.querySelectorAll('.wtile')];await Promise.all(im.map(i=>i.decode()));out.tiles=im.map(i=>i.naturalWidth);
+          S.wh='cutpurse';render();out.rogue=document.querySelectorAll('.wtile').length;out.still=[];for(const k of ['runaway','cutpurse']){S.cust=k;S.screen='custom';render();out.still.push(!!document.querySelector('.cust .anim-idle')&&!document.querySelector('.cust .anim-spin'));}
+          S.screen='home';render();return out;}""")
+        check(got == {'tiles': [64, 64, 64], 'rogue': 0, 'still': [True, True]}, f'each Knight line has its tile, and heroes stand still on the style screen {got}')
+
+        print('Playtest picker')
+        got = await pg.evaluate("""()=>{const out=[];let same=true;S.wh='runaway';S.screen='arms';render();
+          for(const b of [...document.querySelectorAll('[data-act^="testw:"]')].map(x=>x.dataset.act)){S.screen='arms';render();const keep=JSON.stringify(meta);document.querySelector(`[data-act="${b}"]`).click();same=same&&JSON.stringify(meta)===keep;
+            startRun('runaway');const [id,t]=b.split(':')[1].split('.');out.push(run.weapon===id&&run.wtier===+t);}
+          S.screen='arms';render();document.querySelector('[data-act="testw:off"]').click();startRun('runaway');
+          return {n:out.length,ok:out.every(Boolean),same,off:run.weapon+run.wtier,hosts:['undercroftroguelite.netlify.app','deploy-preview-4--undercroftroguelite.netlify.app','deploy-preview-4--x.netlify.app.evil.com'].map(testHost)}}""")
+        check(got['n'] == 12 and got['ok'] and got['off'] == 'blade0', f'every weapon and form can be picked and turned off again {got}')
+        check(got['same'] and got['hosts'] == [False, True, False], 'picking leaves the save alone, and the live site has no picker')
 
         await pg.evaluate("()=>{hs('runaway').look={hair:3};startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=f.m.max=60;f.plays=2;f.hand[0]='strike';play(0)}")
         await pg.wait_for_timeout(300)
@@ -84,7 +99,7 @@ async def main():
 
         print('Custom colors')
         hair = await pg.evaluate("""async()=>{const bad=[],px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,c.width,c.height];};
-          let n=0;const forms=[['blade',0],['blade',1],['blade',2],['blade',3],[WEAPONS.runaway[1].id,0]];
+          let n=0;const forms=[['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['shield',2],['shield',3],['spear',0],['spear',1],['spear',2],['spear',3]];
           for(const [w,t] of forms){run.weapon=w;run.wtier=t;const set=ART.runaway.anims,[m,mw,mh]=await px(set.idle.mask);if(mh!==128*MASK_ROWS.length)bad.push('mask size '+w+t);
             for(const an in set){let u;for(let i=0;i<300&&!(u=artURL('runaway',{hair:3},an)).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
               const [a,W]=await px(set[an].src),[b]=await px(u),row=MASK_ROWS.indexOf(an);let leak=0,miss=0,hairN=0;
@@ -103,7 +118,7 @@ async def main():
               for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,v=m[(y*mw+x)*4];if(a[i+3]<200)continue;if(v>40&&v<100)skin++;if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])want(v)?hit++:leak++;}
               if(leak||hit<(look.skin!=null?skin*.98:1000)||skin<900)bad.push([w+t,JSON.stringify(look),leak,hit,skin]);}}
           run.weapon='blade';run.wtier=0;return [n,bad];}""")
-        check(hair[0] == 65 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
+        check(hair[0] == 156 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
 
         print('Finishing blow')
         await pg.evaluate("()=>{startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")

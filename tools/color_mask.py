@@ -17,7 +17,8 @@ import numpy as np
 from PIL import Image
 
 ANIMS = ['idle', 'breathe', 'spin', 'atk', 'guard', 'hurt', 'yell', 'win', 'dead', 'fire', 'thorn', 'eye', 'heal']
-SETS = ['base', 'rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker']
+SETS = ['base', 'rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'wardens-broadsword', 'truthteller', 'the-last-bastion',
+        'rapier', 'duelists-rapier', 'seventh-cloud', 'sky-piercer']
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'heroes', 'knight')
 C = 128
 # (set, animation, frame): [(x0, y0, x1, y1), ...] boxes that are not hair, whatever their shade
@@ -32,11 +33,12 @@ FIX = {
     ('base', 'dead', 1): [(60, 80, 127, 127), (62, 61, 76, 72)], ('base', 'dead', 0): [(62, 45, 73, 54)], ('base', 'dead', 3): [(57, 76, 67, 127), (60, 98, 127, 127)],
     ('base', 'dead', 4): [(60, 104, 80, 127)], ('base', 'dead', 5): [(80, 114, 127, 127)],
 }
+FIX.update({('iron-broadsword', 'atk', 0): [(63, 9, 58, 58, 4.5)], ('iron-broadsword', 'thorn', 0): [(70, 4, 70, 50, 4.5)], ('iron-broadsword', 'thorn', 1): [(67, 4, 68, 48, 4.5)], ('iron-broadsword', 'heal', 1): [(73, 16, 69, 58, 4.5)]})
 for t in range(7, 13): FIX['base', 'fire', t] = [(13, 35, 36, 59, 4)]
 for t in range(4, 9): FIX['oathkeeper', 'fire', t] = [(9, 26, 29, 54, 3)]
 # boxes where every hair shade is hair, even though a blade touches it
 KEEP = {('base', 'thorn', 4): [(46, 8, 58, 22)], ('oathkeeper', 'fire', 3): [(36, 12, 50, 27)],
-        ('oathkeeper', 'win', 5): [(78, 45, 86, 64)]}
+        ('oathkeeper', 'win', 5): [(78, 45, 86, 64)], ('iron-broadsword', 'atk', 1): [(38, 66, 52, 84)]}
 for t in range(4, 9): KEEP['oathkeeper', 'fire', t] = [(18, 12, 52, 76)]
 # boxes where every light warm shade is skin: the old defeat strip has its own, noisier peach range
 SKIN = {
@@ -47,10 +49,75 @@ SKIN = {
     ('base', 'dead', 4): [(62, 93, 84, 104), (55, 88, 61, 98), (46, 108, 58, 118), (36, 102, 44, 110)],
     ('base', 'dead', 5): [(68, 98, 76, 108), (50, 110, 60, 118), (70, 107, 96, 114)],
 }
+# the same for single patches of face or hair cut off by a raised sword, in otherwise clean strips
+FACE = {('the-last-bastion', 'thorn', 0): [(77, 36, 84, 45)], ('truthteller', 'guard', 1): [(80, 37, 86, 47)],
+        ('wardens-broadsword', 'guard', 1): [(80, 35, 86, 47)], ('wardens-broadsword', 'thorn', 0): [(72, 33, 84, 47)]}
+LOCK = {('the-last-bastion', 'thorn', 0): [(72, 16, 75, 37)], ('the-last-bastion', 'thorn', 1): [(63, 16, 66, 42)],
+        ('the-last-bastion', 'guard', 1): [(85, 28, 88, 38)], ('the-last-bastion', 'atk', 1): [(53, 32, 54, 38)],
+        ('truthteller', 'heal', 1): [(55, 16, 58, 42)]}
+# rapiers raised in front of her hair
+FIX.update({('rapier', 'fire', 0): [(83, 20, 72, 66, 2.6)], ('rapier', 'fire', 1): [(72, 15, 73, 59, 2.6)],
+            ('duelists-rapier', 'fire', 0): [(81, 30, 73, 66, 2.6)], ('duelists-rapier', 'fire', 1): [(71, 23, 71, 62, 2.6)],
+            ('seventh-cloud', 'fire', 0): [(80, 30, 73, 64, 2.6)], ('seventh-cloud', 'fire', 1): [(80, 30, 73, 64, 2.6)],
+            ('sky-piercer', 'fire', 0): [(75, 33, 68, 66, 2.6)], ('sky-piercer', 'fire', 1): [(66, 17, 66, 65, 2.6)],
+            ('duelists-rapier', 'spin', 7): [(76, 52, 59, 73, 2)], ('seventh-cloud', 'spin', 7): [(67, 49, 55, 77, 2.6)],
+            ('sky-piercer', 'spin', 7): [(66, 50, 55, 77, 2.6)], ('rapier', 'spin', 7): [(78, 58, 59, 75, 2)]})
+for f in ('duelists-rapier', 'seventh-cloud', 'sky-piercer'):
+    for t in (2, 3): FIX[f, 'atk', t] = [(89, 61, 50, 73, 2.6)]
+FIX['the-last-bastion', 'atk', 2] = [(17, 13, 27, 33, 4)]
 # boxes that are never skin: her white skirt cloth, drawn in a peach shade
 NOSKIN = {('oathkeeper', 'dead', 3): [(66, 104, 72, 118)], ('oathkeeper', 'dead', 4): [(66, 110, 72, 118)]}
 # (set, animation): flat shades of the slash trail and its shadow, never hair
 TRAIL = {('base', 'atk'): [(215, 210, 224), (169, 161, 191), (130, 119, 150)], ('dawnbreaker', 'atk'): [(182, 173, 197)]}
+
+IRON = {'iron-broadsword'}   # sets with a plain gray blade: its cool grays sit one notch from her hair shades
+
+BLADE = {'wardens-broadsword', 'truthteller', 'the-last-bastion'}   # silver blades: hair shades inside the blade's own outline are the blade
+
+THIN = {'rapier', 'duelists-rapier', 'seventh-cloud', 'sky-piercer'}   # thin blades: found as a straight line in the open air
+
+
+def thin_sword(on, warm, side):
+    """The blade from its tip back to the hand, plus a circle for the hand guard. Its length is the same in every pose."""
+    o = np.zeros_like(on); yy, xx = np.mgrid[0:C, 0:C]; g = np.pad(on, 5); open_ = np.zeros_like(on)
+    for dy, dx in ((0, 5), (5, 0), (4, 4), (4, -4)): open_ |= ~g[5 + dy:5 + dy + C, 5 + dx:5 + dx + C] & ~g[5 - dy:5 - dy + C, 5 - dx:5 - dx + C]
+    P = np.argwhere(on & open_ & ~warm & side); best = 0, None
+    if len(P) < 14: return o
+    for i in range(0, len(P), 2):
+        for j in range(i + 1, len(P), 2):
+            d = P[j] - P[i]; n = np.hypot(*d)
+            if n < 14: continue
+            d = d / n; q = P - P[i]; k = abs(q @ np.array([-d[1], d[0]])) < 1.3
+            if k.sum() > best[0]: best = k.sum(), k
+    if best[0] < 16: return o
+    Q = P[best[1]]; c = Q.mean(0); d = np.linalg.svd(Q - c, full_matrices=False)[2][0]; t = (Q - c) @ d; a, b = c + t.min() * d, c + t.max() * d
+    if np.ptp(t) < 18: return o
+    if np.hypot(*(a - (60, 55))) < np.hypot(*(b - (60, 55))): a, b = b, a        # a = the tip
+    d = (b - a) / np.hypot(*(b - a)); q = np.dstack([yy, xx]) - a; A = q @ d; B = q @ np.array([-d[1], d[0]])
+    return ((A > -3) & (A < 40) & (abs(B) < 2.6)) | (np.hypot(A - 41, B) < 9.5)
+
+
+def inside_blade(h, s, l, on):
+    """Pixels between the edges of the biggest silver patch: a straight strip as wide as the blade, plus any flare."""
+    steel = on & (((h >= 192) & (h < 240) & (s < .35)) | (s < .06)) & (l > .42)
+    o = np.zeros_like(on); P = patches(steel)
+    if not P or not 50 < len(P[0]) < 700: return o
+    c = P[0].mean(0); d = np.linalg.svd(P[0] - c, full_matrices=False)[2][0]; n = np.array([-d[1], d[0]])
+    a, b = (P[0] - c) @ d, (P[0] - c) @ n
+    if np.ptp(a) < 2.5 * np.percentile(abs(b), 90): return o
+    yy, xx = np.mgrid[0:C, 0:C]; q = np.dstack([yy, xx]) - c; A, B = q @ d, q @ n; rows = []
+    for k in range(int(a.min()) - 1, int(a.max()) + 2):
+        w = abs(a - k) <= 3
+        if w.sum() > 4:
+            lo, hi = np.percentile(b[w], 4) - .3, np.percentile(b[w], 96) + .3; rows.append((k, lo, hi)); o |= (abs(A - k) <= .75) & (B >= lo) & (B <= hi)
+    R = np.array(rows); wide = R[:, 2] - R[:, 1]; W = np.percentile(wide, 70); full = R[wide >= .85 * W]
+    if len(full) > 4 and W < 16:
+        g = np.polyfit(full[:, 0], (full[:, 1] + full[:, 2]) / 2, 1); strip = abs(B - np.polyval(g, A)) <= W / 2 + .2
+        lo, hi = a.min(), a.max()
+        for _ in range(3):           # the rest of the blade, past a break in the silver
+            e = A[strip & steel & (A > lo - 7) & (A < hi + 7)]; lo, hi = min(lo, e.min()), max(hi, e.max())
+        o |= strip & (A >= lo) & (A <= hi)
+    return o & on
 
 
 def hsl(a):
@@ -100,6 +167,15 @@ def mask(a, key):
         f = np.clip(((xx - x0) * (x1 - x0) + (yy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
         m[np.hypot(xx - x0 - f * (x1 - x0), yy - y0 - f * (y1 - y0)) <= w[0]] = 0
     for c in TRAIL.get(key[:2], []): m &= ~(a[..., :3] == c).all(-1)
+    if key[0] in IRON:               # hair shades shut in by iron gray are the blade
+        k = near(on & (s < .1) & (l > .38) & (l < .8), 2); m &= ~(((k >= 8) & (s < .16)) | (k >= 13))
+    if key[0] in BLADE: m &= ~inside_blade(h, s, l, on)
+    foil = np.zeros_like(m)
+    if key[0] in THIN:
+        back = key[1] == 'spin' and key[2] > 3      # turned away: the sword is on the left
+        if key[1] != 'thorn': foil = thin_sword(on, ((h < 200) & (s > .3)) | ((h > 100) & (h < 200) & (s > .08)), (xx < 52 if back else xx > 74) & ((yy < 96) | (key[1] == 'dead')))
+        if key[1] not in ('dead', 'spin'): foil |= (xx > 64) & (yy > 62) & (yy < 86)
+        foil |= (xx > 70) & (yy > 86) & (key[1] == 'thorn'); foil &= on; m &= ~foil
     # slash trail: flat patches lying along the cool near-white of the trail (her own shine is warm)
     white = (a[..., :3].min(-1) >= 246) & on
     if white.sum() > 120:
@@ -116,6 +192,9 @@ def mask(a, key):
         ring = np.zeros_like(m); ring[tuple(p.T)] = 1; ring = grow(ring, 1) & ~ring
         return steel[ring].mean() > .15
     for x0, y0, x1, y1 in KEEP.get(key, []): hair[y0:y1 + 1, x0:x1 + 1] |= m[y0:y1 + 1, x0:x1 + 1]
+    if key[0] in THIN and key[1] not in ('spin', 'dead'): hair[50:85, :39] |= m[50:85, :39]      # ponytail tips
+    for x0, y0, x1, y1 in LOCK.get(key, []):
+        b = np.s_[y0:y1 + 1, x0:x1 + 1]; hair[b] |= (on & (l > .5) & ((h >= 240) | (h < 60)))[b]
     rest = [p for p in P if p is not head and (len(p) > 150 or not blade(p))]; again = True
     while again:
         again = False; g3, g8, g12 = grow(hair, 3), grow(hair, 8), grow(hair, 12); left = []
@@ -142,6 +221,8 @@ def mask(a, key):
     soft = (hh >= -28) & (hh <= 27.5) & (s >= .13) & (l > .52) & ~((s > .95) & (l < .7)) & on & ~hair & ~white
     for x0, y0, x1, y1 in SKIN.get(key, []):
         b = np.s_[y0:y1 + 1, x0:x1 + 1]; skin[b] |= (on & ~hair & (hh >= -120) & (l > .6) & (hh <= np.where(l > .8, 33, 27)))[b]
+    for x0, y0, x1, y1 in FACE.get(key, []):
+        b = np.s_[y0:y1 + 1, x0:x1 + 1]; skin[b] |= (on & ~hair & (hh >= -28) & (hh <= 33) & (l > .55) & ~white)[b]
     for _ in range(3): skin |= grow(skin, 1) & soft
     skin |= (near(skin, 1) >= 5) & (hh >= -28) & (hh <= 33) & (l > .55) & on & ~hair & ~white
     keep = np.zeros_like(m)
@@ -223,6 +304,11 @@ def mask(a, key):
         blue = (h >= 212) & (h <= 285) & (s > .12) & (l > .15) & (l < (.68 if key[1] == 'dead' else .5)) & on & ~hair & ~skin & ~eyes & ~line
         full = body | more
         for _ in range(4): more |= blue & ~full & (near(full, 1) >= 3); full = body | more
+    if key[0] in IRON | BLADE:       # loose navy dots along the blade's edge are its outline
+        loose = ink & ~line & (s > .25); blade = on & (s < (.16 if key[0] in IRON else .35)) & ((s < .16) | (h < 240)) & (l > .38) & (l < .85) & ~hair & ~skin
+        line |= loose & (near(loose, 1) <= 2) & (near(blade, 2) >= 5)
+    for q in (skin, hair, keep): q &= ~foil
+    line |= foil & (l > .5)
     out = np.zeros((C, C), np.uint8); out[more] = 32; out[line] = 128; out[skin] = 64; out[eyes | keep] = 128; out[hair] = 255
     return out, m, swaps
 

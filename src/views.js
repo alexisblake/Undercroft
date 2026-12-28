@@ -5,6 +5,8 @@ const HERO_SPR={runaway:'runaway',cutpurse:'cutpurse',ashbound:'ashbound'};
 const up=s=>s.toUpperCase();
 function emb(n){return `<span class="embers">${px('i_ember','','')}${n}</span>`.replace('<img ','<img style="width:16px;height:16px" ');}
 function icon(k,size){return px('i_'+k).replace('<img ',`<img style="width:${size}px;height:${size}px" `);}
+/* A weapon line's tile (big = 64px, else 32px); lines without a tile keep the pixel icon at size. */
+function weaponTile(w,big,size){const n=big?64:32;return WTILE[w.id]?`<img class="wtile" src="${WTILE[w.id]}" width="${n}" height="${n}" alt="" aria-hidden="true" style="width:${n}px;height:${n}px;flex:none;image-rendering:${big?'pixelated':'auto'}">`:icon(w.ic,size);}
 function cardArt(id){
   const c=CARDS[id];
   if(c.p==='duo')return icon(PATRONS[c.pair[0]].ic,28)+icon(PATRONS[c.pair[1]].ic,28);
@@ -98,7 +100,7 @@ function home(){
   }else{
     const g=(ks)=>ks.map(k=>cardHTML(k)).join('');
     body=Object.entries(HEROES).map(([k,H])=>`<div class="sec"><div class="row">${heroPx(k,"").replace('<img ','<img style="width:48px;height:48px" ')}<h3>${up(H.n)}</h3></div><p class="muted">${H.hp} HP, draws ${H.hand}${H.renown?`, unlocks at Renown ${H.renown}`:''}. Core deck: ${deckLine(H.deck)}, plus 3 weapon cards.</p>
-      <div class="stack" style="margin-top:10px">${WEAPONS[k].map((w,i)=>`<div class="box" style="padding:8px"><div class="row">${icon(w.ic,24)}<b>${w.forms.join(' \u2192 ')}</b></div><span class="muted">${w.blurb} ${i?`Unlocks at hero level ${WUNLOCK[i]}.`:'Starting weapon.'} Final form: ${w.pass.n}, ${w.pass.x}</span></div>`).join('')}</div>
+      <div class="stack" style="margin-top:10px">${WEAPONS[k].map((w,i)=>`<div class="box" style="padding:8px"><div class="row">${weaponTile(w,0,24)}<b>${w.forms.join(' \u2192 ')}</b></div><span class="muted">${w.blurb} ${i?`Unlocks at hero level ${WUNLOCK[i]}.`:'Starting weapon.'} Final form: ${w.pass.n}, ${w.pass.x}</span></div>`).join('')}</div>
       <div class="grid" style="margin-top:10px">${g(Object.keys(H.deck))}</div>
       <p style="margin-top:14px" class="px"><span style="font-size:9px">UPGRADE TREE</span></p><div class="stack" style="margin-top:8px">${Object.values(H.perks).map(p=>`<div class="box" style="padding:8px"><b>${p.n}</b>${p.max>1?` <span class="muted">up to ${p.max}\u00D7</span>`:''}<br>${p.x}</div>`).join('')}</div></div>`).join('')+`
       <div class="sec"><h3>LOOT</h3><p class="muted">Behind card doors and in shops. Rares show up a third as often.</p><div class="grid" style="margin-top:10px">${g(LOOT)}</div></div>
@@ -186,7 +188,7 @@ function endV(){
     perk=`<div class="sec"><h3>${up(heroName(run.hero))} REACHES LV${h.level-h.pending+1}</h3><p class="muted">Choose an upgrade. Permanent, for this hero only.</p><div class="stack" style="margin-top:10px">${perkChoices().map(k=>`<button class="card skill" style="aspect-ratio:auto" data-act="perk:${k}"><span class="cn">${up(H.perks[k].n)}</span><span class="body"><span class="tx">${H.perks[k].x}</span></span></button>`).join('')}</div></div>`;
   }
   const Wp=WEAPONS[run.hero].find(w=>w.id===run.weapon),wt=tierOf(wxp(run.hero,run.weapon)),nx=WTIER[wt+1];
-  const wl=`<div class="box trow" style="margin-top:12px">${icon(Wp.ic,32)}<div><b>${Wp.forms[wt]}</b> <span class="muted">+${run.wgain} mastery</span><div class="xp"><div class="bar"><i style="width:${nx?Math.min(100,(wxp(run.hero,run.weapon)-WTIER[wt])/(nx-WTIER[wt])*100):100}%"></i></div></div><span class="muted">${nx?`Evolves into ${Wp.forms[wt+1]} at ${nx} mastery (${wxp(run.hero,run.weapon)} now).`:'Final form.'}</span></div></div>
+  const wl=`<div class="box trow" style="margin-top:12px${WTILE[Wp.id]?';grid-template-columns:64px 1fr':''}">${weaponTile(Wp,1,32)}<div><b>${Wp.forms[wt]}</b> <span class="muted">+${run.wgain} mastery</span><div class="xp"><div class="bar"><i style="width:${nx?Math.min(100,(wxp(run.hero,run.weapon)-WTIER[wt])/(nx-WTIER[wt])*100):100}%"></i></div></div><span class="muted">${nx?`Evolves into ${Wp.forms[wt+1]} at ${nx} mastery (${wxp(run.hero,run.weapon)} now).`:'Final form.'}</span></div></div>
   ${run.evolved?`<p class="unlock"><b>Your ${run.evolved[0]} evolved into the ${run.evolved[1]}!</b>${run.evolved[2]?` It gains <b>${run.evolved[2].n}</b>: ${run.evolved[2].x}`:' Its cards are stronger now.'}</p>`:''}
   ${run.newWeapons&&run.newWeapons.length?`<p class="unlock"><b>New weapon unlocked: ${run.newWeapons.join(', ')}.</b> Equip it from the hero screen.</p>`:''}`;
   const un=run.unlocked&&run.unlocked.length?`<p class="unlock"><b>Renown ${renown()}. New hero unlocked: ${run.unlocked.join(', ')}.</b></p>`:'';
@@ -203,7 +205,7 @@ function custom(){
   const row=(part,label)=>P[part]?`<div class="sec" style="margin-top:16px"><h3>${label}</h3><div class="sw">${LOOKS[part].map((col,i)=>{const req=lookReq(part,i),lock=req>(h.heatBest||0);return `<button style="background:${col}${lock?';opacity:.35':''}" data-act="look:${part}.${i}" aria-pressed="${L[part]===i}" aria-label="${label} option ${i+1}${req?', unlocked by clearing Heat '+req:''}" ${lock?'disabled title="Clear Heat '+req+' to unlock"':''}>${lock?'<span class="px" style="font-size:7px;color:#fff">'+req+'</span>':''}</button>`;}).join('')}<button style="background:var(--panel)" data-act="look:${part}.-1" aria-pressed="${L[part]==null}" aria-label="Original ${label}"><span class="px" style="font-size:6px">OG</span></button></div></div>`:'';
   return `<div class="cust"><h2>STYLE: ${up(H.n)}</h2><p class="muted">Name and looks are saved per hero.</p>
   <div class="sec" style="margin-top:12px"><h3>NAME</h3><input id="hname" class="namein" maxlength="14" autocomplete="off" value="${esc(h.name||'')}" placeholder="${esc(H.n)}" aria-label="Hero name" style="margin-top:6px"></div>
-  <div class="stage" style="margin-top:12px;gap:18px">${bgHTML(1)}${ART[k].anims?stripHTML(k,'',`position:relative;margin-bottom:${ART[k].pix?-4:6}px;width:${ART[k].sw||230}px;transform:translateX(${Math.round((.5-ART[k].cx)*(ART[k].sw||230))}px)`,ART[k].anims.spin?'spin':'idle'):ART[k].pix?stripHTML(k,'bob',`position:relative;margin-bottom:12px;width:${ART[k].w*ART[k].pix}px`):portrait(k,'bob')}</div>
+  <div class="stage" style="margin-top:12px;gap:18px">${bgHTML(1)}${ART[k].anims?stripHTML(k,'',`position:relative;margin-bottom:${ART[k].pix?-4:6}px;width:${ART[k].sw||230}px;transform:translateX(${Math.round((.5-ART[k].cx)*(ART[k].sw||230))}px)`,'idle'):ART[k].pix?stripHTML(k,'bob',`position:relative;margin-bottom:12px;width:${ART[k].w*ART[k].pix}px`):portrait(k,'bob')}</div>
   ${row('skin','SKIN')}${row('hair','HAIR')}${row('outfit',k==='cutpurse'?'HOOD':k==='ashbound'?'ROBE':'CLOAK')}
   <p style="margin-top:22px"><button class="btn" data-act="home">DONE</button></p></div>`;
 }
@@ -214,13 +216,20 @@ function eventV(){
   <div class="tbox" style="margin-top:12px"><div>${run.event.result||E.x}</div></div>
   <div class="stack" style="margin-top:16px">${run.event.result?(run.event.after?`<button class="btn" data-act="evrew">CLAIM YOUR WINNINGS</button>`:`<button class="btn" data-act="doors">CONTINUE</button>`):E.opts.map((o,i)=>`<button class="btn ghost" style="width:100%;text-align:left;line-height:1.6" data-act="ev:${i}" ${o.can&&!o.can()?'disabled':''}>${up(o.l)}</button>`).join('')}</div>`;
 }
+function testBox(k){
+  const p=testFor(k);
+  return `<div class="box stack" style="margin-top:14px"><h3>PLAYTEST</h3><p class="muted">Preview only. Pick any weapon to use it now. Your unlocks stay as they are, and runs still earn mastery.</p>
+    ${WEAPONS[k].map(w=>`<div class="row" style="flex-wrap:wrap">${w.forms.map((f,t)=>{const on=p&&p.id===w.id&&p.t===t;return `<button class="btn ${on?'':'ghost'}" data-act="testw:${w.id}.${t}" aria-pressed="${!!on}">${up(f)}</button>`;}).join('')}</div>`).join('')}
+    ${p?`<p><button class="btn ghost" data-act="testw:off">STOP TESTING</button></p>`:''}</div>`;
+}
 function arms(){
   const k=S.wh,h=hs(k),cur=curWeapon(k);
   return `<h2>WEAPONS: ${up(heroName(k))}</h2><p class="muted">Weapons earn mastery from the Embers you bank. Each evolution makes them stronger; the final form adds a passive.</p>
+  ${CAN_TEST?testBox(k):''}
   <div class="stack" style="margin-top:14px">${WEAPONS[k].map((w,i)=>{
     const open=weaponOpen(k,i),x=wxp(k,w.id),t=tierOf(x),nx=WTIER[t+1],kit=w.kits[t];
-    if(!open)return `<div class="box" style="opacity:.6"><div class="row">${icon(w.ic,32)}<div><h3>${up(w.forms[0])}</h3><span class="muted">Unlocks at hero level ${WUNLOCK[i]}. ${w.blurb}</span></div></div></div>`;
-    return `<div class="box stack"><div class="row">${icon(w.ic,32)}<div style="flex:1"><h3>${up(w.forms[t])}</h3><span class="muted">Form ${t+1} of 4. ${w.blurb}</span></div></div>
+    if(!open)return `<div class="box" style="opacity:.6"><div class="row">${weaponTile(w,1,32)}<div><h3>${up(w.forms[0])}</h3><span class="muted">Unlocks at hero level ${WUNLOCK[i]}. ${w.blurb}</span></div></div></div>`;
+    return `<div class="box stack"><div class="row">${weaponTile(w,1,32)}<div style="flex:1"><h3>${up(w.forms[t])}</h3><span class="muted">Form ${t+1} of 4. ${w.blurb}</span></div></div>
       <div class="xp"><div class="bar"><i style="width:${nx?Math.min(100,(x-WTIER[t])/(nx-WTIER[t])*100):100}%"></i></div><span class="px" style="font-size:8px">${nx?x+'/'+nx:'MAX'}</span></div>
       <p class="muted">${nx?`Next: ${w.forms[t+1]}.`:'Final form reached.'} ${t===3?`<b>${w.pass.n}:</b> ${w.pass.x}`:`Final form adds <b>${w.pass.n}</b>: ${w.pass.x}`}</p>
       <div class="grid">${Object.keys(kit).map(c=>cardHTML(c)).join('')}</div>

@@ -20,6 +20,8 @@ vision; Claude handles the details and executes.
 
 ## Running and testing
 - Play locally: `python3 -m http.server` in the repo root, then open http://localhost:8000
+- Playtest picker: the Weapons screen lets you use any weapon at any form, only on localhost and Netlify previews
+  (`CAN_TEST` in `src/data/weapons.js`), never on the live site. It is not saved; a reload clears it.
 - Tests: `pip install playwright && playwright install chromium`, then `python3 tests/test_game.py`.
   They also run on every push (GitHub Actions). Run them before every commit that touches `src/` or `art/`.
 
@@ -62,6 +64,50 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Swords: Lexi's pencil sketches, cleaned to line art, then `edit_image_pixen` (1 generation each). The Oath line
   (Rusted Blade, Knight's Sword, Oathkeeper, Dawnbreaker; last two swapped 2026-12-27) is in `art/weapons/oath-line/` at 256, point up-right.
   `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
+- The Bulwark line (Iron Broadsword, Warden's Broadsword, Truthteller, The Last Bastion; renamed 2026-12-27) is in
+  `art/weapons/bulwark-line/`, same format. Sketches were traced as symmetric shapes with flat colors, shaded with Pixen
+  (4 generations), corrected by hand, then given a final Pixen pass each so the shading
+  matches (decided 2026-12-27). Pixen drops thin facet lines and soft fades: darken those lines in the input first. Green marks this line (Oath is blue).
+  Decided 2026-12-27: Truthteller and The Last Bastion both have the open green eye, the same gold and navy grips; The Last
+  Bastion's gold base fades up the blade into Truthteller's silver, and its grip is two wraps longer than sketched so both
+  fists fit.
+- **Bulwark is wielded with two hands and no shield** (decided 2026-12-27). Starting still:
+  `looks/twohand-iron-broadsword.png` (10 generations: `tools/twohand_pose.py` guide, then `edit_image` for the arms; the
+  final sword was then placed back in by code). `paperdoll_look.py` and the shield prompts (guard) don't apply as they are.
+  Raw frames: `looks/twohand-<form>-<animation>-256.png`. All four forms have their
+  full set in the game (2026-12-27; 19 generations each, one shout redone). The other three starting stills were free:
+  `python3 tools/twohand_pose.py --swap SWORD OUT.png` puts a new sword behind the hands already drawn. For the
+  block, describe the sword tilting upright with hands at her belt; words like "wall" gave a double-ended blade.
+- **Attacks strike toward the enemy, on the right** (Lexi, 2026-12-27). Say it in the prompt: the blade goes over the top of her
+  head, comes down in front of her and stops level, pointing right. Without that, the slash and fire swung low behind her.
+  With a long sword add "elbows bent, the whole sword stays inside the picture".
+- The Riposte line (renamed 2026-12-27: Rapier, Duelist's Rapier, Seventh Cloud, Sky Piercer) is held in one hand like a
+  fencer, no shield. Red-orange marks this line: the hilt is white on the Rapier, orange creeps up from the bottom on the
+  Duelist's Rapier and Seventh Cloud, and Sky Piercer's is all orange.
+- Rules all three lines share (2026-12-27): form 1 is plain iron with a brown leather grip; later forms get gold fittings and
+  a dark navy grip (Dawnbreaker's is white); metal colors stay muted, blades have a center ridge and facet lines at the tip, outlines are thin navy.
+  Always check new swords next to the other lines before showing them.
+- Fencer starting still: `looks/fencer-rapier.png` (`tools/fencer_pose.py` guide, `edit_image` for the arms, 10 generations;
+  then the elbow showing past the guard was erased, the exact sword put back, and the picture moved 24px left so the
+  thrust fits). Attack = a level thrust to the right. For the parry, say the blade stands in the empty space right of her
+  face with a clear gap: a thin blade vanishes in front of her hair. Thrust frames used: 1,2,2,7-16 (3-6 look like the
+  sword changes hands).
+- All four Riposte forms have their full set in the game (2026-12-27; 19 generations each, two moves redone). Raw frames:
+  `looks/fencer-<form>-<animation>-256.png`. Other starting stills: `python3 tools/fencer_pose.py --swap SWORD OUT.png`, free.
+  - Fire is a burning thrust to the right, not a ring: the ring sent the blade behind her.
+  - Hurt: say "its blade keeps pointing up and to the right", or the sword flips backward (the Rapier's just dips).
+  - Thrust frames for the other three: 1,1,2,2,8-16. Victory starts and ends on the still; its first and last frames get peach in the hair.
+  - Sky Piercer's flames came in two oranges; all were set to the bright one.
+- Thin blades: list the set in `THIN` in `tools/color_mask.py`. It finds the blade as a straight line, because its silver and the
+  white guards share shades with her hair and skin. A rapier raised in front of her hair needs a line in `FIX`.
+- Weapon tiles (2026-12-27): one 64px tile per Knight line in `art/weapons/tiles/` (`-128` = full-size original), listed in `WTILE` in
+  `src/data/weapons.js`; Rogue and Mage lines still use the pixel icons. Recipe: crop a line's sword around its hilt (Oathkeeper,
+  Truthteller, Sky Piercer), gold frame with studs, dithered glow in the line color (blue, green, red-orange). Pixen shades the sword
+  (1 generation each) but cuts out the background, so frame and glow are added in code afterwards.
+- The style screen shows the hero standing in idle, not turning (decided 2026-12-27). The `spin` strips are unused for now; keep them.
+- Shout prompt: "calling out loudly, only her body and hair move". "Fierce battle cry" drew a red slash.
+- Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
+  Silver blades go in `BLADE` instead, which finds the blade's outline. `FACE` and `LOCK` hold bits of face or hair cut off by a raised sword.
 - Where the body bends in the idle (`HIP`, `KNEE`) must be rows without trim, or the trim vanishes on some frames.
 - Draw order: ponytail-back, sword, body, armor, head, then ponytail-front or bob.
 - Animation (decided 2026-12-27): PixelLab animates; Claude's code-made slash was tried and dropped. The game would swap
@@ -73,7 +119,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Recipe: `animate_image_pixminimax`, 16 frames = 2 generations, first and last frame = the still, same prompt and seed
   for every sword. Slash test with the Rusted Blade kept her frame, hair, shield and sword. Keep the 13 frames that move.
 - **In the game: the Knight's art follows her sword.** Each Oath form has its own 13 strips in `art/heroes/knight/<form>/`
-  (rusted-blade, knights-sword, oathkeeper, dawnbreaker). The Bulwark and Riposte lines still use the base strips.
+  (rusted-blade, knights-sword, oathkeeper, dawnbreaker), and so does each Bulwark form (iron-broadsword,
+  wardens-broadsword, truthteller, the-last-bastion) and each Riposte form (rapier, duelists-rapier, seventh-cloud, sky-piercer).
+  The base strips are only a fallback now.
   `WEAPON_SETS` in `src/art.js` maps weapon line -> folders; `ART.runaway.anims` picks the set (`weaponLook`). To add a
   line: make 13 strips with the frame counts in `SET_FRAMES`, add its folders to `WEAPON_SETS`. Boot loads them by itself.
 - Raw 256 frames: `looks/original-<form>-<animation>-256.png`. Cost: 19 generations a set; 8 frames = 1, 12-16 = 2; 8 jobs at a time.
@@ -112,6 +160,11 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   Classes unlock by beating the game in different settings.
 - Floor rules: Floor 2 Rising Tide (+1 enemy attack from turn 4), Floor 3 Falling Stone.
 
+## Art order (decided 2026-12-27)
+1. The Knight's swords: done (2026-12-27). All 12 have their own art and full animation set.
+2. Monsters in one consistent style, starting with the ones that still use placeholder art (Floors 3 and 4, the Choirmaster).
+3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
+
 ## Open threads
 - Choirmaster: Lexi is making a new sheet. Floor 3 and Floor 4 enemies still use placeholder art.
 - Rogue: customizer colors don't recolor yet (hair and hood are close navy shades); no shout row for Strength/Focus.
@@ -119,8 +172,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
 - Card art spec: 96×40 (or 32×32 icons) in a 100×44 window on 116×162 cards; lock shop cards to 1× or 2× if painted.
 - The old balance simulator was lost in a workspace reset; rebuild it as `tests/sim` when tuning next.
-- Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Site connected; confirm previews appear on
-  the first PR, then retire the claude.ai artifact as the playtest link.
+- Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Previews confirmed working
+  on PR 3 (2026-12-27); the claude.ai artifact can be retired as the playtest link.
 - Repo visibility (decided 2026-11-10): public for now, since the game is mainly for Lexi; this makes branch
   protection free. If we decide to launch, switch to private + GitHub Pro. Everything in the repo, notes and
   history included, is publicly readable until then.
