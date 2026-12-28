@@ -76,6 +76,12 @@ async def main():
         looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['shield',2],['shield',3],['spear',0],['spear',1],['spear',2],['spear',3]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
         check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'wardens-broadsword', 'truthteller', 'the-last-bastion', 'rapier', 'duelists-rapier', 'seventh-cloud', 'sky-piercer'], f'each form shows its own set {looks}')
 
+        print('Weapon tiles and style screen')
+        got = await pg.evaluate("""async()=>{const out={};S.wh='runaway';S.screen='arms';render();const im=[...document.querySelectorAll('.wtile')];await Promise.all(im.map(i=>i.decode()));out.tiles=im.map(i=>i.naturalWidth);
+          S.wh='cutpurse';render();out.rogue=document.querySelectorAll('.wtile').length;out.still=[];for(const k of ['runaway','cutpurse']){S.cust=k;S.screen='custom';render();out.still.push(!!document.querySelector('.cust .anim-idle')&&!document.querySelector('.cust .anim-spin'));}
+          S.screen='home';render();return out;}""")
+        check(got == {'tiles': [64, 64, 64], 'rogue': 0, 'still': [True, True]}, f'each Knight line has its tile, and heroes stand still on the style screen {got}')
+
         print('Playtest picker')
         got = await pg.evaluate("""()=>{const out=[];let same=true;S.wh='runaway';S.screen='arms';render();
           for(const b of [...document.querySelectorAll('[data-act^="testw:"]')].map(x=>x.dataset.act)){S.screen='arms';render();const keep=JSON.stringify(meta);document.querySelector(`[data-act="${b}"]`).click();same=same&&JSON.stringify(meta)===keep;

@@ -100,6 +100,11 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   - Sky Piercer's flames came in two oranges; all were set to the bright one.
 - Thin blades: list the set in `THIN` in `tools/color_mask.py`. It finds the blade as a straight line, because its silver and the
   white guards share shades with her hair and skin. A rapier raised in front of her hair needs a line in `FIX`.
+- Weapon tiles (2026-12-27): one 64px tile per Knight line in `art/weapons/tiles/` (`-128` = full-size original), listed in `WTILE` in
+  `src/data/weapons.js`; Rogue and Mage lines still use the pixel icons. Recipe: crop a line's sword around its hilt (Oathkeeper,
+  Truthteller, Sky Piercer), gold frame with studs, dithered glow in the line color (blue, green, red-orange). Pixen shades the sword
+  (1 generation each) but cuts out the background, so frame and glow are added in code afterwards.
+- The style screen shows the hero standing in idle, not turning (decided 2026-12-27). The `spin` strips are unused for now; keep them.
 - Shout prompt: "calling out loudly, only her body and hair move". "Fierce battle cry" drew a red slash.
 - Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
   Silver blades go in `BLADE` instead, which finds the blade's outline. `FACE` and `LOCK` hold bits of face or hair cut off by a raised sword.

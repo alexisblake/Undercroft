@@ -60,6 +60,8 @@ const WEAPONS={
     W('orb','orb',['Cloudy Marble','Star Orb','Moonstone Orb','Heart of the Cosmos'],'Hold big spells for the right turn.',{dimlight:2,glint:1},{starfall:2,glimmer:1},{n:'Orbit',x:'Gain 2 Block at the start of every turn.',orbit:2}),
   ],
 };
+/* Painted 64px tiles, one per weapon line. Lines without one show their small pixel icon. */
+const WTILE={blade:'art/weapons/tiles/oath.png',shield:'art/weapons/tiles/bulwark.png',spear:'art/weapons/tiles/riposte.png'};
 const WTIER=[0,20,60,140], WUNLOCK=[1,3,6];
 const tierOf=xp=>WTIER.reduce((t,th,i)=>xp>=th?i:t,0);
 /* Playtest picker: only on this computer and on Netlify previews, never on the live site. Tries any weapon at any form
