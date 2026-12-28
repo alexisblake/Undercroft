@@ -196,7 +196,15 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      - `pad` in `EANIM` = empty pixels on the left of a wide canvas; it keeps the shadow under the monster.
      - Defeats play at 220ms a frame, so keep 8-11 of the 16 frames. Flying monsters sink to the floor over the defeat.
      - Regular monsters `--scale 0.5`, Rat King 171 canvas. `drop` is the empty space under the feet minus 3px.
-   - **Floor 2 accent: deep teal** (2026-12-27), with silver and muted gold. All 9 stills are drawn (`art/enemies/source/floor2/`), waiting for Lexi's approval.
+   - **Floor 2 accent: deep teal** (2026-12-27), with silver and muted gold. All 9 stills approved, fully animated and in the game
+     (81 generations; sources and 256 frames in `art/enemies/source/floor2/`). Lessons:
+     - Lil Ooze has a fish skeleton inside, no coin, no purple. The arena floor is the same teal, so he was lightened to sea green in code.
+       Check every still against its floor's background color.
+     - Lexi likes the lashes on the Drowned Saint: keep them. This is the exception to the no-lashes rule.
+     - Every attack is hit pose first, then 8 frames toward it. Put the hit pose's feet on the still's ground line before animating.
+     - Defeats: say "sinks straight down". "Folds down" made a somersault, and the crab floated up twice, so his is his hurt crouch joined to a fallen ending.
+     - `drop` and `feet` in `EANIM` are both the empty space under the feet: `drop` puts the monster on the Knight's ground line, `feet` puts the
+       shadow under it. Floor 1 has no `feet` yet, so those monsters stand a few pixels above their shadows.
      The Choirmaster is a woman: a drowned spirit in torn choir robes with a baton and hymn book (Lexi's direction; replaces the planned sheet).
      The Saint Unveiled keeps wine red so phase 2 feels like a shock. The Reliquary Crab carries a small gold reliquary on its shell.
    - New people: start `edit_image_pixen` from the Knight's original ("same big head and small body chibi proportions"), mirrored so they face left.
