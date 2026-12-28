@@ -36,11 +36,11 @@ const MON3={
 };
 const MON4={
   pixies:{n:'Pixie Swarm',hp:22,i:[['a',4],['a',5]],hits:2,tier:'Fae',note:'Attacks twice.'},
-  thornsprite:{n:'Thorn Sprite',hp:24,i:[['a',7],['b',6],['a',8]],spikes:1,tier:'Fae',note:'Prickly: every hit you land costs you 1 HP.'},
+  thornsprite:{n:'Corpse Bloom',hp:24,i:[['a',7],['b',6],['a',8]],spikes:1,tier:'Fae',note:'Prickly: every hit you land costs you 1 HP.'},
   changeling:{n:'Changeling',hp:24,i:[['w',1],['a',8],['h',6]],tier:'Fae',note:'Sings you Weak and mends itself.'},
   stag:{n:'Glamour Stag',hp:32,i:[['b',8],['a',14]],tier:'Deep Fae',note:'Lowers its antlers, then charges.'},
   moonmoth:{n:'Moon Moth',hp:26,i:[['c',1],['a',9],['a',7]],tier:'Deep Fae',note:'Scatters Cursed Glyphs.'},
-  bloom:{n:'The Corpse Bloom',hp:60,i:[['a',10],['c',1],['a',13],['w',1]],regen:4,mini:1,tier:'Miniboss',note:'Regrows 4 HP at the end of every turn.'},
+  bloom:{n:'Rattrick, The Rat Fairy',hp:60,i:[['a',10],['c',1],['a',13],['w',1]],regen:4,mini:1,tier:'Miniboss',note:'Mends himself at the end of every turn, giggling.'},
   king:{n:'The Fairy King',hp:90,i:[['a',10],['m',8],['b',10],['m',8],['a',16]],boss:1,enrage:3,duel:1,tier:'Final boss',note:'A duel for the amulet. Mirror: he turns the last card you played this turn back on you. Enrages at half HP: +3 to all attacks.'},
 };
 Object.assign(MON,MON3,MON4);

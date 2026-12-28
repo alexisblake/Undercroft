@@ -51,7 +51,9 @@ Internal ids never change (save compatibility); names do. Id → current name:
 rats=Rat Vagrant, moth=Ghost Moth, hound=Ghoulish Puppy, wisp=Wandering Wisp, knight=Bone Knight,
 lurker=Dungeon Goblin, warden=The Key Master (miniboss), gate=Ratthew, the Rat King (Floor 1 boss),
 eel=Gargoyle Frog, leech=Rat Zealot, siren=Drowned Siren, ooze=Lil Ooze, crab=Reliquary Crab, ghoul=Chapel Ghoul,
-choir=The Choirmaster (miniboss, placeholder art), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
+choir=The Choirmaster (miniboss), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
+Floor 3: robber=Grave Robber, rubble=Rat Warlock, glyph=Hollow Kodama, sentry=Ruin Sentry, stonehound=Stone Hound, golem=The Dryad (miniboss), shaman=Ruin Shaman (boss).
+Floor 4: pixies=Pixie Swarm, thornsprite=Corpse Bloom, changeling=Changeling, stag=Glamour Stag, moonmoth=Moon Moth, bloom=Rattrick, The Rat Fairy (miniboss), king=The Fairy King (final boss).
 Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art folders use the names, not ids.
 
 ### Knight looks and paper doll (started 2026-12-27)
@@ -211,14 +213,20 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      Starting from the Key Master gave a small head and a tall, realistic body.
    - **Floor 3: sandstone and rust, turquoise glow. Floor 4: orchid, silver lavender, dark violet** (2026-12-28). Stills in
      `art/enemies/source/floor3/` and `floor4/` (26 generations). All stills approved.
-     - **Floor 3 is fully animated and in the game** (2026-12-28; 58 generations for 7 monsters). Floor 4 is not animated yet.
+     - **Floor 3 is fully animated and in the game** (2026-12-28; 58 generations for 7 monsters). **So is Floor 4** (60 generations for 7 monsters).
      - Curses (`c`) play `sing`, like weakening songs. The Hollow Kodama and the Ruin Shaman have it.
      - Glow prompts ("eyes glow", "a glow spreads over her") flooded the Shaman's whole hair or body with color: those frames were dropped or blended back in code.
        Ask for a glow only on a small named part. Flames, lightning and roots are loose pieces, so the speck cleaner must not remove them.
+     - Pose words are taken literally: antlers "like lances" gave the stag two metal lances. Say what the head does ("nose points down, forehead faces left").
+     - Give wide monsters free space on the right too: the pixies' wings were cut off when they pulled back, so that move was redone.
+     - Flying monsters: `drop` and `feet` are smaller than the empty space under them, so they hover above their shadow; in the defeat they sink to the floor.
+     - Reducing a strip to one palette can swallow small colors (the Changeling's gold eyes turned orange): keep the original color where the reduction is far off.
+     - The wilted Corpse Bloom came out orange and was recolored to faded mauve in code.
+     - Rattrick faints like a bad actor when he loses, still grinning. The Fairy King guards with his folded wings.
      - Defeats drift sideways or upward even with "straight down" (kodama, Ruin Sentry): pin every frame to the ground line and re-center it in code.
      - **A rat on every floor** (Lexi, 2026-12-28): Rat Vagrant and Rat King, Rat Zealot, Rat Warlock, Rattrick, The Rat Fairy.
      - Lineup changes; the internal ids stay, and each takes over the old monster's moves. In the game: rubble = Rat Warlock, glyph = Hollow Kodama,
-       golem = The Dryad (Floor 3 miniboss; Stoneskin is now Barkskin). Still to be made in `src/`: thornsprite = Corpse Bloom (now a regular monster; the Thorn Sprite is gone), bloom = Rattrick, The Rat Fairy (Floor 4 miniboss).
+       golem = The Dryad (Floor 3 miniboss; Stoneskin is now Barkskin). thornsprite = Corpse Bloom (now a regular monster; the Thorn Sprite is gone), bloom = Rattrick, The Rat Fairy (Floor 4 miniboss).
      - Rattrick is a he: the ultimate rejection of the Rat King. Happy, flamboyant, cute, a silly trickster. Nothing sinister in his face. Final still: `floor4/rattrick.png`
        (white rat, magenta hat and coat, butterfly wings, star wand, dainty paws, big tail).
      - Lexi rejected "tribal" looks (crest, spear, loincloth) and cute smiles. The Dryad is calm and elegant: root gown, leaf circlet, no club.
@@ -231,7 +239,6 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
-- Floor 4 enemies still use placeholder art.
 - Rogue: customizer colors don't recolor yet (hair and hood are close navy shades); no shout row for Strength/Focus.
 - Knight sheet has no ultimate rows. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
