@@ -162,7 +162,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 
 ## Art order (decided 2026-12-27)
 1. The Knight's swords: done (2026-12-27). All 12 have their own art and full animation set.
-2. Monsters in one consistent style, starting with the ones that still use placeholder art (Floors 3 and 4, the Choirmaster).
+2. Monsters and bosses: redo all 31, on every floor, so style and colors match the Knight (decided 2026-12-27, branch `art/monsters`).
+   The Knight's original (`art/heroes/knight-paperdoll/source/original.png`) is the reference for outlines, shading and palette.
 3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
