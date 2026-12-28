@@ -209,7 +209,11 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      The Saint Unveiled keeps wine red so phase 2 feels like a shock. The Reliquary Crab carries a small gold reliquary on its shell.
    - New people: start `edit_image_pixen` from the Knight's original ("same big head and small body chibi proportions"), mirrored so they face left.
      Starting from the Key Master gave a small head and a tall, realistic body.
-   - Suggested, not decided: Floor 3 sandstone and rust, Floor 4 orchid.
+   - **Floor 3: sandstone and rust, turquoise glow. Floor 4: orchid, silver lavender, dark violet** (2026-12-28). All 14 stills are drawn
+     (17 generations, in `art/enemies/source/floor3/` and `floor4/`), waiting for Lexi's approval; nothing is animated yet.
+     - Lexi wants the Ruin Sentry "less tribal": he is a carved marble royal guard with a longsword. No crest, spear or loincloth.
+     - The Grave Robber holds one long shovel with both hands, gripping the handle properly. Check this in every animation frame.
+     - PixelLab gives fae peach skin even when told lavender: recolor it in code (Changeling, Fairy King).
    - Restyle or redesign = `edit_image_pixen` on an old idle frame doubled to 256 (1 generation), which keeps proportions and pixel size
      consistent. Characters made from text alone (`create_image_pixen`) came out bigger, smoother and off style.
      256 stills: `art/enemies/source/floor1/`. New designs: Dungeon Goblin (hooded, dagger) and Key Master (old sewer hermit with a
