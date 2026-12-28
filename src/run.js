@@ -22,7 +22,7 @@ function startRun(id){
   meta.runs++;h.runs++;
   enter({kind:'fight',reward:{type:'boon',p:rnd(Object.keys(PATRONS))}});
 }
-function log(s){run.log.push(s);if(run.log.length>3)run.log.shift()}
+function log(s){run.log.push(s);if(run.log.length>5)run.log.shift()}
 function enter(door){
   if(!door.th)run.chamber++;
   const tier=PLAN[Math.max(0,run.chamber-1)];

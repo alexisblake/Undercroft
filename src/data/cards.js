@@ -29,7 +29,7 @@ const CARDS={
   quickdraw:{n:'Quick Draw',t:'skill',x:'Draw 2. Exhaust.',draw:2,ex:1,cost:0,src:'Loot',r:'c'},
   sidestep:{n:'Sidestep',t:'def',x:'Block 3.',blk:3,cost:0,src:'Loot',r:'c'},
   flick:{n:'Flick',t:'atk',x:'Deal 2.',dmg:2,cost:0,src:'Loot',r:'c'},
-  thornburst:{n:'Bramble Burst',t:'boon',p:'thorn',x:'Deal 4, plus 3 for each Thorns you have. Stun: the enemy skips its next turn. Exhaust.',tb:[4,3],stun:1,cost:2,ex:1},
+  thornburst:{n:'Bramble Burst',t:'boon',p:'thorn',x:'Deal 4, plus 3 per Thorns. Stun: the enemy skips a turn. Exhaust.',tb:[4,3],stun:1,cost:2,ex:1},
   hammerstorm:{n:'Hammer Storm',t:'boon',p:'might',x:'Deal 3 four times, then gain 2 Strength. Exhaust.',dmg:3,hits:4,str:2,cost:2,ex:1},
   mend:{n:'Mend',t:'boon',p:'spring',x:'Heal 5. Block 3. Consume: gone from your deck after use.',heal:5,blk:3,ex:1,consume:1},
   siphon:{n:'Siphon',t:'boon',p:'spring',x:'Deal 5. Lifesteal: heal for up to 2 of the damage dealt. Exhaust.',dmg:5,steal:2,ex:1},

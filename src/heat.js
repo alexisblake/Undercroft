@@ -23,10 +23,10 @@ function lookReq(part,i){return (LBASE[part]!=null&&i>=LBASE[part])?HEAT_LOOKS[i
 function heatLine(){if(!run.heat)return '';return `<p class="muted">Heat ${run.heat}: banked Embers \u00D7${(1+run.heat*0.1).toFixed(1)}.</p>${run.heatRecord!=null?`<p class="unlock"><b>New best Heat for ${heroName(run.hero)}: ${run.heat}.</b>${run.newLooks&&run.newLooks.length?` Unlocked style colors: ${run.newLooks.join(', ')}.`:''}</p>`:''}`;}
 function pactV(){
   const k=S.ph,h=hs(k),sel=h.pacts||[];
-  return `<h2>PACTS: ${up(heroName(k))}</h2><p class="muted">Pacts make the run harder and raise its Heat. Each point of Heat adds 10% to the Embers you bank, and clearing the amulet at a new best Heat unlocks style colors.</p>
-  <p class="px" style="font-size:12px;margin-top:12px;color:var(--pink)">HEAT ${pactHeat(sel)} <span class="muted" style="font-size:9px">BEST ${h.heatBest||0}</span></p>
-  <div class="stack" style="margin-top:12px">${PACTS.map(p=>{const on=sel.includes(p.id);return `<button class="box trow" style="width:100%;text-align:left;${on?'box-shadow:4px 4px 0 var(--pink);border-color:var(--pink)':''}" data-act="ptog:${p.id}" aria-pressed="${on}">${icon(on?'flame':'skull',28)}<div><b>${p.n}</b><br><span class="muted">${p.x}</span></div><span class="px" style="font-size:10px">+${p.heat}</span></button>`;}).join('')}</div>
-  <p style="margin-top:18px" class="row"><button class="btn" data-act="start:${k}">DESCEND AT HEAT ${pactHeat(sel)}</button><button class="btn ghost" data-act="home">BACK</button></p>`;
+  return `<h2>Pacts: ${(heroName(k))}</h2><p class="muted">Pacts make the run harder and raise its Heat. Each point of Heat adds 10% to the Embers you bank, and clearing the amulet at a new best Heat unlocks style colors.</p>
+  <p class="px" style="font-size:20px;margin-top:12px;color:var(--pink)">Heat ${pactHeat(sel)} <span class="muted" style="font-size:16px">Best ${h.heatBest||0}</span></p>
+  <div class="stack" style="margin-top:12px">${PACTS.map(p=>{const on=sel.includes(p.id);return `<button class="box trow" style="width:100%;text-align:left;${on?'background-color:var(--wine)':''}" data-act="ptog:${p.id}" aria-pressed="${on}">${icon(on?'flame':'skull',28)}<div><b>${p.n}</b><br><span class="muted">${p.x}</span></div><span class="px" style="font-size:16px">+${p.heat}</span></button>`;}).join('')}</div>
+  <p style="margin-top:18px" class="row"><button class="btn" data-act="start:${k}">Descend at Heat ${pactHeat(sel)}</button><button class="btn ghost" data-act="home">Back</button></p>`;
 }
 
 

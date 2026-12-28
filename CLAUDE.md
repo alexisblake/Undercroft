@@ -247,13 +247,27 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      - Floor 3 has plants breaking through (Lexi): ivy, ferns, moss, roots, a rust-leaved tree at the far right (wide screens only).
        "Rusty stains" looked like blood: ask for dry, clean stone with plain cracks.
      - Floor 1 monsters now have `feet`, so they stand on their shadows.
+   - **Interface: the "Relic" look** (Lexi picked it 2026-12-28 over parchment and silver-glass versions; branch `feature/relic-ui`, no generations).
+     Goal: Game Boy Advance / DS era, not 8-bit. Navy panels, beveled gold frames with corner studs, like the sword tiles.
+     - `python3 tools/ui_art.py` draws everything in `art/ui/` (frames, cards, card back, piles, gems, wall). Change colors there, not in PNGs.
+       One art pixel = one screen pixel. Frames are `border-image` with slice 8.
+     - Lettering: Jersey 15, sentence case. **No gothic lettering** and no all-capitals text (Lexi).
+     - One dark theme only; the old cream page and the light/dark switch are gone.
+     - Health bars sit inside the scene, statuses under them. The enemy's next move is an icon and number above its head (beside it for tall
+       enemies). `head:[x,y,left]` in `EANIM` = middle of the head, height of the top, left edge of the head; measure it for every new monster.
+     - The information box is 116px so a 96px square portrait fits (Lexi). On screens under 695px tall it is 76px in fights; dialogue should still use the
+       full height there, over dimmed cards. Mockup crop of the Knight portrait: x 20-116, y 6-102 of `art/portraits/knight.png`.
+     - Cards are 104x176 pictures: ivory stock (gold = rare), name ribbon, cost in the gem, parchment text. Red attack, blue defend, amber skill,
+       purple boon, gray curse, gold ultimate, split = duo. The hand overlaps in an arc and scrolls from 5 cards on. Text must fit six lines of 14px: about 65 letters.
+   - **Icons: Lexi draws them** (2026-12-28). Generated ones looked cookie cutter. Style = the loading flame: one bold shape, slightly uneven
+     outline, two or three flat colors, one bright spot. Trace them in code like the flame, about 60px tall for the cards (window 86x72).
+     Needed: sword, dagger, target, shield, leaf/thorn, flame (exists), heart, fist or anvil, eye, bolt, cards, skull. Old 8x8 icons stay until then.
 4. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
 - Rogue: customizer colors don't recolor yet (hair and hood are close navy shades); no shout row for Strength/Focus.
 - Knight sheet has no ultimate rows. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
-- Card art spec: 96×40 (or 32×32 icons) in a 100×44 window on 116×162 cards; lock shop cards to 1× or 2× if painted.
 - The old balance simulator was lost in a workspace reset; rebuild it as `tests/sim` when tuning next.
 - Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Previews confirmed working
   on PR 3 (2026-12-27); the claude.ai artifact can be retired as the playtest link.
