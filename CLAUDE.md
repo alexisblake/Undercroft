@@ -172,6 +172,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      and Ghost Moth use the same eyes with a smaller shine, because a big one looks hollow on a pale face.
    - Approved Floor 1 stills (2026-12-27): Dungeon Goblin, Rat King "the schemer" (lavender fur, dark-ringed eyes, crooked grin),
      Key Master (the deranged sewer hermit). The Rat Vagrant keeps his eyepatch.
+     All 8 Floor 1 stills are approved. The Rat King's far foot was lowered by hand so both feet stand on the ground: check this on every still.
+   - Monster animation: same recipe as the Knight (first and last frame = the still). Monsters strike LEFT, toward the Knight. Cleaned
+     256 frames go in `art/enemies/source/floor1/frames/`. Big reactions get speed lines from PixelLab: remove the loose specks.
    - Suggested, not decided: Floor 2 teal, Floor 3 sandstone and rust, Floor 4 orchid.
    - Restyle or redesign = `edit_image_pixen` on an old idle frame doubled to 256 (1 generation), which keeps proportions and pixel size
      consistent. Characters made from text alone (`create_image_pixen`) came out bigger, smoother and off style.
