@@ -164,6 +164,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 1. The Knight's swords: done (2026-12-27). All 12 have their own art and full animation set.
 2. Monsters and bosses: redo all 31, on every floor, so style and colors match the Knight (decided 2026-12-27, branch `art/monsters`).
    The Knight's original (`art/heroes/knight-paperdoll/source/original.png`) is the reference for outlines, shading and palette.
+   - Shared look: very dark navy outlines, cool violet shadows, silver, muted gold trim, and the Knight's eyes (thick dark upper
+     lash, tall iris, white highlight). Navy cloth stays the Knight's. Floor 1's accent is wine red (decided 2026-12-27).
+   - Suggested, not decided: Floor 2 teal, Floor 3 sandstone and rust, Floor 4 orchid.
+   - Restyle = `edit_image_pixen` on the old idle frame doubled to 256 (1 generation). New design = `create_image_pixen` (1), and
+     remove the ground shadow it adds. 256 stills: `art/enemies/source/floor1/`. Dungeon Goblin and Key Master are new designs;
+     the goblin is drawn bigger, so scale it 0.4 instead of 0.5. Lexi approves the stills of a floor before anything is animated.
 3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
