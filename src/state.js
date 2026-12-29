@@ -2,7 +2,7 @@
 "use strict";
 /* ---------- STATE ---------- */
 const heroState=()=>({level:1,xp:0,pending:0,runs:0,wins:0,best:0,perks:{}});
-function freshMeta(){const m={v:2,runs:0,wins:0,savedAt:0,depth:1,clears:0,heroes:{}};Object.keys(HEROES).forEach(k=>m.heroes[k]=heroState());return m;}
+function freshMeta(){const m={v:2,runs:0,wins:0,savedAt:0,depth:1,clears:0,scenes:{},heroes:{}};Object.keys(HEROES).forEach(k=>m.heroes[k]=heroState());return m;}
 let meta=freshMeta();
 const need=l=>12+(l-1)*8;
 const hs=id=>meta.heroes[id]||(meta.heroes[id]=heroState());
@@ -16,7 +16,7 @@ let cloud=null;
 function applySave(d){
   if(!d||typeof d!=='object')return;
   if(d.v===2){
-    meta.runs=d.runs||0;meta.wins=d.wins||0;meta.savedAt=d.savedAt||0;meta.depth=Math.max(d.depth||1,d.nave?2:1);meta.clears=d.clears||0;
+    meta.runs=d.runs||0;meta.wins=d.wins||0;meta.savedAt=d.savedAt||0;meta.depth=Math.max(d.depth||1,d.nave?2:1);meta.clears=d.clears||0;meta.scenes=Object.assign({},d.scenes);
     Object.keys(HEROES).forEach(k=>{const src=(d.heroes||{})[k];const h=heroState();if(src){Object.assign(h,src);h.perks=Object.assign({},src.perks||{});}meta.heroes[k]=h;});
   }else if(d.level){ /* v1 save: one shared level. Hand it to the Runaway. */
     const h=hs('runaway'),p=d.perks||{},map={maxhp:'tougher',sharpen:'sharpen',fortify:'fortify',ember:'hearth',thorn:'hedge',healer:'medic'};

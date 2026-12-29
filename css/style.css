@@ -43,6 +43,19 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tbox .lines div{color:var(--muted)}.tbox .lines div:last-child{color:var(--ink)}
 main:not(:has(.arena)) .tbox{height:auto;min-height:116px;margin:12px 0}
 
+/* Dialogue: the same box with a 96px portrait. Always full height; on short screens it covers the top of the dimmed cards. */
+.tbox.talk{display:flex;flex-direction:row;align-items:stretch;gap:10px;width:100%;height:116px;padding:4px;text-align:left;position:relative;z-index:6;cursor:pointer}
+.tbox.talk.right{flex-direction:row-reverse}
+.talk .face{flex:none;width:96px;height:96px;align-self:center;background-size:96px 96px;image-rendering:pixelated;outline:1px solid var(--bronze)}
+.talk .say{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:2px;font-size:20px;line-height:20px}
+.talk .say b{font-size:20px;line-height:18px}.talk .unsaid{visibility:hidden}
+.talk.shout .say>span{font-size:23px;line-height:21px;color:#FFE0B0}
+.talk.shout .face{animation:shout .35s steps(4)}@keyframes shout{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
+.talk .more{position:absolute;right:6px;bottom:4px;border:6px solid transparent;border-top-color:var(--gold);border-bottom:0;visibility:hidden}
+.talk.right .more{right:112px}.talk.done .more{visibility:visible;animation:bob 1s steps(2) infinite}
+.talking .hand{filter:brightness(.4)}.talking .hand,.talking .bubble{pointer-events:none}.talking .bubble{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.talk.shout .face,.talk.done .more{animation:none}}
+
 /* ---------- Cards: 104x176 pictures with text on top ---------- */
 .card{position:relative;display:block;flex:none;width:104px;height:176px;padding:0;image-rendering:pixelated;color:#46293A;text-align:center}
 .card>*{position:absolute}
@@ -83,6 +96,7 @@ button.card[disabled]{filter:brightness(.55) saturate(.7);cursor:default}
 .plate.me{left:9px}.plate.foe{right:9px}
 .pbox{padding:1px 5px 4px}
 .pn{display:flex;justify-content:space-between;gap:6px;font-size:17px;line-height:18px;white-space:nowrap}
+.pn.long span:first-child{font-size:14px;letter-spacing:-.4px}
 .pn span:first-child{color:var(--gold);overflow:hidden;text-overflow:ellipsis}
 .bar{display:block;height:10px;background:var(--line);border:1px solid #7A503A;outline:1px solid var(--line);padding:1px}
 .bar i{display:block;height:100%;background:linear-gradient(#FFE9A8 0 2px,#E0AC50 2px 4px,#A06438 4px)}
@@ -115,10 +129,9 @@ button.card[disabled]{filter:brightness(.55) saturate(.7);cursor:default}
 .plays{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.plays span{margin-right:4px}
 .plays i{width:19px;height:19px;background:url(../art/ui/gem-off.png)}.plays i.on{background-image:url(../art/ui/gem-on.png)}
 
-/* Short screens (a phone browser with its bars showing): a lower log box, so the cards stay clear of the bottom row.
-   Dialogue with a portrait should use the full 116px here too, over the dimmed cards. */
-@media (max-height:695px){.arena+.tbox{height:76px}.dock{padding-top:8px}main:has(.arena){padding-top:4px}.top{margin-bottom:4px}}
-@media (max-width:370px){.pn{font-size:15px;letter-spacing:-.3px}.hand .card{min-width:80px}.hand .card .cn{width:76px}.hand .card .tx{width:72px}}
+/* Short screens (a phone browser with its bars showing): a lower log box, so the cards stay clear of the bottom row. */
+@media (max-height:695px){.arena+.tbox{height:76px}.arena+.tbox.talk{height:116px;margin-bottom:-36px}.dock{padding-top:8px}main:has(.arena){padding-top:4px}.top{margin-bottom:4px}}
+@media (max-width:370px){.pn{font-size:15px;letter-spacing:-.3px}.pn.long span:first-child{letter-spacing:-.8px}.hand .card{min-width:80px}.hand .card .cn{width:76px}.hand .card .tx{width:72px}}
 
 /* ---------- Doors, shop, roster, customizer ---------- */
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:10px}

@@ -20,10 +20,13 @@ function startRun(id){
   const wp=wt===3?Wp.pass:{};
   run={hero:id,weapon:Wp.id,wtier:wt,wp,hp,max:hp,hand:H.hand+(wp.hand||0),open,healBonus:heal,deck,trinkets:[],pacts,heat:pactHeat(pacts),layer:1,cap:meta.depth,chamber:0,embers:0,spent:0,log:[],fight:null,reward:null,doors:null,shop:null};
   meta.runs++;h.runs++;
-  enter({kind:'fight',reward:{type:'boon',p:rnd(Object.keys(PATRONS))}});
+  const intro=sceneDue('delving');
+  enter({kind:'fight',mon:intro?'rats':undefined,reward:{type:'boon',p:rnd(Object.keys(PATRONS))}});
+  if(intro)talk('delving');
 }
 function log(s){run.log.push(s);if(run.log.length>5)run.log.shift()}
 function enter(door){
+  if(S.dlg)stopTalk();
   if(!door.th)run.chamber++;
   const tier=PLAN[Math.max(0,run.chamber-1)];
   run.reward=door.reward||null;
@@ -53,6 +56,7 @@ function enter(door){
   if(run.chamber===1&&LAYERS[run.layer].rule)log(LAYERS[run.layer].rule);
   if(m.duel)log('The Fairy King accepts your challenge. A duel for the Duke\u2019s amulet!');
   startTurn();S.screen='fight';render();
+  if(id==='warden'&&sceneDue('keyholder'))talk('keyholder');
 }
 function drawN(n){
   const f=run.fight;
@@ -185,7 +189,8 @@ function win(){
   if(!(mm.phase2&&!mm.p2done)&&!S.dying&&typeof requestAnimationFrame==='function'){
     const A=ART[run.hero],hw=A.anims&&A.anims.win?A.anims.win.n*HANIM_MS.win:0,ed=EANIM[mm.id]&&EANIM[mm.id].anims.dead?(EANIM[mm.id].anims.dead.n*0.2+0.3)*1000:900;
     S.dying=1;S.heroAnim=A.anims&&A.anims.win?'win':0;render();
-    setTimeout(()=>{winNow();S.dying=0;},Math.max(2200,ed+700,hw+500));return;}
+    const done=()=>{winNow();S.dying=0;};
+    setTimeout(()=>{if(mm.id==='warden'&&sceneDue('keyholderEnd'))talk('keyholderEnd',done);else done();},Math.max(2200,ed+700,hw+500));return;}
   winNow();
 }
 /* The hero falls: hold on the defeat animation before the end screen. */

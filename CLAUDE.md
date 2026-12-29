@@ -22,6 +22,8 @@ vision; Claude handles the details and executes.
 - Play locally: `python3 -m http.server` in the repo root, then open http://localhost:8000
 - Playtest picker: the Weapons screen lets you use any weapon at any form, only on localhost and Netlify previews
   (`CAN_TEST` in `src/data/weapons.js`), never on the live site. It is not saved; a reload clears it.
+- Run the whole file once before pushing, not only parts of it. On GitHub, failed checks are printed as errors on the pull request. GitHub's Linux machine draws text a little
+  wider than Lexi's Mac, so leave spare room: enemy names over 13 letters use the smaller size (PR 10, 2026-12-29). Text checks also wait for the web font.
 - Tests: `pip install playwright && playwright install chromium`, then `python3 tests/test_game.py`.
   They also run on every push (GitHub Actions). Run them before every commit that touches `src/` or `art/`.
 
@@ -31,6 +33,7 @@ Order matters: a file may only use, at load time, things defined in files above 
 - `src/core.js` helpers · `src/data/*` cards, enemies, weapons, heroes, events, upgrades, pixel icons
 - `src/art.js` hero art, recolors, animation timing (`HANIM_MS`), card→animation mapping (`heroAnimFor`)
 - `src/sprites/enemies.js` `EANIM`: every enemy with real art · `src/sprites/legacy-enemies.js` old placeholders
+- `src/data/scenes.js` story text · `src/dialogue.js` plays it in the information box
 - `src/run.js` fight logic and run flow · `src/views.js` screens · `src/input.js` clicks and animation hand-offs
 - `src/boot.js` loads every art file into memory before the game starts (prevents flicker); then starts the game
 - `css/style.css` all styles, including `@keyframes runN` used by an N-frame strip
@@ -49,7 +52,7 @@ Size rules (one art pixel = one screen pixel in game):
 
 Internal ids never change (save compatibility); names do. Id → current name:
 rats=Rat Vagrant, moth=Ghost Moth, hound=Ghoulish Puppy, wisp=Wandering Wisp, knight=Bone Knight,
-lurker=Dungeon Goblin, warden=The Key Master (miniboss), gate=Ratthew, the Rat King (Floor 1 boss),
+lurker=Dungeon Goblin, warden=Keeper of the Key (miniboss; renamed 2026-12-29 from The Key Master, too close to The Choirmaster; art folder and older notes still say key-master), gate=Ratthew, the Rat King (Floor 1 boss),
 eel=Gargoyle Frog, leech=Rat Zealot, siren=Drowned Siren, ooze=Lil Ooze, crab=Reliquary Crab, ghoul=Chapel Ghoul,
 choir=The Choirmaster (miniboss), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
 Floor 3: robber=Grave Robber, rubble=Rat Warlock, glyph=Hollow Kodama, sentry=Ruin Sentry, stonehound=Stone Hound, golem=The Dryad (miniboss), shaman=Ruin Shaman (boss).
@@ -143,13 +146,41 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
   and compare her proportions with the original before animating.
 
+## Dialogue (2026-12-29, branch `feature/dialogue`)
+- Lexi writes the scenes; keep her words and punctuation exactly. They live in `src/data/scenes.js` (lines, speakers, portraits); `src/dialogue.js` plays them.
+- Scenes play in the information box, over the dimmed hand. The left speaker faces right and the right one faces left. Text types out (dots slower), a tap finishes
+  the line, the next tap moves on, Skip ends the scene. Lines in all capitals are bigger and shake the portrait.
+- The Knight's name is **Miku** in dialogue; a name typed on the style screen replaces it. Health bars still say The Knight.
+- In the game: `delving` (first chamber; the first monster is always a Rat Vagrant then), `keyholder` (before the Keeper of the Key), `keyholderEnd` (after his defeat, he stays
+  on the ground while talking). Each plays once per save (`meta.scenes`) and only for the Knight. "Replay story scenes" on the Weapons screen (previews only) resets them.
+- **Faces** (Lexi, 2026-12-29): third item of a line, e.g. `"gross"`, `"yell"`, `"smug"` (`knight-<face>.png`, key `miku-<face>` in `PORTRAIT`); none = normal. Recipe, 1 generation each:
+  `edit_image_pixen` on the approved 96px portrait doubled to 192, output 96, "Change only her facial expression: ... Keep everything else exactly the same". Then copy only the
+  changed face pixels onto the approved portrait, so hair and outline never move. Fixed by hand: inner brows down for disgust (it looked worried), a raised mouth corner for smug.
+- More scenes for repeated runs are planned; Lexi writes them.
+- New scene: add it to `SCENES`, start it with `if(sceneDue(id))talk(id,then)`; new speaker: `PORTRAIT` + `SPEAKER`.
+
 ## Loading screen and portraits (2026-12-27)
 - Loading screen: Lexi's sketch of a flame that swells and shrinks, `art/ui/loading-flame.png` (8 frames of 36x48, shown at 2x, wisp colors).
   Drawn in code from the sketch, no generations. `boot.js` only updates the percent while loading, so the flame never restarts.
-- Portraits are for dialogue later (not in the game yet): `art/portraits/knight.png` (128), 256 original and Lexi's sketch in `source/`.
+- Portraits are for dialogue: `art/portraits/`, 256 originals and Lexi's sketches in `source/`.
   Recipe, 1 generation: clean the pencil photo to white paper, shrink to 256, `edit_image_pixen` with "Turn this pencil drawing into a finished,
   fully colored pixel art character portrait... Keep the drawing exactly" plus a color list. Then swap its colors for the sprite's own
   and add a 2px dark navy outline in code.
+- **Dialogue portraits are 96x96, redrawn at that size, never shrunk** (Lexi, 2026-12-29, branch `art/portraits`): `knight.png` and `key-master.png`. Halving the large
+  version broke thin lines into specks. Recipe: large 256 portrait first (1 generation, kept in `source/` for big moments), square crop close on the face (hood, bow or
+  crown may run off the edge, but keep what makes them recognizable), then `edit_image_pixen` to 96x96 output: "Redraw this same portrait as clean, small, low resolution
+  pixel art... hair becomes a few large smooth locks, no thin lines, no stray pixels" (1 generation). Then by hand in code: pupils, warts, broken edges.
+  - **Bold dark inner lines on everyone** (Lexi): face, jaw, bangs and big locks have a dark navy or plum line like the Key Master's, following the lines of her sketch.
+    **Ask for the ink in the first coloring from the pencil sketch** ("dark navy ink outlines everywhere... every pencil line becomes a dark navy ink line"), then again in
+    the 96px redraw. Inking over a softly colored portrait failed four times on the Knight: recolored pixels were jagged, hand-drawn curves lost Lexi's bangs.
+  - The Knight (approved 2026-12-29; 5 generations, 9 for both portraits) mixes two regenerations in code: lines, bangs, bow and ponytail from the 96px redraw of
+    `source/knight-256-inked.png`, eyes, blush, nose and mouth from the sketch drawn straight at 96px. `source/knight-256.png` is the older soft version.
+  - After the redraw, in code: set hair to the shared silver tones, add a dark navy rim (about 2px) around the outside, even out the skin, darken the brows, fill see-through holes.
+  - **Teal background behind every portrait** (Lexi, 2026-12-29): `art/portraits/background.png`. Navy or violet hides the Knight's ribbon. Portraits stay transparent;
+    the dialogue box draws the background.
+  - Show Lexi new portraits next to the finished ones, at 96px, before saving.
+  - Lexi draws portraits facing the way the character faces in the game (monsters left), so two speakers look at each other.
+  - Pixen drifts on small things: check brow and mouth colors, pupils, invented patches, and bare skin where the sketch has beard. The Key Master's cloak stays wine red.
 
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock
@@ -256,7 +287,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      - Health bars sit inside the scene, statuses under them. The enemy's next move is an icon and number above its head (beside it for tall
        enemies). `head:[x,y,left]` in `EANIM` = middle of the head, height of the top, left edge of the head; measure it for every new monster.
      - The information box is 116px so a 96px square portrait fits (Lexi). On screens under 695px tall it is 76px in fights; dialogue should still use the
-       full height there, over dimmed cards. Mockup crop of the Knight portrait: x 20-116, y 6-102 of `art/portraits/knight.png`.
+       full height there, over dimmed cards.
      - Cards are 104x176 pictures: ivory stock (gold = rare), name ribbon, cost in the gem, parchment text. Red attack, blue defend, amber skill,
        purple boon, gray curse, gold ultimate, split = duo. The hand overlaps in an arc and scrolls from 5 cards on. Text must fit six lines of 14px: about 65 letters.
    - **Icons: Lexi draws them, Claude inks and colors them in code** (2026-12-28, branch `art/icons`; no generations in the final set).
