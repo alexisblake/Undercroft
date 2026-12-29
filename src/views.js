@@ -135,7 +135,7 @@ function fight(){
   const mst=[f.str?st('anvil',f.str,'Strength'):'',f.thorns?st('rose',f.thorns,'Thorns'):'',f.focus?st('target','2x','Focus: next attack doubled'):'',f.ctr?st('attack',f.ctr,'Counter'):'',f.pweak?st('weak',f.pweak,'Weak: your hits deal half'):'',
     f.hedge?'<span class="chip burn">Hedgefire</span>':'',f.fever?'<span class="chip burn">Fever</span>':'',f.iron?'<span class="chip thorn">Ironbark</span>':''].join('');
   const fst=[m.burn?st('flame',m.burn,'Burn'):'',m.weak?st('weak',m.weak,'Weak: attacks deal half'):'',m.exp?st('eye',m.exp,'Exposed: +2 per hit'):'',m.str?st('anvil','+'+m.str,'Attack bonus'):'',tide()?st('well','+'+tide(),'Rising Tide'):'',m.spikes?st('rose',m.spikes,'Prickly'):'',m.regen?st('heal','+'+m.regen,'Regrows each turn'):''].join('');
-  const plate=(name,hp,max,blk,blkLabel,sts,side)=>`<div class="plate ${side}"><div class="pbox"><div class="pn"><span title="${name}">${name.split(',')[0]}</span><span>${Math.max(0,hp)}/${max}</span></div>${hpBar(hp,max)}</div><div class="sts">${blk?`<span class="st blk" title="${blkLabel}" aria-label="${blkLabel} ${blk}">${icon('shield',16)}${blk}</span>`:''}${sts}</div></div>`;
+  const plate=(name,hp,max,blk,blkLabel,sts,side)=>`<div class="plate ${side}"><div class="pbox"><div class="pn${name.split(',')[0].length>14?' long':''}"><span title="${name}">${name.split(',')[0]}</span><span>${Math.max(0,hp)}/${max}</span></div>${hpBar(hp,max)}</div><div class="sts">${blk?`<span class="st blk" title="${blkLabel}" aria-label="${blkLabel} ${blk}">${icon('shield',16)}${blk}</span>`:''}${sts}</div></div>`;
   return `${statusBar()}
   <div class="arena ${['','','nave','l3','l4'][run.layer]}">
     ${bgHTML(run.layer)}

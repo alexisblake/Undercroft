@@ -96,6 +96,7 @@ button.card[disabled]{filter:brightness(.55) saturate(.7);cursor:default}
 .plate.me{left:9px}.plate.foe{right:9px}
 .pbox{padding:1px 5px 4px}
 .pn{display:flex;justify-content:space-between;gap:6px;font-size:17px;line-height:18px;white-space:nowrap}
+.pn.long span:first-child{font-size:14px;letter-spacing:-.4px}
 .pn span:first-child{color:var(--gold);overflow:hidden;text-overflow:ellipsis}
 .bar{display:block;height:10px;background:var(--line);border:1px solid #7A503A;outline:1px solid var(--line);padding:1px}
 .bar i{display:block;height:100%;background:linear-gradient(#FFE9A8 0 2px,#E0AC50 2px 4px,#A06438 4px)}

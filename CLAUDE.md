@@ -151,6 +151,10 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - The Knight's name is **Miku** in dialogue; a name typed on the style screen replaces it. Health bars still say The Knight.
 - In the game: `delving` (first chamber; the first monster is always a Rat Vagrant then), `keyholder` (before the Keeper of the Key), `keyholderEnd` (after his defeat, he stays
   on the ground while talking). Each plays once per save (`meta.scenes`) and only for the Knight. "Replay story scenes" on the Weapons screen (previews only) resets them.
+- **Faces** (Lexi, 2026-12-29): third item of a line, e.g. `"gross"`, `"yell"`, `"smug"` (`knight-<face>.png`, key `miku-<face>` in `PORTRAIT`); none = normal. Recipe, 1 generation each:
+  `edit_image_pixen` on the approved 96px portrait doubled to 192, output 96, "Change only her facial expression: ... Keep everything else exactly the same". Then copy only the
+  changed face pixels onto the approved portrait, so hair and outline never move. Fixed by hand: inner brows down for disgust (it looked worried), a raised mouth corner for smug.
+- More scenes for repeated runs are planned; Lexi writes them.
 - New scene: add it to `SCENES`, start it with `if(sceneDue(id))talk(id,then)`; new speaker: `PORTRAIT` + `SPEAKER`.
 
 ## Loading screen and portraits (2026-12-27)

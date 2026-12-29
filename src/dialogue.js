@@ -4,12 +4,12 @@ let talkTimer=0;
 /* Scenes are the Knight's story, and each plays once per save. */
 function sceneDue(id){return run.hero==='runaway'&&!(meta.scenes||{})[id];}
 function talk(id,then){S.dlg={id,i:0,shown:0,then};document.body.classList.add('talking');renderDock();drawTalk();typeOn();}
-function talkLine(){const [who,x]=SCENES[S.dlg.id][S.dlg.i];return {who,x,name:who==='miku'&&(hs('runaway').name||'').trim()||SPEAKER[who].n,shout:/[A-Z]{4}/.test(x)&&x===x.toUpperCase()};}
+function talkLine(){const [who,x,face]=SCENES[S.dlg.id][S.dlg.i];return {who,x,face:PORTRAIT[who+'-'+face]||PORTRAIT[who],name:who==='miku'&&(hs('runaway').name||'').trim()||SPEAKER[who].n,shout:/[A-Z]{4}/.test(x)&&x===x.toUpperCase()};}
 function drawTalk(){
   const old=document.querySelector('.arena + .tbox');if(!old||!S.dlg)return;
   const L=talkLine(),b=document.createElement('button');
   b.className=`tbox talk ${SPEAKER[L.who].side}${L.shout?' shout':''}`;b.dataset.act='talk';b.setAttribute('aria-label',L.name+': '+L.x);
-  b.innerHTML=`<span class="face" style="background-image:url(${PORTRAIT[L.who]}),url(${PORTRAIT.bg})"></span><span class="say" aria-hidden="true"><b>${esc(L.name)}</b><span><span class="said"></span><span class="unsaid"></span></span></span><i class="more" aria-hidden="true"></i>`;
+  b.innerHTML=`<span class="face" style="background-image:url(${L.face}),url(${PORTRAIT.bg})"></span><span class="say" aria-hidden="true"><b>${esc(L.name)}</b><span><span class="said"></span><span class="unsaid"></span></span></span><i class="more" aria-hidden="true"></i>`;
   old.replaceWith(b);b.focus({preventScroll:true});showTalk();
 }
 /* The rest of the line is already there, only invisible, so words never jump to the next row while typing. */

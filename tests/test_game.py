@@ -135,10 +135,16 @@ async def main():
             return got
         foe = await pg.evaluate("()=>run.fight.m.id"); one = await scene()
         want = await pg.evaluate("()=>Object.fromEntries(Object.keys(SCENES).map(k=>[k,SCENES[k].map(([w,x])=>SPEAKER[w].n+': '+x)]))")
+        faces = await pg.evaluate('''async()=>{const bad=[],seen=[];for(const k in SCENES)for(const [w,x,f] of SCENES[k])if(f){seen.push(f);if(!PORTRAIT[w+'-'+f])bad.push(w+'-'+f);}
+          for(const k in PORTRAIT){const im=new Image();im.src=PORTRAIT[k];await im.decode().catch(()=>{});if(im.naturalWidth!==96||im.naturalHeight!==96)bad.push(k);}
+          const keep=S.dlg;S.dlg={id:'delving',i:1,shown:0};const yell=talkLine().face===PORTRAIT['miku-yell'];S.dlg.i=3;const calm=talkLine().face===PORTRAIT.miku;S.dlg=keep;return [seen.length,bad,yell,calm]}''')
+        check(faces[0] == 6 and not faces[1] and faces[2] and faces[3], f'every line shows its own face {faces}')
         check(foe == 'rats' and one == want['delving'], f'the first dungeon scene plays, against a rat {foe} {len(one)}')
         ready = await pg.evaluate("()=>[!!document.querySelector('[data-act=end]'),document.body.classList.contains('talking'),run.fight.hand.length,JSON.parse(localStorage.getItem(SAVE_KEY)).scenes]")
         check(ready == [True, False, 4, {'delving': 1}], f'then the fight starts, and the scene is remembered {ready}')
         await pg.evaluate("()=>{enter({kind:'fight',mon:'warden'})}"); two = await scene()
+        cut = await pg.evaluate("()=>{const keep=run.fight.m.n,bad=[];for(const n of Object.values(MON).map(m=>m.n)){run.fight.m.n=n;render();const e=document.querySelector('.plate.foe .pn span');if(e.scrollWidth>e.clientWidth)bad.push(n);}run.fight.m.n=keep;render();return bad}")
+        check(not cut, f'every enemy name fits its health bar {cut}')
         await pg.evaluate("()=>{const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
         await pg.wait_for_function("()=>!!S.dlg", timeout=9000)
         fallen = await pg.evaluate("()=>[!!document.querySelector('.fig.foe .anim-dead'),!!run.fight]"); three = await scene()
