@@ -146,6 +146,13 @@ function heroAnimFor(c,dealt){
 function pixStyle(k){return ART[k].pix?'image-rendering:pixelated;image-rendering:crisp-edges;':'';}
 function portrait(k,cls){if(ART[k].anims)return stripHTML(k,cls,'','idle');return ART[k].frames>1?stripHTML(k,cls):`<img class="chibi ${cls||''}" src="${artURL(k,hs(k).look)}" alt="" style="${pixStyle(k)}">`;}
 function battleHero(k,anim){if(ART[k].anims)return stripHTML(k,'',ART[k].pix?'position:absolute;left:-6px;bottom:-8px;width:128px':'position:absolute;left:-10px;bottom:-4px;width:170px',S.heroAnim||(S.flash?'hurt':heroRest(k)));return ART[k].frames>1?stripHTML(k,anim?'atk':'',ART[k].pix?`position:absolute;left:0;bottom:-2px;width:${ART[k].w*ART[k].pix}px`:'position:absolute;left:4px;bottom:-2px;width:94%'):`<img class="chibi" src="${artURL(k,hs(k).look)}" alt="${HEROES[k].n}" style="position:absolute;left:10px;bottom:0;height:${ART[k].pix?'99px':'92%'};width:auto;${pixStyle(k)}">`;}
+/* Lexi's icons (tools/icons.py), in three fixed sizes so their pixels are never stretched: 18, 36 and 66. Icons not listed here
+   still use the old 8x8 drawings. */
+const ICONART={};
+for(const n of ['flame','eye','sela','rose','anvil','attack','shield','heal','feather','target','skull','curse','multi','card'])ICONART[n]={18:`art/icons/${n}-18.png`,30:`art/icons/${n}-30.png`,36:`art/icons/${n}-36.png`,72:`art/icons/${n}.png`};
+/* doors and statuses only, never on a card */
+for(const n of ['weak','door','well','purge','key','shop'])ICONART[n]={18:`art/icons/${n}-18.png`,36:`art/icons/${n}-36.png`};
+ICONART.heart={18:'art/icons/heart-18.png',36:'art/icons/heart-36.png'};ICONART.ember=ICONART.flame;
 function px(key,cls,alt,over){return `<img class="px-img ${cls||''}" src="${spriteURL(key,over)}" alt="${alt||''}" ${alt?'':'aria-hidden="true"'}>`;}
 function heroPx(k,cls,alt){return px(k,cls,alt,lookPal(k,hs(k).look));}
 /* Scene backdrops: drawn once at 128x80, two frames for torch flicker and water. */

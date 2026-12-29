@@ -20,6 +20,7 @@ h2{font-size:30px}h3{font-size:22px}
 b{color:var(--gold)}
 p{margin:.4em 0}
 .muted{color:var(--muted)}
+img.ic{image-rendering:pixelated;display:block;flex:none}
 img.px-img{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -47,8 +48,8 @@ main:not(:has(.arena)) .tbox{height:auto;min-height:116px;margin:12px 0}
 .card>*{position:absolute}
 .card .face{left:0;top:0;width:104px;height:176px}
 .card .art{left:9px;top:9px;width:86px;height:72px;display:flex;align-items:center;justify-content:center;gap:4px}
-.card .art img{width:40px!important;height:40px!important;filter:drop-shadow(0 3px 0 rgba(16,12,32,.4))}
-.card.duo .art img,.card .art img:not(:only-child){width:32px!important;height:32px!important}
+/* the symbols sit in the gold rings drawn by tools/ui_art.py (duo: DUO_RINGS minus half an icon) */
+.card .art.two img{position:absolute;left:10px;top:32px}.card .art.two img+img{left:46px;top:10px}
 .card .cn{left:7px;right:7px;top:81px;height:16px;line-height:16px;font-size:16px;color:#FFF0D4;text-shadow:1px 1px 0 var(--line);white-space:nowrap;overflow:hidden}
 .card .cn.long{font-size:14px;letter-spacing:-.4px}
 .card .cn.xl{font-size:12px;letter-spacing:-.6px}

@@ -259,9 +259,24 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
        full height there, over dimmed cards. Mockup crop of the Knight portrait: x 20-116, y 6-102 of `art/portraits/knight.png`.
      - Cards are 104x176 pictures: ivory stock (gold = rare), name ribbon, cost in the gem, parchment text. Red attack, blue defend, amber skill,
        purple boon, gray curse, gold ultimate, split = duo. The hand overlaps in an arc and scrolls from 5 cards on. Text must fit six lines of 14px: about 65 letters.
-   - **Icons: Lexi draws them** (2026-12-28). Generated ones looked cookie cutter. Style = the loading flame: one bold shape, slightly uneven
-     outline, two or three flat colors, one bright spot. Trace them in code like the flame, about 60px tall for the cards (window 86x72).
-     Needed: sword, dagger, target, shield, leaf/thorn, flame (exists), heart, fist or anvil, eye, bolt, cards, skull. Old 8x8 icons stay until then.
+   - **Icons: Lexi draws them, Claude inks and colors them in code** (2026-12-28, branch `art/icons`; no generations in the final set).
+     - The 14 card icons are in the game: flame = Ashka, burn and Embers; eye = Mora, Weak and Exposed cards; sela; rose = Brier and Thorns;
+       anvil = Kest and Strength; attack (star); shield; heal (cross, any healing that isn't Sela's); feather = Adrenaline; target = Focus;
+       skull = elites, bosses, pacts; curse; multi (two stars) = several hits; card = draw. HP uses the heart from Sela's charm.
+     - They are **symbols**, like the loading flame, not little illustrations. Two PixelLab sets were rejected (24 generations): a flat one looked like
+       MS Paint (thin even outline, wobbly lines), a textured one lost the sketches. Pixen coloring clean ink (3 more) kept the shapes but dropped Mora's
+       rays and drifted in color from icon to icon.
+     - Recipe for a new icon: trace the pencil sketch as clean, balanced curves in `tools/icons.py`, show Lexi the plain ink first, color last.
+       Navy outline 2px, heavier at the lower right; light from the top left; two or three flat colors per part; one glow. No texture.
+     - `python3 tools/icons.py` redraws each icon at its ring size (72 canvas, `SCALE` = how much of it is used) and makes 36 (doors, lists), 30 (duo cards)
+       and 18px (statuses, enemy moves). Add new names to `SCALE` there and to `ICONART` in `src/art.js`.
+   - **Cards: the symbol sits in a gold ring** over dark rays in the card type's color (Lexi picked it 2026-12-28 over ivory paper and plain navy).
+     The old bright, dotted window fought the icons. Duo cards have two smaller rings (`DUO_RINGS` in `tools/ui_art.py`; same spots in `.card .art.two`),
+     rares and ultimates have gold stock and four studs on the ring. Icons need clear space inside the ring: never fill it.
+   - **Door and status icons** (Lexi's second sheet, 2026-12-28; same recipe, `SMALL` in `tools/icons.py`, only 36 and 18px): weak = broken sword (Weak status and
+     weakening songs), door = eclipse sun (strange room), well = stone ring (also Rising Tide), purge = sliced card, key = skull key (miniboss), shop = scales
+     (an Ember against a card). The snowflake stays only as the Mage frost staffs' weapon icon.
+     - Still old 8x8 icons: the six trinkets, and Rogue and Mage weapon tiles.
 4. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
