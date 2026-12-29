@@ -5,6 +5,7 @@ const ASSETS=["art/enemies/fairy-king/dead.png", "art/enemies/fairy-king/hurt.pn
 for(const f in ART.runaway.sets)for(const a in ART.runaway.sets[f]){for(const p of [ART.runaway.sets[f][a].src,ART.runaway.sets[f][a].mask])if(p&&!ASSETS.includes(p))ASSETS.push(p);}
 for(const k in WTILE)ASSETS.push(WTILE[k]);
 for(const n in ICONART)for(const s in ICONART[n])if(!ASSETS.includes(ICONART[n][s]))ASSETS.push(ICONART[n][s]);
+for(const k in PORTRAIT)ASSETS.push(PORTRAIT[k]);
 for(const b of BGS)if(b)ASSETS.push(b.src,b.fx);
 for(const n of ['panel','button','button-quiet','slot','wall','card-back','pile-full','pile-low','gem-cost','gem-on','gem-off',...['atk','def','skill'].flatMap(k=>[k,k+'-rare']),'boon','curse','ult','duo'].map(n=>/^(atk|def|skill|boon|curse|ult|duo)/.test(n)?'card-'+n:n))ASSETS.push(`art/ui/${n}.png`);
 function swapAssets(o){if(!o||typeof o!=='object')return;for(const k in o){const v=o[k];if(typeof v==='string'){if(ASSET_URL[v])o[k]=ASSET_URL[v];}else if(v&&typeof v==='object')swapAssets(v);}}
@@ -13,6 +14,6 @@ function preloadAssets(){
   /* Only the number changes while loading, so the flame never restarts. */
   let done=0;const pct=document.getElementById('loadpct'),show=()=>{pct.textContent=Math.round(done/ASSETS.length*100);};
   return Promise.all(ASSETS.map(p=>fetch(p).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{const u=URL.createObjectURL(b);ASSET_URL[p]=u;const im=new Image();im.src=u;ASSET_KEEP.push(im);return im.decode?im.decode().catch(()=>{}):0;}).catch(()=>{}).then(()=>{done++;if(done%5===0||done===ASSETS.length)show();})))
-  .then(()=>{swapAssets(ART);swapAssets(EANIM);swapAssets(ESTRIP);swapAssets(SKULL);swapAssets(WTILE);swapAssets(BGS);swapAssets(ICONART);});
+  .then(()=>{swapAssets(ART);swapAssets(EANIM);swapAssets(ESTRIP);swapAssets(SKULL);swapAssets(WTILE);swapAssets(BGS);swapAssets(ICONART);swapAssets(PORTRAIT);});
 }
 preloadAssets().then(()=>{loadLocal();render();initCloud();});

@@ -227,7 +227,7 @@ function testBox(k){
   const p=testFor(k);
   return `<div class="box stack" style="margin-top:14px"><h3>Playtest</h3><p class="muted">Preview only. Pick any weapon to use it now. Your unlocks stay as they are, and runs still earn mastery.</p>
     ${WEAPONS[k].map(w=>`<div class="row" style="flex-wrap:wrap">${w.forms.map((f,t)=>{const on=p&&p.id===w.id&&p.t===t;return `<button class="btn ${on?'':'ghost'}" data-act="testw:${w.id}.${t}" aria-pressed="${!!on}">${(f)}</button>`;}).join('')}</div>`).join('')}
-    ${p?`<p><button class="btn ghost" data-act="testw:off">Stop testing</button></p>`:''}</div>`;
+    ${p?`<p><button class="btn ghost" data-act="testw:off">Stop testing</button></p>`:''}${k==='runaway'?`<p><button class="btn ghost" data-act="testscenes">${S.scenesArmed?'Scenes will play again':'Replay story scenes'}</button></p>`:''}</div>`;
 }
 function arms(){
   const k=S.wh,h=hs(k),cur=curWeapon(k);
@@ -247,6 +247,7 @@ function arms(){
 function renderDock(){
   if(S.screen!=='fight'){dock.hidden=true;dock.innerHTML='';return;}
   const f=run.fight;dock.hidden=false;
+  if(S.dlg){dock.innerHTML='<div class="in"><span class="muted">Tap to continue</span><button class="btn ghost" data-act="tskip">Skip</button></div>';return;}
   const total=Math.max(PLAYS,f.plays);
   dock.innerHTML=`<div class="in"><span class="pile" role="img" aria-label="Draw pile: ${f.draw.length}" title="Draw pile"><b>${f.draw.length}</b></span><div class="plays" role="img" aria-label="${f.plays} plays left"><span>Plays</span>${Array.from({length:total},(_,i)=>`<i class="${i<f.plays?'on':''}"></i>`).join('')}</div><button class="btn" data-act="end">End Turn</button><span class="pile disc" role="img" aria-label="Discard pile: ${f.disc.length}" title="Discard pile"><b>${f.disc.length}</b></span></div>`;
 }
@@ -254,7 +255,7 @@ function renderDock(){
 function phaseLock(){const t=performance.now()/1000;document.querySelectorAll('.strip,.bgfx').forEach(e=>{if(!/bgfx|anim-(idle|breathe|spin)\b/.test(e.className))return;const d=parseFloat(getComputedStyle(e).animationDuration)||0;if(d>0)e.style.animationDelay=(-(t%d)).toFixed(3)+'s';});}
 function render(){
   const v={home,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV}[S.screen];
-  app.innerHTML=v();renderDock();
+  app.innerHTML=v();renderDock();if(S.dlg)drawTalk();
   phaseLock();
   S.flash=0;S.hitFoe=0;S.yellFoe=0;S.guardFoe=0;S.summonFoe=0;S.singFoe=0;S.healFoe=0;S.whiteFlash=0;S.pops=[];S.lungeMe=0;S.lungeFoe=0;S.heroAnim=0;
   if(S.screen!=='fight'||S.shown!=='fight')window.scrollTo(0,0);S.shown=S.screen;

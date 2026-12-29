@@ -59,6 +59,7 @@ async def main():
         pg.on('response', lambda r: missing.append(r.url) if r.status >= 400 and '/art/' in r.url else None)
         await pg.goto(url)
         await pg.wait_for_function("typeof S!=='undefined' && S.screen==='home' && !!document.querySelector('[data-act]')", timeout=60000)
+        await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")   # the other tests start in the fight itself
         print('Load'); check(not errs, f'no script errors on load {errs[:2]}'); check(not missing, f'all art files found {missing[:3]}')
 
         print('Sprite strips')
@@ -119,6 +120,35 @@ async def main():
               if(leak||hit<(look.skin!=null?skin*.98:1000)||skin<900)bad.push([w+t,JSON.stringify(look),leak,hit,skin]);}}
           run.weapon='blade';run.wtier=0;return [n,bad];}""")
         check(hair[0] == 156 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
+
+        print('Story scenes')
+        await pg.evaluate("()=>{meta.scenes={};S.screen='home';S.tab='play';render()}")
+        await pg.click('[data-act="start:runaway"]')
+        say = "()=>{const b=document.querySelector('.tbox.talk');return b&&b.getAttribute('aria-label')}"
+        async def scene():
+            got = []
+            while (await pg.evaluate("()=>!!S.dlg")) and len(got) < 20:
+                got.append(await pg.evaluate(say))
+                await pg.click('.tbox.talk')   # the first tap finishes the line
+                if not await pg.evaluate("()=>document.querySelector('.tbox.talk').classList.contains('done')"): got.append('NOT FINISHED')
+                await pg.click('.tbox.talk')
+            return got
+        foe = await pg.evaluate("()=>run.fight.m.id"); one = await scene()
+        want = await pg.evaluate("()=>Object.fromEntries(Object.keys(SCENES).map(k=>[k,SCENES[k].map(([w,x])=>SPEAKER[w].n+': '+x)]))")
+        check(foe == 'rats' and one == want['delving'], f'the first dungeon scene plays, against a rat {foe} {len(one)}')
+        ready = await pg.evaluate("()=>[!!document.querySelector('[data-act=end]'),document.body.classList.contains('talking'),run.fight.hand.length,JSON.parse(localStorage.getItem(SAVE_KEY)).scenes]")
+        check(ready == [True, False, 4, {'delving': 1}], f'then the fight starts, and the scene is remembered {ready}')
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'warden'})}"); two = await scene()
+        await pg.evaluate("()=>{const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
+        await pg.wait_for_function("()=>!!S.dlg", timeout=9000)
+        fallen = await pg.evaluate("()=>[!!document.querySelector('.fig.foe .anim-dead'),!!run.fight]"); three = await scene()
+        over = await pg.evaluate("()=>[S.screen,S.dying,run.fight]")
+        check(two == want['keyholder'] and three == want['keyholderEnd'], f'the Key Master talks before and after his fight {len(two)} {len(three)}')
+        check(fallen == [True, True] and over == ['reward', 0, None], f'he stays down while he talks, then the reward comes {fallen} {over}')
+        quiet = await pg.evaluate("()=>{const o=[];startRun('runaway');o.push(!!S.dlg);enter({kind:'fight',mon:'warden'});o.push(!!S.dlg);meta.scenes={};startRun('cutpurse');o.push(!!S.dlg);startRun('runaway');o.push(!!S.dlg);document.querySelector('[data-act=tskip]').click();o.push(!!S.dlg,!!meta.scenes.delving);return o}")
+        check(quiet == [False, False, False, True, False, True], f'scenes play once, only for the Knight, and can be skipped {quiet}')
+        await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")
+        check(not errs, f'no script errors in the scenes {errs[:2]}')
 
         print('Finishing blow')
         await pg.evaluate("()=>{startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")

@@ -20,6 +20,7 @@ document.addEventListener('animationend',e=>{
   requestAnimationFrame(phaseLock);
 });
 document.addEventListener('click',e=>{
+  if(S.dlg){if(e.target.closest('[data-act="tskip"]'))endTalk();else nextTalk();return;}
   if(S.dying)return;
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const [a,arg]=b.dataset.act.split(':');
@@ -50,6 +51,7 @@ document.addEventListener('click',e=>{
   else if(a==='pact'){S.ph=arg;S.screen='pact';render();}
   else if(a==='ptog'){const h=hs(S.ph),L=(h.pacts||[]).slice(),i=L.indexOf(arg);if(i>=0)L.splice(i,1);else L.push(arg);h.pacts=L;save();render();}
   else if(a==='testw'){if(CAN_TEST){const [id,t]=arg.split('.');if(id==='off')delete testPick[S.wh];else testPick[S.wh]={id,t:+t};render();}}
+  else if(a==='testscenes'){if(CAN_TEST){meta.scenes={};save();S.scenesArmed=1;render();S.scenesArmed=0;}}
   else if(a==='equip'){delete testPick[S.wh];hs(S.wh).weapon=arg;save();render();}
   else if(a==='look'){const [part,v]=arg.split('.'),h=hs(S.cust);h.look=Object.assign({},h.look||{});if(+v<0)delete h.look[part];else h.look[part]=+v;save();render();}
 

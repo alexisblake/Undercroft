@@ -31,6 +31,7 @@ Order matters: a file may only use, at load time, things defined in files above 
 - `src/core.js` helpers · `src/data/*` cards, enemies, weapons, heroes, events, upgrades, pixel icons
 - `src/art.js` hero art, recolors, animation timing (`HANIM_MS`), card→animation mapping (`heroAnimFor`)
 - `src/sprites/enemies.js` `EANIM`: every enemy with real art · `src/sprites/legacy-enemies.js` old placeholders
+- `src/data/scenes.js` story text · `src/dialogue.js` plays it in the information box
 - `src/run.js` fight logic and run flow · `src/views.js` screens · `src/input.js` clicks and animation hand-offs
 - `src/boot.js` loads every art file into memory before the game starts (prevents flicker); then starts the game
 - `css/style.css` all styles, including `@keyframes runN` used by an N-frame strip
@@ -143,10 +144,19 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
   and compare her proportions with the original before animating.
 
+## Dialogue (2026-12-29, branch `feature/dialogue`)
+- Lexi writes the scenes; keep her words and punctuation exactly. They live in `src/data/scenes.js` (lines, speakers, portraits); `src/dialogue.js` plays them.
+- Scenes play in the information box, over the dimmed hand. The left speaker faces right and the right one faces left. Text types out (dots slower), a tap finishes
+  the line, the next tap moves on, Skip ends the scene. Lines in all capitals are bigger and shake the portrait.
+- The Knight's name is **Miku** in dialogue; a name typed on the style screen replaces it. Health bars still say The Knight.
+- In the game: `delving` (first chamber; the first monster is always a Rat Vagrant then), `keyholder` (before the Key Master), `keyholderEnd` (after his defeat, he stays
+  on the ground while talking). Each plays once per save (`meta.scenes`) and only for the Knight. "Replay story scenes" on the Weapons screen (previews only) resets them.
+- New scene: add it to `SCENES`, start it with `if(sceneDue(id))talk(id,then)`; new speaker: `PORTRAIT` + `SPEAKER`.
+
 ## Loading screen and portraits (2026-12-27)
 - Loading screen: Lexi's sketch of a flame that swells and shrinks, `art/ui/loading-flame.png` (8 frames of 36x48, shown at 2x, wisp colors).
   Drawn in code from the sketch, no generations. `boot.js` only updates the percent while loading, so the flame never restarts.
-- Portraits are for dialogue later (not in the game yet): `art/portraits/`, 256 originals and Lexi's sketches in `source/`.
+- Portraits are for dialogue: `art/portraits/`, 256 originals and Lexi's sketches in `source/`.
   Recipe, 1 generation: clean the pencil photo to white paper, shrink to 256, `edit_image_pixen` with "Turn this pencil drawing into a finished,
   fully colored pixel art character portrait... Keep the drawing exactly" plus a color list. Then swap its colors for the sprite's own
   and add a 2px dark navy outline in code.
