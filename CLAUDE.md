@@ -206,7 +206,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      - Every attack is hit pose first, then 8 frames toward it. Put the hit pose's feet on the still's ground line before animating.
      - Defeats: say "sinks straight down". "Folds down" made a somersault, and the crab floated up twice, so his is his hurt crouch joined to a fallen ending.
      - `drop` and `feet` in `EANIM` are both the empty space under the feet: `drop` puts the monster on the Knight's ground line, `feet` puts the
-       shadow under it. Floor 1 has no `feet` yet, so those monsters stand a few pixels above their shadows.
+       shadow under it.
      The Choirmaster is a woman: a drowned spirit in torn choir robes with a baton and hymn book (Lexi's direction; replaces the planned sheet).
      The Saint Unveiled keeps wine red so phase 2 feels like a shock. The Reliquary Crab carries a small gold reliquary on its shell.
    - New people: start `edit_image_pixen` from the Knight's original ("same big head and small body chibi proportions"), mirrored so they face left.
@@ -236,13 +236,38 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      consistent. Characters made from text alone (`create_image_pixen`) came out bigger, smoother and off style.
      256 stills: `art/enemies/source/floor1/`. New designs: Dungeon Goblin (hooded, dagger) and Key Master (old sewer hermit with a
      giant key). Lexi approves the stills of a floor before anything is animated.
-3. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
+3. Smaller pieces that round the game out (Lexi, 2026-12-28), in this order: backgrounds, opening screen, icons, portraits and dialogue.
+   - **Backgrounds: done for all four floors** (2026-12-28, branch `art/backgrounds`, 9 generations). Floor 1 was redone too, so they are one set.
+     - `create_image_pixen` at 560x240, all with one shared prompt: side view, empty scene, "a deep, wide floor of large flagstones seen in perspective
+       covers the whole bottom quarter", a calm dark middle, dark navy outlines, violet shadows, plus the floor's colors. Without the deep floor, feet stand on its edge.
+     - They are shown at their real size and never scaled, so their pixels match the characters'. A phone shows only the middle 356px; wide screens show up to 526px.
+       Keep the area behind the enemy (right of the middle) quiet.
+     - `python3 tools/backgrounds.py` builds `floorN.png` and `floorN-fx.png` (4 frames of only the moving pixels) from `source/`. Color fixes and movement
+       (torches, candles, turquoise lights, lanterns) are all made there in code, no generations.
+     - Floor 3 has plants breaking through (Lexi): ivy, ferns, moss, roots, a rust-leaved tree at the far right (wide screens only).
+       "Rusty stains" looked like blood: ask for dry, clean stone with plain cracks.
+     - Floor 1 monsters now have `feet`, so they stand on their shadows.
+   - **Interface: the "Relic" look** (Lexi picked it 2026-12-28 over parchment and silver-glass versions; branch `feature/relic-ui`, no generations).
+     Goal: Game Boy Advance / DS era, not 8-bit. Navy panels, beveled gold frames with corner studs, like the sword tiles.
+     - `python3 tools/ui_art.py` draws everything in `art/ui/` (frames, cards, card back, piles, gems, wall). Change colors there, not in PNGs.
+       One art pixel = one screen pixel. Frames are `border-image` with slice 8.
+     - Lettering: Jersey 15, sentence case. **No gothic lettering** and no all-capitals text (Lexi).
+     - One dark theme only; the old cream page and the light/dark switch are gone.
+     - Health bars sit inside the scene, statuses under them. The enemy's next move is an icon and number above its head (beside it for tall
+       enemies). `head:[x,y,left]` in `EANIM` = middle of the head, height of the top, left edge of the head; measure it for every new monster.
+     - The information box is 116px so a 96px square portrait fits (Lexi). On screens under 695px tall it is 76px in fights; dialogue should still use the
+       full height there, over dimmed cards. Mockup crop of the Knight portrait: x 20-116, y 6-102 of `art/portraits/knight.png`.
+     - Cards are 104x176 pictures: ivory stock (gold = rare), name ribbon, cost in the gem, parchment text. Red attack, blue defend, amber skill,
+       purple boon, gray curse, gold ultimate, split = duo. The hand overlaps in an arc and scrolls from 5 cards on. Text must fit six lines of 14px: about 65 letters.
+   - **Icons: Lexi draws them** (2026-12-28). Generated ones looked cookie cutter. Style = the loading flame: one bold shape, slightly uneven
+     outline, two or three flat colors, one bright spot. Trace them in code like the flame, about 60px tall for the cards (window 86x72).
+     Needed: sword, dagger, target, shield, leaf/thorn, flame (exists), heart, fist or anvil, eye, bolt, cards, skull. Old 8x8 icons stay until then.
+4. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
 - Rogue: customizer colors don't recolor yet (hair and hood are close navy shades); no shout row for Strength/Focus.
 - Knight sheet has no ultimate rows. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
-- Card art spec: 96×40 (or 32×32 icons) in a 100×44 window on 116×162 cards; lock shop cards to 1× or 2× if painted.
 - The old balance simulator was lost in a workspace reset; rebuild it as `tests/sim` when tuning next.
 - Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Previews confirmed working
   on PR 3 (2026-12-27); the claude.ai artifact can be retired as the playtest link.
