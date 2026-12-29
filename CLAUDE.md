@@ -50,7 +50,7 @@ Size rules (one art pixel = one screen pixel in game):
 
 Internal ids never change (save compatibility); names do. Id → current name:
 rats=Rat Vagrant, moth=Ghost Moth, hound=Ghoulish Puppy, wisp=Wandering Wisp, knight=Bone Knight,
-lurker=Dungeon Goblin, warden=The Key Master (miniboss), gate=Ratthew, the Rat King (Floor 1 boss),
+lurker=Dungeon Goblin, warden=Keeper of the Key (miniboss; renamed 2026-12-29 from The Key Master, too close to The Choirmaster; art folder and older notes still say key-master), gate=Ratthew, the Rat King (Floor 1 boss),
 eel=Gargoyle Frog, leech=Rat Zealot, siren=Drowned Siren, ooze=Lil Ooze, crab=Reliquary Crab, ghoul=Chapel Ghoul,
 choir=The Choirmaster (miniboss), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
 Floor 3: robber=Grave Robber, rubble=Rat Warlock, glyph=Hollow Kodama, sentry=Ruin Sentry, stonehound=Stone Hound, golem=The Dryad (miniboss), shaman=Ruin Shaman (boss).
@@ -149,7 +149,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Scenes play in the information box, over the dimmed hand. The left speaker faces right and the right one faces left. Text types out (dots slower), a tap finishes
   the line, the next tap moves on, Skip ends the scene. Lines in all capitals are bigger and shake the portrait.
 - The Knight's name is **Miku** in dialogue; a name typed on the style screen replaces it. Health bars still say The Knight.
-- In the game: `delving` (first chamber; the first monster is always a Rat Vagrant then), `keyholder` (before the Key Master), `keyholderEnd` (after his defeat, he stays
+- In the game: `delving` (first chamber; the first monster is always a Rat Vagrant then), `keyholder` (before the Keeper of the Key), `keyholderEnd` (after his defeat, he stays
   on the ground while talking). Each plays once per save (`meta.scenes`) and only for the Knight. "Replay story scenes" on the Weapons screen (previews only) resets them.
 - New scene: add it to `SCENES`, start it with `if(sceneDue(id))talk(id,then)`; new speaker: `PORTRAIT` + `SPEAKER`.
 

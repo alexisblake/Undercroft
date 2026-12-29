@@ -2,7 +2,7 @@
 "use strict";
 const PORTRAIT={bg:'art/portraits/background.png',miku:'art/portraits/knight.png',keys:'art/portraits/key-master.png'};
 /* side = where the portrait stands, so two speakers look at each other. */
-const SPEAKER={miku:{n:'Miku',side:'left'},keys:{n:'The Key Master',side:'right'}};
+const SPEAKER={miku:{n:'Miku',side:'left'},keys:{n:'Keeper of the Key',side:'right'}};
 const SCENES={
   /* the first chamber of the dungeon, always against a Rat Vagrant */
   delving:[
@@ -10,7 +10,7 @@ const SCENES={
     ['miku',"FUCKING HELL LOOK AT THE SIZE OF THAT RAT!"],
     ['miku',"...."],
     ['miku',"Let's just find this stupid amulet."]],
-  /* before the Key Master fight */
+  /* before the Keeper of the Key fight */
   keyholder:[
     ['miku',"...Why the hell did I do this..."],
     ['keys',"...."],

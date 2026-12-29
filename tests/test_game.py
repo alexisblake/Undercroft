@@ -143,7 +143,7 @@ async def main():
         await pg.wait_for_function("()=>!!S.dlg", timeout=9000)
         fallen = await pg.evaluate("()=>[!!document.querySelector('.fig.foe .anim-dead'),!!run.fight]"); three = await scene()
         over = await pg.evaluate("()=>[S.screen,S.dying,run.fight]")
-        check(two == want['keyholder'] and three == want['keyholderEnd'], f'the Key Master talks before and after his fight {len(two)} {len(three)}')
+        check(two == want['keyholder'] and three == want['keyholderEnd'], f'the Keeper of the Key talks before and after his fight {len(two)} {len(three)}')
         check(fallen == [True, True] and over == ['reward', 0, None], f'he stays down while he talks, then the reward comes {fallen} {over}')
         quiet = await pg.evaluate("()=>{const o=[];startRun('runaway');o.push(!!S.dlg);enter({kind:'fight',mon:'warden'});o.push(!!S.dlg);meta.scenes={};startRun('cutpurse');o.push(!!S.dlg);startRun('runaway');o.push(!!S.dlg);document.querySelector('[data-act=tskip]').click();o.push(!!S.dlg,!!meta.scenes.delving);return o}")
         check(quiet == [False, False, False, True, False, True], f'scenes play once, only for the Knight, and can be skipped {quiet}')
