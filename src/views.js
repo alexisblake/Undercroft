@@ -2,17 +2,18 @@
 "use strict";
 /* ---------- VIEWS ---------- */
 const HERO_SPR={runaway:'runaway',cutpurse:'cutpurse',ashbound:'ashbound'};
-function emb(n){return `<span class="embers">${px('i_ember','','')}${n}</span>`.replace('<img ','<img style="width:16px;height:16px" ');}
-function icon(k,size){return px('i_'+k).replace('<img ',`<img style="width:${size}px;height:${size}px" `);}
+function emb(n){return `<span class="embers">${icon('ember',16)}${n}</span>`;}
+function icon(k,size){const A=ICONART[k];if(A){const s=size>40&&A[66]?66:size>24?36:18;return `<img class="ic" src="${A[s]}" width="${s}" height="${s}" alt="" aria-hidden="true">`;}
+  return px('i_'+k).replace('<img ',`<img style="width:${size}px;height:${size}px" `);}
 /* A weapon line's tile (big = 64px, else 32px); lines without a tile keep the pixel icon at size. */
 function weaponTile(w,big,size){const n=big?64:32;return WTILE[w.id]?`<img class="wtile" src="${WTILE[w.id]}" width="${n}" height="${n}" alt="" aria-hidden="true" style="width:${n}px;height:${n}px;flex:none;image-rendering:${big?'pixelated':'auto'}">`:icon(w.ic,size);}
 function cardArt(id){
   const c=CARDS[id];
   if(c.p==='duo')return icon(PATRONS[c.pair[0]].ic,28)+icon(PATRONS[c.pair[1]].ic,28);
-  if(c.t==='curse')return icon('skull',32);
-  if(c.t==='boon')return icon(PATRONS[c.p].ic,32);
-  const k=(c.burn||c.fan||c.stoke)?'flame':c.str?'anvil':(c.weak||c.exp)?'eye':c.extra?'bolt':c.focus?'target':c.heal?'heart':(c.hits>1)?'dagger':c.tb?'leaf':c.steal?'heart':c.ifa?'target':c.slam!=null?'shield':(c.dmg||c.fin||c.bs)?'sword':(c.blk||c.grow)?'shield':c.thorns?'leaf':'card';
-  return icon(k,32);
+  if(c.t==='curse')return icon('curse',66);
+  if(c.t==='boon')return icon(PATRONS[c.p].ic,66);
+  const k=(c.burn||c.fan||c.stoke)?'flame':c.str?'anvil':(c.weak||c.exp)?'eye':c.extra?'feather':c.focus?'target':c.heal?'heal':(c.hits>1)?'multi':c.tb?'rose':c.steal?'heal':c.ifa?'target':c.slam!=null?'shield':(c.dmg||c.fin||c.bs)?'attack':(c.blk||c.grow)?'shield':c.thorns?'rose':'card';
+  return icon(k,66);
 }
 /* A card is a picture (art/ui/card-*.png, 104x176) with its name, art, cost and text laid on top. */
 function cardHTML(id,{btn=false,act='',dis=false,price=null,y=0}={}){
@@ -45,13 +46,13 @@ function intentHTML(m){
   const tag=(kind,ic,txt,label)=>`<span class="intent ${kind}" role="img" aria-label="Next: ${label}" title="Next: ${label}">${ic?icon(ic,16):''}${txt}</span>`;
   if(m.stun)return tag('b','','Stunned','stunned');
   const [k,v]=m.i[m.idx%m.i.length];
-  if(k==='a'){const n=atkVal(m,v)+(m.hits>1?'\u00D7'+m.hits:'');return tag('a','sword',n,'attack for '+n);}
-  if(k==='h')return tag('b','heart','+'+v,'heal '+v);
+  if(k==='a'){const n=atkVal(m,v)+(m.hits>1?'\u00D7'+m.hits:'');return tag('a','attack',n,'attack for '+n);}
+  if(k==='h')return tag('b','heal','+'+v,'heal '+v);
   if(run.layer===4&&run.fight&&run.fight.turn%2===0)return tag('s','','???','hidden by glamour');
   if(k==='w')return tag('s','snow',v,'sing, you get Weak '+v);
   if(k==='m')return tag('a','','Mirror','mirror your last card');
   if(k==='x')return tag('s','ember','\u2212'+v,'steal '+v+' Embers');
-  if(k==='c')return tag('s','skull','Curse','curse');
+  if(k==='c')return tag('s','curse','Curse','curse');
   if(k==='b'){const gb=Math.min(v,(run&&run.wp&&run.wp.gbreak)||0);return tag('b','shield',v-gb,'guard '+(v-gb)+(gb?', '+gb+' broken by your weapon':''));}
   return tag('s','anvil','+'+v,'howl, Attack +'+v);
 }
@@ -68,7 +69,7 @@ function doorInfo0(d){
   if(d.tag==='m')return {ic:'key',t:MON[pool().m[0]].n,s:'Miniboss. Reward: a boon.',c:'var(--atk)'};
   const r=d.reward;
   if(r.type==='card')return {ic:'card',t:'New card',s:'Choose 1 of 3.',c:'var(--def)'};
-  if(r.type==='heal')return {ic:'heart',t:'Healing',s:'Restore '+healDoor()+' HP.',c:'var(--skill)'};
+  if(r.type==='heal')return {ic:'heal',t:'Healing',s:'Restore '+healDoor()+' HP.',c:'var(--skill)'};
   if(r.type==='purge')return {ic:'purge',t:'Purge',s:'Remove a card.',c:'var(--muted)'};
   if(r.type==='embers')return {ic:'ember',t:'Embers',s:'Gain '+EMBER_DOOR+' Embers.',c:'var(--gold)'};
   return {ic:PATRONS[r.p].ic,t:'Boon of '+PATRONS[r.p].short,s:'Choose 1 of 2.',c:'var(--boon)'};
@@ -131,9 +132,9 @@ function st(ic,n,label){return `<span class="st" title="${label}" aria-label="${
 function fight(){
   const f=run.fight,m=f.m,EA=EANIM[m.id],E=EA?null:ESTRIP[m.id],sc=E?(ESCALE[m.id]||1):((m.boss||m.mini)?1.2:1);
   const foeArt=EA?eanimHTML(m.id,S.dying===1?'dead':S.dying===2&&EA.anims.taunt?'taunt':S.summonFoe&&EA.anims.summon?'summon':S.lungeFoe===2&&EA.anims.smash?'smash':S.lungeFoe?'atk':S.hitFoe?'hurt':S.guardFoe&&EA.anims.guard?'guard':S.singFoe&&EA.anims.sing?'sing':S.healFoe&&EA.anims.heal?'heal':(S.yellFoe||S.guardFoe)?'yell':'idle'):E?estripHTML(m.id,S.lungeFoe?'atk':'','width:100%'):px(m.id,'bob',m.n).replace('<img ','<img style="width:100%;height:auto" ');
-  const mst=[f.str?st('anvil',f.str,'Strength'):'',f.thorns?st('leaf',f.thorns,'Thorns'):'',f.focus?st('target','2x','Focus: next attack doubled'):'',f.ctr?st('sword',f.ctr,'Counter'):'',f.pweak?st('snow',f.pweak,'Weak: your hits deal half'):'',
+  const mst=[f.str?st('anvil',f.str,'Strength'):'',f.thorns?st('rose',f.thorns,'Thorns'):'',f.focus?st('target','2x','Focus: next attack doubled'):'',f.ctr?st('attack',f.ctr,'Counter'):'',f.pweak?st('snow',f.pweak,'Weak: your hits deal half'):'',
     f.hedge?'<span class="chip burn">Hedgefire</span>':'',f.fever?'<span class="chip burn">Fever</span>':'',f.iron?'<span class="chip thorn">Ironbark</span>':''].join('');
-  const fst=[m.burn?st('flame',m.burn,'Burn'):'',m.weak?st('snow',m.weak,'Weak: attacks deal half'):'',m.exp?st('eye',m.exp,'Exposed: +2 per hit'):'',m.str?st('anvil','+'+m.str,'Attack bonus'):'',tide()?st('well','+'+tide(),'Rising Tide'):'',m.spikes?st('leaf',m.spikes,'Prickly'):'',m.regen?st('heart','+'+m.regen,'Regrows each turn'):''].join('');
+  const fst=[m.burn?st('flame',m.burn,'Burn'):'',m.weak?st('snow',m.weak,'Weak: attacks deal half'):'',m.exp?st('eye',m.exp,'Exposed: +2 per hit'):'',m.str?st('anvil','+'+m.str,'Attack bonus'):'',tide()?st('well','+'+tide(),'Rising Tide'):'',m.spikes?st('rose',m.spikes,'Prickly'):'',m.regen?st('heal','+'+m.regen,'Regrows each turn'):''].join('');
   const plate=(name,hp,max,blk,blkLabel,sts,side)=>`<div class="plate ${side}"><div class="pbox"><div class="pn"><span title="${name}">${name.split(',')[0]}</span><span>${Math.max(0,hp)}/${max}</span></div>${hpBar(hp,max)}</div><div class="sts">${blk?`<span class="st blk" title="${blkLabel}" aria-label="${blkLabel} ${blk}">${icon('shield',16)}${blk}</span>`:''}${sts}</div></div>`;
   return `${statusBar()}
   <div class="arena ${['','','nave','l3','l4'][run.layer]}">
@@ -171,7 +172,7 @@ function shop(){
     <h3>Trinkets (${run.trinkets.length}/${TRINKET_SLOTS})</h3>
     ${s.trinkets.map((t,i)=>`<div class="box trow">${icon(t.id,32)}<div><b>${TRINKETS[t.id].n}</b><br><span class="muted">${TRINKETS[t.id].x}</span></div><button class="btn ghost" data-act="buyt:${i}" ${t.sold||run.embers<t.cost||run.trinkets.length>=TRINKET_SLOTS?'disabled':''}>${t.sold?'Sold':t.cost+' Embers'}</button></div>`).join('')||'<p class="muted">Sold out.</p>'}
     <h3 style="margin-top:8px">Services</h3>
-    <div class="box shoprow"><div class="row">${icon('heart',24)}<span>Heal ${s.healAmt} HP</span></div><button class="btn ghost" data-act="buyheal" ${s.healed||run.embers<s.heal?'disabled':''}>${s.healed?'Sold':s.heal+' Embers'}</button></div>
+    <div class="box shoprow"><div class="row">${icon('heal',24)}<span>Heal ${s.healAmt} HP</span></div><button class="btn ghost" data-act="buyheal" ${s.healed||run.embers<s.heal?'disabled':''}>${s.healed?'Sold':s.heal+' Embers'}</button></div>
     <div class="box shoprow"><div class="row">${icon('anvil',24)}<span>Upgrade a card</span></div><button class="btn ghost" data-act="buyforge" ${s.forged||run.embers<s.forge||!run.deck.some(canUp)?'disabled':''}>${s.forged?'Sold':s.forge+' Embers'}</button></div>
     <div class="box shoprow"><div class="row">${icon('purge',24)}<span>Remove a card</span></div><button class="btn ghost" data-act="buypurge" ${s.purged||run.embers<s.purge?'disabled':''}>${s.purged?'Sold':s.purge+' Embers'}</button></div>
   </div>

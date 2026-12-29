@@ -66,6 +66,6 @@ const PATRONS={
   ember:{n:'Ashka of the Hearth',short:'Ashka',ic:'flame',cards:['kindle','wildfire','stoke'],kw:BURN},
   might:{n:'Kest of the Anvil',short:'Kest',ic:'anvil',cards:['temper','fury','flurry','hammerstorm'],kw:'Strength: each hit you deal does +1 per Strength. Lasts the whole fight.'},
   hex:{n:'Mora of the Veil',short:'Mora',ic:'eye',cards:['wither','mark','hexbolt'],kw:'Weak: the enemy\u2019s attacks deal half damage. Exposed: the enemy takes +2 from each hit. Both drop by 1 at the end of each enemy turn.'},
-  spring:{n:'Sela of the Spring',short:'Sela',ic:'heart',cards:['mend','siphon','sanctuary'],kw:'Sela heals, but sparingly. Consume: the card leaves your deck for the rest of the run once played. Lifesteal: heal from the damage you deal.'},
-  thorn:{n:'Brier of the Hedge',short:'Brier',ic:'leaf',cards:['bramble','thornwall','overgrowth','thornburst'],kw:'Thorns: whenever the enemy attacks you, it takes damage equal to your Thorns. Lasts the whole fight.'},
+  spring:{n:'Sela of the Spring',short:'Sela',ic:'sela',cards:['mend','siphon','sanctuary'],kw:'Sela heals, but sparingly. Consume: the card leaves your deck for the rest of the run once played. Lifesteal: heal from the damage you deal.'},
+  thorn:{n:'Brier of the Hedge',short:'Brier',ic:'rose',cards:['bramble','thornwall','overgrowth','thornburst'],kw:'Thorns: whenever the enemy attacks you, it takes damage equal to your Thorns. Lasts the whole fight.'},
 };
