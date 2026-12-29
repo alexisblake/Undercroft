@@ -273,7 +273,10 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
    - **Cards: the symbol sits in a gold ring** over dark rays in the card type's color (Lexi picked it 2026-12-28 over ivory paper and plain navy).
      The old bright, dotted window fought the icons. Duo cards have two smaller rings (`DUO_RINGS` in `tools/ui_art.py`; same spots in `.card .art.two`),
      rares and ultimates have gold stock and four studs on the ring. Icons need clear space inside the ring: never fill it.
-     - Still old 8x8 icons: Weak status (snowflake), question mark, well, shop, remove a card, key, the six trinkets, and Rogue and Mage weapon tiles.
+   - **Door and status icons** (Lexi's second sheet, 2026-12-28; same recipe, `SMALL` in `tools/icons.py`, only 36 and 18px): weak = broken sword (Weak status and
+     weakening songs), door = eclipse sun (strange room), well = stone ring (also Rising Tide), purge = sliced card, key = skull key (miniboss), shop = scales
+     (an Ember against a card). The snowflake stays only as the Mage frost staffs' weapon icon.
+     - Still old 8x8 icons: the six trinkets, and Rogue and Mage weapon tiles.
 4. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads

@@ -49,7 +49,7 @@ function intentHTML(m){
   if(k==='a'){const n=atkVal(m,v)+(m.hits>1?'\u00D7'+m.hits:'');return tag('a','attack',n,'attack for '+n);}
   if(k==='h')return tag('b','heal','+'+v,'heal '+v);
   if(run.layer===4&&run.fight&&run.fight.turn%2===0)return tag('s','','???','hidden by glamour');
-  if(k==='w')return tag('s','snow',v,'sing, you get Weak '+v);
+  if(k==='w')return tag('s','weak',v,'sing, you get Weak '+v);
   if(k==='m')return tag('a','','Mirror','mirror your last card');
   if(k==='x')return tag('s','ember','\u2212'+v,'steal '+v+' Embers');
   if(k==='c')return tag('s','curse','Curse','curse');
@@ -61,7 +61,7 @@ function intentPos(id){const E=EANIM[id];if(!E||!E.head)return 'right:0;top:-30p
 function doorInfo(d){const o=doorInfo0(d);if(hasT('map')&&d.mon&&!d.tag)o.s+=' Inside: '+MON[d.mon].n+'.';return o;}
 function doorInfo0(d){
   if(d.kind==='purge2')return {ic:'purge',t:'Purge two',s:'No fight. Remove two cards.',c:'var(--pink)'};
-  if(d.kind==='event')return {ic:'q',t:'Strange room',s:'No fight. Something waits.',c:'var(--plum)'};
+  if(d.kind==='event')return {ic:'door',t:'Strange room',s:'No fight. Something waits.',c:'var(--plum)'};
   if(d.elite)return {ic:'skull',t:'Elite',s:'A tougher foe. Double Embers and a trophy.',c:'var(--pink)'};
   if(d.kind==='well')return {ic:'well',t:'Quiet well',s:'No fight. Heal 7.',c:'var(--skill)'};
   if(d.kind==='shop')return {ic:'shop',t:'Shop',s:'No fight. Spend Embers.',c:'var(--gold)'};
@@ -132,9 +132,9 @@ function st(ic,n,label){return `<span class="st" title="${label}" aria-label="${
 function fight(){
   const f=run.fight,m=f.m,EA=EANIM[m.id],E=EA?null:ESTRIP[m.id],sc=E?(ESCALE[m.id]||1):((m.boss||m.mini)?1.2:1);
   const foeArt=EA?eanimHTML(m.id,S.dying===1?'dead':S.dying===2&&EA.anims.taunt?'taunt':S.summonFoe&&EA.anims.summon?'summon':S.lungeFoe===2&&EA.anims.smash?'smash':S.lungeFoe?'atk':S.hitFoe?'hurt':S.guardFoe&&EA.anims.guard?'guard':S.singFoe&&EA.anims.sing?'sing':S.healFoe&&EA.anims.heal?'heal':(S.yellFoe||S.guardFoe)?'yell':'idle'):E?estripHTML(m.id,S.lungeFoe?'atk':'','width:100%'):px(m.id,'bob',m.n).replace('<img ','<img style="width:100%;height:auto" ');
-  const mst=[f.str?st('anvil',f.str,'Strength'):'',f.thorns?st('rose',f.thorns,'Thorns'):'',f.focus?st('target','2x','Focus: next attack doubled'):'',f.ctr?st('attack',f.ctr,'Counter'):'',f.pweak?st('snow',f.pweak,'Weak: your hits deal half'):'',
+  const mst=[f.str?st('anvil',f.str,'Strength'):'',f.thorns?st('rose',f.thorns,'Thorns'):'',f.focus?st('target','2x','Focus: next attack doubled'):'',f.ctr?st('attack',f.ctr,'Counter'):'',f.pweak?st('weak',f.pweak,'Weak: your hits deal half'):'',
     f.hedge?'<span class="chip burn">Hedgefire</span>':'',f.fever?'<span class="chip burn">Fever</span>':'',f.iron?'<span class="chip thorn">Ironbark</span>':''].join('');
-  const fst=[m.burn?st('flame',m.burn,'Burn'):'',m.weak?st('snow',m.weak,'Weak: attacks deal half'):'',m.exp?st('eye',m.exp,'Exposed: +2 per hit'):'',m.str?st('anvil','+'+m.str,'Attack bonus'):'',tide()?st('well','+'+tide(),'Rising Tide'):'',m.spikes?st('rose',m.spikes,'Prickly'):'',m.regen?st('heal','+'+m.regen,'Regrows each turn'):''].join('');
+  const fst=[m.burn?st('flame',m.burn,'Burn'):'',m.weak?st('weak',m.weak,'Weak: attacks deal half'):'',m.exp?st('eye',m.exp,'Exposed: +2 per hit'):'',m.str?st('anvil','+'+m.str,'Attack bonus'):'',tide()?st('well','+'+tide(),'Rising Tide'):'',m.spikes?st('rose',m.spikes,'Prickly'):'',m.regen?st('heal','+'+m.regen,'Regrows each turn'):''].join('');
   const plate=(name,hp,max,blk,blkLabel,sts,side)=>`<div class="plate ${side}"><div class="pbox"><div class="pn"><span title="${name}">${name.split(',')[0]}</span><span>${Math.max(0,hp)}/${max}</span></div>${hpBar(hp,max)}</div><div class="sts">${blk?`<span class="st blk" title="${blkLabel}" aria-label="${blkLabel} ${blk}">${icon('shield',16)}${blk}</span>`:''}${sts}</div></div>`;
   return `${statusBar()}
   <div class="arena ${['','','nave','l3','l4'][run.layer]}">
@@ -218,7 +218,7 @@ function custom(){
 }
 function eventV(){
   const E=EVENTS[run.event.id];
-  return `${statusBar()}<div class="row">${icon('q',40)}<h2 style="flex:1">${(E.t)}</h2></div>
+  return `${statusBar()}<div class="row">${icon('door',40)}<h2 style="flex:1">${(E.t)}</h2></div>
   ${E.art==='skull'?(()=>{const f=run.event.face||'idle';return `<div class="evstage"><div class="skull ${f}" role="img" aria-label="The gambler's skull" style="background-image:url(${SKULL[f]})"></div></div>`;})():''}
   ${tbox([run.event.result||E.x])}
   <div class="stack" style="margin-top:16px">${run.event.result?(run.event.after?`<button class="btn" data-act="evrew">Claim your winnings</button>`:`<button class="btn" data-act="doors">Continue</button>`):E.opts.map((o,i)=>`<button class="btn ghost" style="width:100%;text-align:left" data-act="ev:${i}" ${o.can&&!o.can()?'disabled':''}>${(o.l)}</button>`).join('')}</div>`;

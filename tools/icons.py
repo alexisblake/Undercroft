@@ -383,8 +383,108 @@ def card():
     return a
 
 
+def weak(sparks=True):
+    a = blank(); g = sk(.158, 233, 243)
+    h = g if sparks else sk(.158, 275, 197)                # tiny size: the pieces sit closer, so both can be larger
+    steel = ((196, 206, 228), (250, 252, 255), (112, 124, 172))
+    I = part(a, path("M 122 294 L 208 196 L 218 240 L 252 222 L 256 262 L 304 258 L 206 372 Z", g), *steel, thin=1.7, heavy=0)
+    J = part(a, path("M 262 176 L 268 142 L 350 46 L 434 28 L 430 108 L 344 212 L 330 182 L 304 200 L 296 164 Z", h), *steel, thin=1.7, heavy=0)
+    for m, d, f in ((I, "M 158 340 L 238 250", g), (J, "M 312 160 L 410 52", h)):
+        line(a, path(d, f), (2.2, 2.2, 2.2), (150, 162, 200), m)
+    part(a, stroke(path("M 66 434 L 136 354", g), 9.6, 9.6, 9.6), (150, 92, 58), (206, 144, 92), (98, 54, 48), thin=1.8, heavy=0)
+    part(a, stroke(path("M 92 276 L 212 400", g), 8.6, 8.6, 8.6), GOLD, GOLD_L, GOLD_D, thin=1.8, heavy=0)
+    if sparks:
+        whole = solid(a)
+        for d in ("M 168 166 L 122 160", "M 212 126 L 184 90", "M 382 242 L 428 232", "M 346 288 L 384 324"):
+            m = down(stroke(path(d, g), 3.6, 3.6, 3.6)); put(a, grow(m) & ~whole & ~solid(a), NAVY); put(a, m, (255, 214, 120))
+    return a
+
+
+def door():
+    a = blank()
+    for n, turn, R, c, l, d in ((12, .5, 30, (156, 88, 214), (206, 156, 248), (98, 48, 156)), (12, 0, 35, GOLD, GOLD_L, GOLD_D)):
+        for i in range(n):
+            k = 2 * math.pi * (i + turn) / n
+            ray = lambda r, w: [(36 + q * math.sin(k + e), 36 - q * math.cos(k + e)) for q, e in ((12, -w), (r, 0), (12, w))]
+            whole = down(fill(ray(R, .42))); core = down(fill(ray(R - 1, .3)))
+            put(a, grow(whole | core), NAVY); put(a, core, c)
+            half = down(fill([(36, 36), (36 + 40 * math.sin(k - .5), 36 - 40 * math.cos(k - .5)), (36 + 40 * math.sin(k), 36 - 40 * math.cos(k))]))
+            put(a, core & half, l if math.sin(k) < .5 and math.cos(k) > -.5 else d)
+    I = part(a, circle(36, 36, 17.6), (74, 40, 128), None, None, thin=2, heavy=0)
+    put(a, lit(I, 2), (124, 74, 184)); put(a, I & grow(down(fill(circle(39.6, 36, 11.6))), 2), (48, 26, 96))
+    m = down(fill(circle(39.6, 36, 11.4))) & I
+    put(a, m, (250, 226, 250)); put(a, m & ~down(fill(circle(38, 34.4, 10.6))), (214, 160, 232)); put(a, down(fill(circle(37, 33, 4.6))), (255, 255, 255))
+    return a
+
+
+def well():
+    a = blank(); put(a, down(fill(circle(36, 36, 34))), NAVY)
+    for i in range(8):
+        k0, k1 = (2 * math.pi * (i + d) / 8 for d in (-.43, .43)); n = 10
+        arc = lambda r, e: [(36 + r * math.sin(k), 36 - r * math.cos(k)) for k in [k0 + e + (k1 - k0 - 2 * e) * j / n for j in range(n + 1)]]
+        m = down(fill(arc(31.6, .02) + arc(18.6, .05)[::-1]))
+        c = [(136, 128, 172), (150, 142, 184), (124, 116, 162)][i * 5 % 3]
+        put(a, m, c); put(a, dim(m, 2), (90, 80, 132)); put(a, lit(m, 2), (196, 190, 220))
+    w = down(fill(circle(36, 36, 15.4))); put(a, w, (52, 150, 178))
+    put(a, w & ~down(fill(circle(37.6, 38, 14.6))), (28, 84, 134))
+    put(a, w & down(fill(circle(37, 37.4, 9.6))), (92, 200, 206))
+    arcs = lambda r, a0, a1: [(36.6 + r * math.cos(math.radians(v)), 37 + r * math.sin(math.radians(v))) for v in range(a0, a1, 6)]
+    line(a, arcs(10.4, 285, 385), (1.4, 2.6, 1.4), (214, 250, 240), w); line(a, arcs(10.4, 105, 205), (1.4, 2.6, 1.4), (214, 250, 240), w)
+    put(a, down(fill(circle(36.6, 37, 3.2))), (236, 255, 248))
+    return a
+
+
+def purge():
+    a = blank(); g = sk(.155, 232, 738)
+    for card_, pic, c in (("M 60 700 L 56 556 C 56 540 64 534 78 532 L 240 526 C 256 526 262 536 262 550 L 262 678 Z", "M 88 690 L 92 594 L 220 586 L 226 676 Z", ((52, 80, 156), (110, 148, 216), (34, 46, 106))),
+                          ("M 196 780 L 392 752 L 392 930 C 390 944 384 950 370 950 L 220 954 C 206 954 200 946 200 932 Z", "M 228 780 L 366 758 L 364 830 L 236 832 Z", ((52, 80, 156), None, (34, 46, 106)))):
+        I = part(a, path(card_, g), (250, 240, 216), (255, 255, 246), (206, 180, 178))
+        part(a, path(pic, g), *c, thin=1.6, heavy=0)
+    line(a, [g(236, 874), g(356, 868)], (2.6, 2.6, 2.6), (166, 132, 144)); line(a, [g(236, 912), g(330, 908)], (2.6, 2.6, 2.6), (166, 132, 144))
+    # the cut itself, white-hot like the attack star
+    part(a, path("M 6 752 C 130 712 300 676 466 676 C 372 712 330 738 250 750 C 160 758 90 752 6 752 Z", g), (255, 204, 92), None, (240, 132, 46), thin=1.5, heavy=0)
+    line(a, path("M 90 738 C 180 722 280 704 380 692", g), (1.5, 4.4, 1.5), (255, 250, 232))
+    return a
+
+
+def key():
+    a = blank()
+    part(a, path("M 31.5 28 L 40.5 28 L 40.5 49 L 53 49 L 53 56 L 48 57 L 48 60 L 53 61 L 53 69 L 40.5 68 L 40.5 70 L 31.5 70 Z"), GOLD, GOLD_L, GOLD_D, thin=1.7, heavy=0)
+    I = part(a, path("M 36 2 C 47 2 54 9 54 17 C 54 20.5 51.5 22 52.4 26 C 52.4 29.6 49.4 30.6 46.6 30.6 L 46 36 L 26 36 L 25.4 30.6 C 22.6 30.6 19.6 29.6 19.6 26 C 20.5 22 18 20.5 18 17 C 18 9 25 2 36 2 Z"),
+             (246, 234, 208), (255, 252, 238), (180, 152, 192))
+    for x in (28.8, 42.8):
+        put(a, down(fill([(x + (px - 36) * .9, 19.6 + py - 36) for px, py in circle(36, 36, 4.7)])), NAVY)
+    put(a, down(fill([(36, 24), (38.6, 28.4), (33.4, 28.4)])), NAVY)
+    for x in (32.4, 39.4):
+        line(a, [(x, 35.6), (x, 31.4)], (1.8, 1.8, 1.6), NAVY, I)
+    whole = solid(a)
+    for x, y, r in ((61, 8, 6), (9.5, 29, 7), (62, 38, 7)):
+        m = down(fill(star(x, y, [r] * 4, r * .44, .9))); put(a, grow(m) & ~whole, NAVY); put(a, m, (255, 240, 188))
+    return a
+
+
+def shop():
+    a = blank(); g = sk(.152, 1246, 728)
+    brass = (GOLD, GOLD_L, GOLD_D)
+    for x in (1090, 1402):
+        for d in (-48, 48):
+            m = down(stroke([g(x, 640), g(x + d, 752)], 2.4, 2.4, 2.4)); put(a, grow(m) & ~solid(a), NAVY); put(a, m, (222, 200, 172))
+    part(a, stroke(path("M 1088 634 C 1150 624 1172 578 1246 578 C 1320 578 1342 632 1404 640", g), 5.4, 7, 5.4), *brass, thin=1.6, heavy=0)
+    part(a, path("M 1232 560 L 1260 560 L 1262 880 L 1230 880 Z", g), *brass, thin=1.3, heavy=0)
+    part(a, circle(*g(1246, 546), 4.6), *brass, thin=1.5, heavy=0)
+    part(a, path("M 1216 862 L 1276 862 C 1284 890 1310 898 1340 904 L 1340 936 L 1152 936 L 1152 904 C 1182 898 1208 890 1216 862 Z", g), (164, 44, 74), (228, 104, 116), (108, 24, 58), thin=1.8)
+    for x, coin in ((1090, 1), (1402, 0)):
+        if coin:                                          # an Ember on one pan, a card on the other: that is the trade
+            part(a, path("M 1090 684 C 1104 704 1118 718 1112 740 L 1068 740 C 1062 718 1080 708 1090 684 Z", g), (244, 136, 48), (255, 226, 140), None, thin=1.2, heavy=0)
+        else:
+            part(a, path("M 1382 692 L 1422 692 L 1422 744 L 1382 744 Z", g), (250, 240, 216), None, (206, 180, 178), thin=1.2, heavy=0)
+        part(a, path(f"M {x - 66} 738 L {x + 66} 738 C {x + 62} 772 {x + 36} 784 {x} 784 C {x - 36} 784 {x - 62} 772 {x - 66} 738 Z", g), *brass, thin=1.6, heavy=0)
+    return a
+
+
 # how large each one is drawn, so all of them fill the ring on a card evenly
 SCALE = dict(flame=.72, eye=.74, sela=.76, rose=.76, anvil=.76, attack=.86, shield=.7, heal=.76, feather=.74, target=.74, skull=.74, curse=.76, multi=.78, card=.7)
+SMALL = ['weak', 'door', 'well', 'purge', 'key', 'shop']        # never on a card: only 36 and 18px
 
 
 def reduce(a, size):
@@ -425,6 +525,9 @@ def biggest(a):
 
 def main():
     global S
+    for n in SMALL:
+        for z in (36, 18):
+            Image.fromarray(reduce(weak(False) if (n, z) == ('weak', 18) else globals()[n](), z)).save(f'{DIR}/{n}-{z}.png', optimize=True)
     for n in SCALE:
         fn = globals()[n]
         S = SCALE[n]; Image.fromarray(fn()).save(f'{DIR}/{n}.png', optimize=True)

@@ -150,6 +150,8 @@ function battleHero(k,anim){if(ART[k].anims)return stripHTML(k,'',ART[k].pix?'po
    still use the old 8x8 drawings. */
 const ICONART={};
 for(const n of ['flame','eye','sela','rose','anvil','attack','shield','heal','feather','target','skull','curse','multi','card'])ICONART[n]={18:`art/icons/${n}-18.png`,30:`art/icons/${n}-30.png`,36:`art/icons/${n}-36.png`,72:`art/icons/${n}.png`};
+/* doors and statuses only, never on a card */
+for(const n of ['weak','door','well','purge','key','shop'])ICONART[n]={18:`art/icons/${n}-18.png`,36:`art/icons/${n}-36.png`};
 ICONART.heart={18:'art/icons/heart-18.png',36:'art/icons/heart-36.png'};ICONART.ember=ICONART.flame;
 function px(key,cls,alt,over){return `<img class="px-img ${cls||''}" src="${spriteURL(key,over)}" alt="${alt||''}" ${alt?'':'aria-hidden="true"'}>`;}
 function heroPx(k,cls,alt){return px(k,cls,alt,lookPal(k,hs(k).look));}
