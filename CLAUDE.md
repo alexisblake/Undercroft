@@ -150,6 +150,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   Recipe, 1 generation: clean the pencil photo to white paper, shrink to 256, `edit_image_pixen` with "Turn this pencil drawing into a finished,
   fully colored pixel art character portrait... Keep the drawing exactly" plus a color list. Then swap its colors for the sprite's own
   and add a 2px dark navy outline in code.
+- **The Key Master** (2026-12-29, 1 generation, branch `art/portraits`): `key-master.png`, square crop x 6-102, y 3-99. Lexi draws portraits facing the way the character
+  faces in the game (monsters left), so two speakers look at each other. Pixen drifts on small things: check brow and mouth colors, pupils, invented patches,
+  and bare skin where the sketch has beard. For the 128 version take each 2x2 block's own closest color (averaging gave purple specks) and redraw eyes and warts by hand.
 
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock
