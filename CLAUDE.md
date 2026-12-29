@@ -22,8 +22,8 @@ vision; Claude handles the details and executes.
 - Play locally: `python3 -m http.server` in the repo root, then open http://localhost:8000
 - Playtest picker: the Weapons screen lets you use any weapon at any form, only on localhost and Netlify previews
   (`CAN_TEST` in `src/data/weapons.js`), never on the live site. It is not saved; a reload clears it.
-- Run the whole file once before pushing, not only parts of it. On GitHub, failed checks are printed as errors on the pull request. Anything that measures text must wait for
-  the web font (Google Fonts), or it measures the much wider stand-in (PR 10, 2026-12-29).
+- Run the whole file once before pushing, not only parts of it. On GitHub, failed checks are printed as errors on the pull request. GitHub's Linux machine draws text a little
+  wider than Lexi's Mac, so leave spare room: enemy names over 13 letters use the smaller size (PR 10, 2026-12-29). Text checks also wait for the web font.
 - Tests: `pip install playwright && playwright install chromium`, then `python3 tests/test_game.py`.
   They also run on every push (GitHub Actions). Run them before every commit that touches `src/` or `art/`.
 
