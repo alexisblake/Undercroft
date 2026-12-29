@@ -259,16 +259,20 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
        full height there, over dimmed cards. Mockup crop of the Knight portrait: x 20-116, y 6-102 of `art/portraits/knight.png`.
      - Cards are 104x176 pictures: ivory stock (gold = rare), name ribbon, cost in the gem, parchment text. Red attack, blue defend, amber skill,
        purple boon, gray curse, gold ultimate, split = duo. The hand overlaps in an arc and scrolls from 5 cards on. Text must fit six lines of 14px: about 65 letters.
-   - **Icons: Lexi draws them, PixelLab colors them** (2026-12-28, branch `art/icons`, 20 generations). Icons made from text alone looked cookie cutter.
+   - **Icons: Lexi draws them, Claude inks and colors them in code** (2026-12-28, branch `art/icons`; no generations in the final set).
      - The 14 card icons are in the game: flame = Ashka, burn and Embers; eye = Mora, Weak and Exposed cards; sela; rose = Brier and Thorns;
        anvil = Kest and Strength; attack (star); shield; heal (cross, any healing that isn't Sela's); feather = Adrenaline; target = Focus;
        skull = elites, bosses, pacts; curse; multi (two stars) = several hits; card = draw. HP uses the heart from Sela's charm.
-     - Recipe: clean the pencil photo to white, one 256 square per icon, then `edit_image_pixen` at **80x80 output** (game size, crisper than shrinking), seed 7, with the
-       same style sentence every time: "Turn this pencil drawing into a finished, fully colored pixel art game icon. Keep the drawing's shape and pose exactly, a little uneven
-       and hand drawn. One bold shape with a thick dark navy outline, flat cel shading in three or four muted colors, one small bright highlight..." plus the colors.
-       Very loose sketch lines (circles) or shading that must stay in place: draw a clean flat version in code first.
-     - `python3 tools/icons.py` gives them all the same outline and builds 66 (cards), 36 (doors, duo cards, lists) and 18px (statuses, enemy moves). Add new names
-       there and to `ICONART` in `src/art.js`.
+     - They are **symbols**, like the loading flame, not little illustrations. Two PixelLab sets were rejected (24 generations): a flat one looked like
+       MS Paint (thin even outline, wobbly lines), a textured one lost the sketches. Pixen coloring clean ink (3 more) kept the shapes but dropped Mora's
+       rays and drifted in color from icon to icon.
+     - Recipe for a new icon: trace the pencil sketch as clean, balanced curves in `tools/icons.py`, show Lexi the plain ink first, color last.
+       Navy outline 2px, heavier at the lower right; light from the top left; two or three flat colors per part; one glow. No texture.
+     - `python3 tools/icons.py` redraws each icon at its ring size (72 canvas, `SCALE` = how much of it is used) and makes 36 (doors, lists), 30 (duo cards)
+       and 18px (statuses, enemy moves). Add new names to `SCALE` there and to `ICONART` in `src/art.js`.
+   - **Cards: the symbol sits in a gold ring** over dark rays in the card type's color (Lexi picked it 2026-12-28 over ivory paper and plain navy).
+     The old bright, dotted window fought the icons. Duo cards have two smaller rings (`DUO_RINGS` in `tools/ui_art.py`; same spots in `.card .art.two`),
+     rares and ultimates have gold stock and four studs on the ring. Icons need clear space inside the ring: never fill it.
      - Still old 8x8 icons: Weak status (snowflake), question mark, well, shop, remove a card, key, the six trinkets, and Rogue and Mage weapon tiles.
 4. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 

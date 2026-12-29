@@ -12,7 +12,6 @@ DIR = os.path.join(os.path.dirname(__file__), '..', 'art', 'ui')
 OUT = (16, 12, 32)
 HI, GOLD, DIM = (246, 212, 132), (204, 152, 76), (122, 80, 58)
 IVORY, IVORY_EDGE = (250, 240, 216), (206, 182, 150)
-BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16
 CARD_W, CARD_H, ART_H = 104, 176, 72
 
 
@@ -48,15 +47,6 @@ def rounded(d, box, r, color):
     d.rounded_rectangle((box[0], box[1], box[2] - 1, box[3] - 1), r, fill=color)
 
 
-def dither(w, h, value, colors):
-    a = np.zeros((h, w, 4), 'uint8')
-    n = len(colors) - 1
-    for y in range(h):
-        for x in range(w):
-            a[y, x] = colors[min(n, max(0, int(value(x, y) * n + BAYER[y % 4][x % 4])))] + (255,)
-    return Image.fromarray(a)
-
-
 # darkest to lightest
 FIELD = {
     'atk': [(58, 16, 42), (98, 24, 52), (148, 40, 64), (198, 70, 78), (232, 120, 96)],
@@ -68,11 +58,51 @@ FIELD = {
 }
 
 
-def card(name, c, c2=None, rare=False):
+# the calm, dark pair of colors behind the ring
+RAYS = {
+    'atk': ((80, 20, 40), (108, 28, 50)), 'def': ((18, 40, 74), (22, 54, 92)), 'skill': ((88, 50, 30), (118, 70, 38)),
+    'boon': ((44, 26, 86), (58, 34, 108)), 'curse': ((32, 29, 47), (44, 40, 62)), 'ult': ((146, 84, 40), (184, 118, 52)),
+}
+DUO_RINGS = ((25, 47), (61, 25))                # css/style.css puts the two symbols on the same spots
+
+
+def medal(w, h, name, studs=False):
+    """The picture window of a card: rays in the card type's color and a gold ring that holds the symbol."""
+    y, x = np.mgrid[0:h, 0:w] + .5
+    duo = name == 'duo'
+
+    def rays(k):
+        lo, hi = RAYS[k]
+        odd = np.degrees(np.arctan2(y - h / 2, x - w / 2)) % 22.5 < 11.25
+        return np.where(odd[..., None], lo, hi)
+    a = rays('atk' if duo else name.split('-')[0]).astype('uint8')
+    if duo:                                     # the second patron's half, lower right
+        a = np.where((x / w + y / h > 1)[..., None], rays('def'), a).astype('uint8')
+
+    def ring(cx, cy, r):
+        X, Y = x - cx, y - cy
+        q = np.hypot(X, Y)
+        for lim, c in ((r, OUT), (r - 1, GOLD), (r - 3, DIM), (r - 3.8, OUT), (r - 4.8, (26, 21, 50)), (r * .67, (34, 28, 64))):
+            a[q < lim] = c
+        a[(q < r - 1) & (q >= r - 2.4) & (X + Y < 0)] = HI
+        if studs and not duo:                   # rares and ultimates: four gold studs on the ring
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    d = np.abs(X - sx * (r - 2.5) * .7071) + np.abs(Y - sy * (r - 2.5) * .7071)
+                    a[d < 5] = OUT; a[d < 4] = GOLD; a[d < 2.4] = HI
+    if duo:
+        for c in DUO_RINGS:
+            ring(*c, 22.6)
+    else:
+        ring(w / 2, h / 2, 35.6)
+    return Image.fromarray(a).convert('RGBA')
+
+
+def card(name, c, rare=False):
     W, H = CARD_W, CARD_H
     im = Image.new('RGBA', (W, H))
     d = ImageDraw.Draw(im)
-    stock, edge = (HI, GOLD) if rare else (IVORY, IVORY_EDGE)
+    stock, edge = (HI, GOLD) if rare or name == 'ult' else (IVORY, IVORY_EDGE)
     rounded(d, (0, 0, W, H), 7, OUT)
     rounded(d, (1, 1, W - 1, H - 1), 6, edge)
     rounded(d, (1, 1, W - 2, H - 3), 6, stock)
@@ -81,13 +111,7 @@ def card(name, c, c2=None, rare=False):
     rounded(d, (6, 6, W - 7, H - 8), 3, HI)
     rounded(d, (7, 7, W - 7, H - 8), 2, GOLD)
     rounded(d, (8, 8, W - 8, H - 9), 2, OUT)
-    aw = W - 18
-    light = lambda x, y: 1.02 - np.hypot((x - aw / 2) / (aw * .62), (y - ART_H * .52) / (ART_H * .78))
-    art = dither(aw, ART_H, light, c)
-    if c2:                                      # duo boons: the second patron's color on the lower right
-        other, mask = dither(aw, ART_H, light, c2), Image.new('L', (aw, ART_H))
-        ImageDraw.Draw(mask).polygon([(aw, 0), (aw, ART_H), (0, ART_H)], fill=255)
-        art.paste(other, (0, 0), mask)
+    art = medal(W - 18, ART_H, name, rare or name == 'ult')
     im.paste(art, (9, 9))
     ry = 9 + ART_H - 1                          # name ribbon, folded around both sides
     ty = ry + 18                                # parchment
@@ -165,7 +189,7 @@ if __name__ == '__main__':
         card(k, c)
         if k in ('atk', 'def', 'skill'):
             card(k + '-rare', c, rare=True)
-    card('duo', FIELD['atk'], FIELD['def'], rare=True)
+    card('duo', FIELD['atk'], rare=True)
     gem('gem-cost', 11, (92, 76, 146), (58, 48, 104), (38, 30, 74))
     gem('gem-on', 9, (255, 180, 160), (216, 72, 90), (140, 28, 64))
     gem('gem-off', 9, (58, 48, 96), (42, 34, 74), (30, 24, 56))

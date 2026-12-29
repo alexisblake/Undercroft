@@ -149,7 +149,7 @@ function battleHero(k,anim){if(ART[k].anims)return stripHTML(k,'',ART[k].pix?'po
 /* Lexi's icons (tools/icons.py), in three fixed sizes so their pixels are never stretched: 18, 36 and 66. Icons not listed here
    still use the old 8x8 drawings. */
 const ICONART={};
-for(const n of ['flame','eye','sela','rose','anvil','attack','shield','heal','feather','target','skull','curse','multi','card'])ICONART[n]={18:`art/icons/${n}-18.png`,36:`art/icons/${n}-36.png`,66:`art/icons/${n}.png`};
+for(const n of ['flame','eye','sela','rose','anvil','attack','shield','heal','feather','target','skull','curse','multi','card'])ICONART[n]={18:`art/icons/${n}-18.png`,30:`art/icons/${n}-30.png`,36:`art/icons/${n}-36.png`,72:`art/icons/${n}.png`};
 ICONART.heart={18:'art/icons/heart-18.png',36:'art/icons/heart-36.png'};ICONART.ember=ICONART.flame;
 function px(key,cls,alt,over){return `<img class="px-img ${cls||''}" src="${spriteURL(key,over)}" alt="${alt||''}" ${alt?'':'aria-hidden="true"'}>`;}
 function heroPx(k,cls,alt){return px(k,cls,alt,lookPal(k,hs(k).look));}

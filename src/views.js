@@ -3,17 +3,17 @@
 /* ---------- VIEWS ---------- */
 const HERO_SPR={runaway:'runaway',cutpurse:'cutpurse',ashbound:'ashbound'};
 function emb(n){return `<span class="embers">${icon('ember',16)}${n}</span>`;}
-function icon(k,size){const A=ICONART[k];if(A){const s=size>40&&A[66]?66:size>24?36:18;return `<img class="ic" src="${A[s]}" width="${s}" height="${s}" alt="" aria-hidden="true">`;}
+function icon(k,size){const A=ICONART[k];if(A){const s=size>40&&A[72]?72:size===30&&A[30]?30:size>24?36:18;return `<img class="ic" src="${A[s]}" width="${s}" height="${s}" alt="" aria-hidden="true">`;}
   return px('i_'+k).replace('<img ',`<img style="width:${size}px;height:${size}px" `);}
 /* A weapon line's tile (big = 64px, else 32px); lines without a tile keep the pixel icon at size. */
 function weaponTile(w,big,size){const n=big?64:32;return WTILE[w.id]?`<img class="wtile" src="${WTILE[w.id]}" width="${n}" height="${n}" alt="" aria-hidden="true" style="width:${n}px;height:${n}px;flex:none;image-rendering:${big?'pixelated':'auto'}">`:icon(w.ic,size);}
 function cardArt(id){
   const c=CARDS[id];
-  if(c.p==='duo')return icon(PATRONS[c.pair[0]].ic,28)+icon(PATRONS[c.pair[1]].ic,28);
-  if(c.t==='curse')return icon('curse',66);
-  if(c.t==='boon')return icon(PATRONS[c.p].ic,66);
+  if(c.p==='duo')return icon(PATRONS[c.pair[0]].ic,30)+icon(PATRONS[c.pair[1]].ic,30);
+  if(c.t==='curse')return icon('curse',72);
+  if(c.t==='boon')return icon(PATRONS[c.p].ic,72);
   const k=(c.burn||c.fan||c.stoke)?'flame':c.str?'anvil':(c.weak||c.exp)?'eye':c.extra?'feather':c.focus?'target':c.heal?'heal':(c.hits>1)?'multi':c.tb?'rose':c.steal?'heal':c.ifa?'target':c.slam!=null?'shield':(c.dmg||c.fin||c.bs)?'attack':(c.blk||c.grow)?'shield':c.thorns?'rose':'card';
-  return icon(k,66);
+  return icon(k,72);
 }
 /* A card is a picture (art/ui/card-*.png, 104x176) with its name, art, cost and text laid on top. */
 function cardHTML(id,{btn=false,act='',dis=false,price=null,y=0}={}){
@@ -22,7 +22,7 @@ function cardHTML(id,{btn=false,act='',dis=false,price=null,y=0}={}){
   const kind=c.ult?'Ultimate':duo?'Duo boon':c.t==='boon'?'Boon of '+PATRONS[c.p].short:TYPE[c.t]+(rare?', rare':'');
   const len=c.x.length,size=len>36?' s':len>22?' m':'';
   const cls=`card ${c.t}${c.up?' up':''}${c.ult?' ult':''}`;
-  const inner=`<i class="face" style="background-image:url(art/ui/card-${face}.png)"></i>${c.unp?'':`<b class="cost" aria-hidden="true">${cst}</b>`}<span class="art">${cardArt(id)}</span><span class="cn${c.n.length>17?' long xl':c.n.length>12?' long':''}">${c.n}</span><span class="tx${size}"><span>${c.x}</span></span>${price!==null?`<span class="price">${icon('ember',16)}${price}</span>`:''}`;
+  const inner=`<i class="face" style="background-image:url(art/ui/card-${face}.png)"></i>${c.unp?'':`<b class="cost" aria-hidden="true">${cst}</b>`}<span class="art${duo?' two':''}">${cardArt(id)}</span><span class="cn${c.n.length>17?' long xl':c.n.length>12?' long':''}">${c.n}</span><span class="tx${size}"><span>${c.x}</span></span>${price!==null?`<span class="price">${icon('ember',16)}${price}</span>`:''}`;
   const st=`style="--y:${y}px"`;
   return btn?`<button class="${cls}" ${st} data-act="${act}" ${dis?'disabled':''} aria-label="${c.n}. ${kind}, ${cst===1?'1 play':cst+' plays'}. ${c.x}">${inner}</button>`:`<div class="${cls}" ${st} title="${kind}">${inner}</div>`;
 }
