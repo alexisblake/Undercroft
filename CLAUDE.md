@@ -154,8 +154,15 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   version broke thin lines into specks. Recipe: large 256 portrait first (1 generation, kept in `source/` for big moments), square crop close on the face (hood, bow or
   crown may run off the edge, but keep what makes them recognizable), then `edit_image_pixen` to 96x96 output: "Redraw this same portrait as clean, small, low resolution
   pixel art... hair becomes a few large smooth locks, no thin lines, no stray pixels" (1 generation). Then by hand in code: pupils, warts, broken edges.
-  - **Bold dark inner lines on everyone** (Lexi): face, jaw, bangs and big locks have a 1px dark plum navy line like the Key Master's. Pixen leaves them pale on light
-    characters. Draw them as smooth curves over the redrawn portrait; recoloring the pale lines pixel by pixel looked clunky.
+  - **Bold dark inner lines on everyone** (Lexi): face, jaw, bangs and big locks have a dark navy or plum line like the Key Master's, following the lines of her sketch.
+    **Ask for the ink in the first coloring from the pencil sketch** ("dark navy ink outlines everywhere... every pencil line becomes a dark navy ink line"), then again in
+    the 96px redraw. Inking over a softly colored portrait failed four times on the Knight: recolored pixels were jagged, hand-drawn curves lost Lexi's bangs.
+  - The Knight (approved 2026-12-29; 5 generations, 9 for both portraits) mixes two regenerations in code: lines, bangs, bow and ponytail from the 96px redraw of
+    `source/knight-256-inked.png`, eyes, blush, nose and mouth from the sketch drawn straight at 96px. `source/knight-256.png` is the older soft version.
+  - After the redraw, in code: set hair to the shared silver tones, add a dark navy rim (about 2px) around the outside, even out the skin, darken the brows, fill see-through holes.
+  - **Teal background behind every portrait** (Lexi, 2026-12-29): `art/portraits/background.png`. Navy or violet hides the Knight's ribbon. Portraits stay transparent;
+    the dialogue box draws the background.
+  - Show Lexi new portraits next to the finished ones, at 96px, before saving.
   - Lexi draws portraits facing the way the character faces in the game (monsters left), so two speakers look at each other.
   - Pixen drifts on small things: check brow and mouth colors, pupils, invented patches, and bare skin where the sketch has beard. The Key Master's cloak stays wine red.
 
