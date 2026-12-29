@@ -146,13 +146,18 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 ## Loading screen and portraits (2026-12-27)
 - Loading screen: Lexi's sketch of a flame that swells and shrinks, `art/ui/loading-flame.png` (8 frames of 36x48, shown at 2x, wisp colors).
   Drawn in code from the sketch, no generations. `boot.js` only updates the percent while loading, so the flame never restarts.
-- Portraits are for dialogue later (not in the game yet): `art/portraits/knight.png` (128), 256 original and Lexi's sketch in `source/`.
+- Portraits are for dialogue later (not in the game yet): `art/portraits/`, 256 originals and Lexi's sketches in `source/`.
   Recipe, 1 generation: clean the pencil photo to white paper, shrink to 256, `edit_image_pixen` with "Turn this pencil drawing into a finished,
   fully colored pixel art character portrait... Keep the drawing exactly" plus a color list. Then swap its colors for the sprite's own
   and add a 2px dark navy outline in code.
-- **The Key Master** (2026-12-29, 1 generation, branch `art/portraits`): `key-master.png`, square crop x 6-102, y 3-99. Lexi draws portraits facing the way the character
-  faces in the game (monsters left), so two speakers look at each other. Pixen drifts on small things: check brow and mouth colors, pupils, invented patches,
-  and bare skin where the sketch has beard. For the 128 version take each 2x2 block's own closest color (averaging gave purple specks) and redraw eyes and warts by hand.
+- **Dialogue portraits are 96x96, redrawn at that size, never shrunk** (Lexi, 2026-12-29, branch `art/portraits`): `knight.png` and `key-master.png`. Halving the large
+  version broke thin lines into specks. Recipe: large 256 portrait first (1 generation, kept in `source/` for big moments), square crop close on the face (hood, bow or
+  crown may run off the edge, but keep what makes them recognizable), then `edit_image_pixen` to 96x96 output: "Redraw this same portrait as clean, small, low resolution
+  pixel art... hair becomes a few large smooth locks, no thin lines, no stray pixels" (1 generation). Then by hand in code: pupils, warts, broken edges.
+  - **Bold dark inner lines on everyone** (Lexi): face, jaw, bangs and big locks have a 1px dark plum navy line like the Key Master's. Pixen leaves them pale on light
+    characters. Draw them as smooth curves over the redrawn portrait; recoloring the pale lines pixel by pixel looked clunky.
+  - Lexi draws portraits facing the way the character faces in the game (monsters left), so two speakers look at each other.
+  - Pixen drifts on small things: check brow and mouth colors, pupils, invented patches, and bare skin where the sketch has beard. The Key Master's cloak stays wine red.
 
 ## Animation rules (enemies)
 - `idle` loops; one-shots return to idle via the `animationend` handler. Loops are phase-locked to a shared clock
@@ -259,7 +264,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
      - Health bars sit inside the scene, statuses under them. The enemy's next move is an icon and number above its head (beside it for tall
        enemies). `head:[x,y,left]` in `EANIM` = middle of the head, height of the top, left edge of the head; measure it for every new monster.
      - The information box is 116px so a 96px square portrait fits (Lexi). On screens under 695px tall it is 76px in fights; dialogue should still use the
-       full height there, over dimmed cards. Mockup crop of the Knight portrait: x 20-116, y 6-102 of `art/portraits/knight.png`.
+       full height there, over dimmed cards.
      - Cards are 104x176 pictures: ivory stock (gold = rare), name ribbon, cost in the gem, parchment text. Red attack, blue defend, amber skill,
        purple boon, gray curse, gold ultimate, split = duo. The hand overlaps in an arc and scrolls from 5 cards on. Text must fit six lines of 14px: about 65 letters.
    - **Icons: Lexi draws them, Claude inks and colors them in code** (2026-12-28, branch `art/icons`; no generations in the final set).
