@@ -131,7 +131,7 @@ button.card[disabled]{filter:brightness(.55) saturate(.7);cursor:default}
 
 /* Short screens (a phone browser with its bars showing): a lower log box, so the cards stay clear of the bottom row. */
 @media (max-height:695px){.arena+.tbox{height:76px}.arena+.tbox.talk{height:116px;margin-bottom:-36px}.dock{padding-top:8px}main:has(.arena){padding-top:4px}.top{margin-bottom:4px}}
-@media (max-width:370px){.pn{font-size:15px;letter-spacing:-.3px}.hand .card{min-width:80px}.hand .card .cn{width:76px}.hand .card .tx{width:72px}}
+@media (max-width:370px){.pn{font-size:15px;letter-spacing:-.3px}.pn.long span:first-child{letter-spacing:-.8px}.hand .card{min-width:80px}.hand .card .cn{width:76px}.hand .card .tx{width:72px}}
 
 /* ---------- Doors, shop, roster, customizer ---------- */
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:10px}

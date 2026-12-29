@@ -12,7 +12,9 @@ FAILS = []
 
 def check(ok, msg):
     print(('  ok   ' if ok else '  FAIL ') + msg)
-    if not ok: FAILS.append(msg)
+    if not ok:
+        FAILS.append(msg)
+        if os.environ.get('GITHUB_ACTIONS'): print('::error::' + msg.replace('\n', ' ')[:900])   # shows on the pull request
 
 def serve():
     class H(http.server.SimpleHTTPRequestHandler):
@@ -143,8 +145,15 @@ async def main():
         ready = await pg.evaluate("()=>[!!document.querySelector('[data-act=end]'),document.body.classList.contains('talking'),run.fight.hand.length,JSON.parse(localStorage.getItem(SAVE_KEY)).scenes]")
         check(ready == [True, False, 4, {'delving': 1}], f'then the fight starts, and the scene is remembered {ready}')
         await pg.evaluate("()=>{enter({kind:'fight',mon:'warden'})}"); two = await scene()
-        cut = await pg.evaluate("()=>{const keep=run.fight.m.n,bad=[];for(const n of Object.values(MON).map(m=>m.n)){run.fight.m.n=n;render();const e=document.querySelector('.plate.foe .pn span');if(e.scrollWidth>e.clientWidth)bad.push(n);}run.fight.m.n=keep;render();return bad}")
-        check(not cut, f'every enemy name fits its health bar {cut}')
+        # names are measured in the game's own lettering; the stand-in font is far wider, so wait for the real one
+        font = await pg.evaluate("""async()=>{await Promise.race([document.fonts.load('17px "Jersey 15"').catch(()=>{}),new Promise(r=>setTimeout(r,15000))]);return [...document.fonts].some(f=>f.family.includes('Jersey')&&f.status==='loaded')}""")
+        if font:
+            cut = []
+            for w in [360, 390]:
+                await pg.set_viewport_size({'width': w, 'height': 760})
+                cut += await pg.evaluate("()=>{const keep=run.fight.m.n,bad=[];for(const m of Object.values(MON))for(const n of m.mini||m.boss?[m.n]:[m.n,'Elite '+m.n]){run.fight.m.n=n;render();const e=document.querySelector('.plate.foe .pn span');if(e.scrollWidth>e.clientWidth)bad.push(innerWidth+' '+n);}run.fight.m.n=keep;render();return bad}")
+            check(not cut, f'every enemy name fits its health bar, elites and narrow phones too {cut}')
+        else: print('  skip enemy name widths: the web font did not load')
         await pg.evaluate("()=>{const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
         await pg.wait_for_function("()=>!!S.dlg", timeout=9000)
         fallen = await pg.evaluate("()=>[!!document.querySelector('.fig.foe .anim-dead'),!!run.fight]"); three = await scene()
