@@ -109,7 +109,7 @@ async def main():
           v().scrollLeft=0;await wait(60);tap('[data-act="pick:ashbound"]');out.locked=meta.hero==='runaway'&&document.querySelector('.pubbox').textContent.includes('Renown 4')&&!!document.querySelector('.who.ashbound.shut');
           out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');for(let i=0;i<150&&pubBusy();i++)await wait(100);out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
           out.goes=[];for(const [q,s] of [['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
-          tap('[data-act="ask"]');tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask"]');tap('[data-act="start:cutpurse"]');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
+          tap('[data-act="ask"]');tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask"]');tap('[data-act="start:cutpurse"]');out.door=S.screen==='home';tap('.pub .room');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
           hs('runaway').level=5;out.box=[];const fits=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)out.box.push(n);};
           for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const m of ['','ask','more']){S.ask=m==='ask';S.more=m==='more';render();fits(k+m+nm);}}S.ask=S.more=0;
           // chosen colors: they stay on the masked pixels, and never move the picture
@@ -119,7 +119,7 @@ async def main():
           meta=JSON.parse(save);S.pubX=null;render();return out;}""")
         check(got['right'] and got['stays'] and got['start'] == 'ashbound seated,cutpurse seated,runaway standing' and got['rogue'] == 'ashbound seated,cutpurse standing,runaway seated' and got['saved'] == 'cutpurse',
               f'it opens at the hearth, and tapping a hero at the table swaps them {got}')
-        check(got['locked'] and all(got['goes']) and got['stay'] and got['run'] == 'fight cutpurse', 'the Mage is locked at first; rack, mirror, notice board and door all work')
+        check(got['locked'] and all(got['goes']) and got['stay'] and got['door'] and got['run'] == 'fight cutpurse', 'the Mage is locked at first; rack, mirror, notice board and door all work')
         check(not got['box'] and not got['tint'], f"the box never overflows, and style colors stay on hair {got['box'][:4]} {got['tint']}")
         for w, h in [(360, 640), (390, 844), (1200, 860)]:
             await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate("()=>{S.pubX=null;render()}")

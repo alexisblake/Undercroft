@@ -179,6 +179,9 @@ def breathe(p, waist):
 
 
 MOVES = {'walk': range(1, 13), 'rise': range(1, 12)}      # frames used from the 13-frame strips in source/people (0 = the still)
+# The Rogue squats down to put her mug on the floor. Behind a table that would hide her, so those frames are lifted (rows),
+# and the frames with the mug standing at her feet are left out.
+ROGUE_RISE = [(1, 2), (2, 9), (3, 17), (4, 30), (5, 27), (6, 18), (7, 8), (11, 0), (11, 0), (11, 0), (11, 0)]
 
 
 def moves(who):
@@ -189,6 +192,8 @@ def moves(who):
         if os.path.exists(f):
             a = np.array(Image.open(f).convert('RGBA'))
             out[name] = [a[:, 192 * i:192 * (i + 1)].copy() for i in use]
+            if (who, name) == ('rogue', 'rise'):
+                out[name] = [np.pad(a[up:, 192 * i:192 * (i + 1)], ((0, up), (0, 0), (0, 0))) for i, up in ROGUE_RISE]
     return out
 
 

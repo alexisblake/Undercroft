@@ -193,7 +193,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   - Recipe, 2 generations a hero: `animate_image_pixminimax` at 192, 12 frames, 1 generation each. `walk` starts from the standing pose with no last frame ("walks to the right ... on the spot, ... a steady, repeating walk
     cycle"); frames 1-12 loop. `rise` goes from the seated pose to the standing one ("unfolds her arms, leans forward, pushes herself up"). Sitting down is `rise` backward, walking left is mirrored.
   - Raw strips (13 frames) go in `source/people/<hero>-walk.png` and `-rise.png`; `tools/pub.py` makes the game strips and color masks (it finds how far the head moved). Then add the hero to `MOVERS` in `src/pub.js`.
-    Heroes without strips jump from place to place. Only the Knight has them so far.
+    All three heroes have theirs (2026-12-30; 6 generations, no redos). A new hero without strips would jump from place to place.
+  - Things in their hands: the Mage slides her book into her satchel ("closes the book, lowers it to her hip and slides it into her satchel"). The Rogue put her mug on the floor and squatted behind the table, so
+    her frames are lifted and the ones with the mug at her feet left out (`ROGUE_RISE`). Her hand stays on her hip while she walks.
   - `S.cast` holds where everyone is. The table is an obstacle (`route`); people are layered by the floor row under their feet. No views from behind yet.
 - **The opening: in the game since 2026-12-29** (branch `feature/opening`, 4 generations, first try each; Lexi approved the still). `src/opening.js`, styles at the end of `css/style.css`, art from
   `python3 tools/opening.py` (`art/opening/`, originals in `source/`).
