@@ -174,7 +174,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - The halfway speech comes after the blow that brings him to half health; the fight waits (`halfTalk`). His summon still comes at the end of that turn.
   - Two speeches are too long for the box and are split over two taps, words unchanged. A line fits about four rows on a 360px phone (the tests measure every line).
   - Claude picked Miku's faces for these scenes from the four she has; Lexi hasn't confirmed them.
-  - **Portraits of Ratthew, the Rat Minions, The Choirmaster and both Saints are stand-ins**: 96x96 cut straight from the 256 stills, no generations. Replace the files in `art/portraits/` when Lexi has drawn them.
+  - **Ratthew's portrait is final** (Lexi approved it 2026-12-30; 2 generations, from her sketch, usual recipe). Between the two generations, wrong colors were fixed in code on the 256 version
+    (pink gums to ivory teeth, gray fur to lavender), so the 96px redraw started clean. By hand afterwards: his sideways glance, teeth, pointed cheek tuft. Pale lilac brows, as in his fight art.
+  - **Portraits of the Rat Minions, The Choirmaster and both Saints are stand-ins**: 96x96 cut straight from the 256 stills, no generations. Replace the files in `art/portraits/` when Lexi has drawn them.
 - New scene: add it to `SCENES`. For a monster's fight, name it in `FIGHT_SCENES` (start, half, end), nothing else needed; anywhere else use `if(sceneDue(id))talk(id,then)`. New speaker: `PORTRAIT` + `SPEAKER`.
 
 ## The pub (home screen; started 2026-12-29, branch `feature/pub`)
