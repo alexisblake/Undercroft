@@ -64,6 +64,7 @@ async def main():
         await pg.click('[data-act="begin"]'); skipped = await pg.evaluate("()=>S.landed===1&&S.screen==='title'")   # one tap skips the way down, one goes inside
         await pg.click('[data-act="begin"]'); await pg.wait_for_function("S.screen==='home' && !!document.querySelector('.pub')", timeout=5000)
         await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")   # the other tests start in the fight itself
+        await pg.evaluate("()=>{S.strollNext=Infinity}")   # nobody strolls by chance during the tests
         print('Load'); check(not errs, f'no script errors on load {errs[:2]}'); check(not missing, f'all art files found {missing[:3]}'); check(skipped, 'the opening comes first; one tap skips the way down, the next one opens the pub')
 
         print('The opening')
@@ -107,25 +108,56 @@ async def main():
           const people=()=>[...document.querySelectorAll('.pub .who:not(.master)')].map(e=>e.classList[2]+' '+e.classList[1]).sort().join();
           S.screen='home';S.pubX=null;render();out.right=v().scrollLeft>v().scrollWidth-v().clientWidth-2;out.start=people();
           v().scrollLeft=0;await wait(60);tap('[data-act="pick:ashbound"]');out.locked=meta.hero==='runaway'&&document.querySelector('.pubbox').textContent.includes('Renown 4')&&!!document.querySelector('.who.ashbound.shut');
-          out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
+          out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');for(let i=0;i<150&&pubBusy();i++)await wait(100);out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
           out.goes=[];for(const [q,s] of [['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
-          tap('[data-act="ask"]');tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask"]');tap('[data-act="start:cutpurse"]');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
+          tap('[data-act="ask"]');tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask"]');tap('[data-act="start:cutpurse"]');out.door=S.screen==='home';tap('.pub .room');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
           hs('runaway').level=5;out.box=[];const fits=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)out.box.push(n);};
           for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const m of ['','ask','more']){S.ask=m==='ask';S.more=m==='more';render();fits(k+m+nm);}}S.ask=S.more=0;
           // chosen colors: they stay on the masked pixels, and never move the picture
           const px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width,im.height];};out.tint=[];
-          for(const k of ['runaway','ashbound'])for(const pose of ['standing','seated']){const p=PUB.heroes[k][pose];let u;for(let i=0;i<300&&!(u=tint(k,{hair:3},p.src,p.mask,0,()=>[])).startsWith('data:');i++)await wait(10);
-            const [a,w,h]=await px(p.src),[b]=await px(u),[m]=await px(p.mask);let leak=0,hit=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200&&(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]))m[i]>200?hit++:leak++;if(leak||hit<1500||h!==192||w!==(pose==='standing'?384:192))out.tint.push([k,pose,leak,hit,w,h]);}
+          for(const k of ['runaway','ashbound'])for(const pose of ['standing','seated','walk','rise']){const p=PUB.heroes[k][pose];if(!p)continue;let u;for(let i=0;i<300&&!(u=tint(k,{hair:3},p.src,p.mask,0,()=>[])).startsWith('data:');i++)await wait(10);
+            const [a,w,h]=await px(p.src),[b]=await px(u),[m]=await px(p.mask);let leak=0,hit=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200&&(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]))m[i]>200?hit++:leak++;if(leak||hit<1500||h!==192||w!=={standing:384,seated:192,walk:192*WALK,rise:192*RISE}[pose])out.tint.push([k,pose,leak,hit,w,h]);}
           meta=JSON.parse(save);S.pubX=null;render();return out;}""")
         check(got['right'] and got['stays'] and got['start'] == 'ashbound seated,cutpurse seated,runaway standing' and got['rogue'] == 'ashbound seated,cutpurse standing,runaway seated' and got['saved'] == 'cutpurse',
               f'it opens at the hearth, and tapping a hero at the table swaps them {got}')
-        check(got['locked'] and all(got['goes']) and got['stay'] and got['run'] == 'fight cutpurse', 'the Mage is locked at first; rack, mirror, notice board and door all work')
+        check(got['locked'] and all(got['goes']) and got['stay'] and got['door'] and got['run'] == 'fight cutpurse', 'the Mage is locked at first; rack, mirror, notice board and door all work')
         check(not got['box'] and not got['tint'], f"the box never overflows, and style colors stay on hair {got['box'][:4]} {got['tint']}")
         for w, h in [(360, 640), (390, 844), (1200, 860)]:
             await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate("()=>{S.pubX=null;render()}")
             hidden = await pg.evaluate("()=>[...document.querySelectorAll('.pub .spot')].filter(e=>{e.scrollIntoView({inline:'center',block:'nearest'});const r=e.getBoundingClientRect(),t=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return t!==e}).map(e=>e.getAttribute('aria-label'))")
             check(not hidden, f'everything in the pub can be tapped at {w}x{h} {hidden}')
         await pg.set_viewport_size({'width': 390, 'height': 760})
+
+        print('Walking in the pub')
+        got = await pg.evaluate("""()=>{const out={bad:[]},on=S.pubOn;S.screen='home';S.pubX=null;S.cast=null;render();S.pubOn=1;   // the clock is turned by hand here
+          const run=()=>{let n=0;while(pubBusy()&&n++<4000){pubMove(16);const c=S.cast.runaway;if(c.pose==='walk'&&c.x<CORNER[0]-1&&c.y>BACK+1)out.bad.push(['through the table',Math.round(c.x),Math.round(c.y)]);}return n<4000;};
+          for(let x=-40;x<820;x+=95)for(let y=150;y<720;y+=60){const p=spotFor(x,y);send('runaway',p);const c=S.cast.runaway;if(!run()||Math.hypot(c.x-p[0],c.y-p[1])>.01||c.pose!=='standing')out.bad.push(['not there',x,y,c.x,c.y,c.pose]);
+            if((Math.abs(p[0]-582)<66&&p[1]<500)||p[0]<FLOOR.l||p[0]>FLOOR.r||p[1]<FLOOR.t||p[1]>FLOOR.b)out.bad.push(['bad spot',x,y,p]);}
+          pickHero('cutpurse');run();render();const seated=S.cast.runaway;out.sits=seated.pose==='seated'&&seated.seat===0&&S.cast.cutpurse.pose==='standing';
+          pickHero('runaway');const poses=new Set();let n=0;while(pubBusy()&&n++<4000){pubMove(16);poses.add(S.cast.runaway.pose);const F=pubFrame('runaway');if(F.strip==='rise'&&F.top+F.h>EDGE)out.bad.push(['legs through the table',F.i]);}
+          out.up=[...poses].join()==='rise,walk,standing'&&S.cast.runaway.x===HEARTH[0]&&S.cast.cutpurse.pose==='seated';
+          S.pubOn=0;S.cast=null;S.pubX=null;render();return out;}""")
+        check(not got['bad'] and got['sits'] and got['up'], f"every tap on the floor is reached around the table; heroes sit down and get up {got['bad'][:4]} {got['sits']} {got['up']}")
+        box = await pg.evaluate("()=>{const r=document.querySelector('.pub .room').getBoundingClientRect();return [r.left,r.top]}")
+        await pg.mouse.click(box[0] + 440, box[1] + 540); await pg.wait_for_function("S.cast.runaway.y===540&&!pubBusy()&&S.follow===0", timeout=8000)
+        await pg.evaluate("()=>document.querySelector('.pub .room').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:document.querySelector('.pub .room').getBoundingClientRect().left+60,clientY:document.querySelector('.pub .room').getBoundingClientRect().top+430}))")
+        await pg.wait_for_function("S.cast.runaway.x===60&&!pubBusy()&&S.follow===0", timeout=12000)
+        cam = await pg.evaluate("()=>document.getElementById('pubview').scrollLeft")
+        await pg.evaluate("()=>{S.cast=null;S.pubX=null;S.ask=1;render();document.querySelector('[data-act=\"start:runaway\"]').click()}"); await pg.wait_for_timeout(150)
+        way = await pg.evaluate("()=>S.screen+S.cast.runaway.pose"); await pg.mouse.click(200, 300)
+        check(cam == 0 and way == 'homewalk' and await pg.evaluate("()=>S.screen==='fight'&&!S.leaving&&!S.cast"), f'a tap moves her and the view follows; a second tap skips the way to the door {cam} {way}')
+
+        got = await pg.evaluate("""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={},R=S.cast=null;S.screen='home';S.ask=1;S.pubX=0;render();S.pubOn=1;
+          const btn=document.querySelector('[data-act^="start:"]'),turn=f=>{let n=0;const p=k=>S.cast[k].pose;while(pubBusy()&&n++<4000&&!(f&&f())){const b={};for(const k in S.cast)b[k]=p(k);pubMove(16);for(const k in S.cast)b[k]===p(k)?pubDraw(k):pubRedraw(k);}};
+          S.strollNext=0;stroll();out.up=S.stroll&&S.stroll.k==='cutpurse'&&S.cast.cutpurse.pose==='rise'&&S.cast.ashbound.pose==='seated';   // the Mage is locked
+          turn();const c=S.cast.cutpurse;out.away=c.pose==='standing'&&c.seat===0&&!!document.querySelector('.who.cutpurse.standing');stroll();S.stroll.until=1;stroll();turn();
+          out.back=S.cast.cutpurse.pose==='seated'&&!!document.querySelector('.who.cutpurse.seated');stroll();out.done=!S.stroll;
+          out.box=btn.isConnected&&btn===document.querySelector('[data-act^="start:"]');
+          // picked while she is out: she goes to the hearth, and the Knight takes her chair
+          S.strollNext=0;stroll();turn(()=>S.cast.cutpurse.pose==='walk');pickHero('cutpurse');stroll();turn();const p=S.cast;
+          out.swap=!S.stroll&&p.cutpurse.x===HEARTH[0]&&p.cutpurse.seat===null&&p.runaway.pose==='seated'&&p.runaway.seat===0;
+          pickHero('runaway');S.strollNext=Infinity;S.pubOn=0;S.ask=0;S.cast=null;S.pubX=null;render();return out;}""")
+        check(all(got.values()) and len(got) == 6, f'heroes at the table stroll and come back, and the box stays untouched {got}')
 
         print('Playtest picker')
         got = await pg.evaluate("""()=>{const out=[];let same=true;S.wh='runaway';S.screen='arms';render();
@@ -168,6 +200,7 @@ async def main():
         print('Story scenes')
         await pg.evaluate("()=>{meta.scenes={};S.screen='home';render()}")
         await pg.click('[data-act="ask"][aria-label="Quest master"]'); await pg.click('[data-act="start:runaway"]')
+        await pg.wait_for_function("S.screen==='fight'", timeout=8000)   # she walks to the door first
         say = "()=>{const b=document.querySelector('.tbox.talk');return b&&b.getAttribute('aria-label')}"
         async def scene():
             got = []

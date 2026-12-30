@@ -22,13 +22,15 @@ document.addEventListener('animationend',e=>{
 document.addEventListener('click',e=>{
   if(S.dlg){if(e.target.closest('[data-act="tskip"]'))endTalk();else nextTalk();return;}
   if(S.dying)return;
+  if(S.leaving)return S.leaving();
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const [a,arg]=b.dataset.act.split(':');
   if(a!=='reset')S.resetArm=0;
-  if(a==='start')startRun(arg);
+  if(a==='start'){if(S.screen==='home')descend(arg);else startRun(arg);}
+  else if(a==='walk')pubWalkTo(e);
   else if(a==='begin')begin();
   else if(a==='home'){S.screen='home';S.ask=0;S.more=0;S.locked=0;render();}
-  else if(a==='pick'){S.ask=0;S.more=0;S.locked=0;if(unlocked(arg)){meta.hero=arg;save();}else S.locked=arg;render();}
+  else if(a==='pick'){S.ask=0;S.more=0;S.locked=0;if(unlocked(arg))pickHero(arg);else S.locked=arg;render();}
   else if(a==='more'){S.more=!S.more;S.ask=0;S.locked=0;render();}
   else if(a==='ask'){S.ask=1;S.more=0;S.locked=0;render();}
   else if(a==='stay'){S.ask=0;render();}
