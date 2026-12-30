@@ -19,7 +19,7 @@ function startRun(id){
   const deck=[];for(const k in c)for(let i=0;i<c[k];i++)deck.push(k);
   const wp=wt===3?Wp.pass:{};
   run={hero:id,weapon:Wp.id,wtier:wt,wp,hp,max:hp,hand:H.hand+(wp.hand||0),open,healBonus:heal,deck,trinkets:[],pacts,heat:pactHeat(pacts),layer:1,cap:meta.depth,chamber:0,embers:0,spent:0,log:[],fight:null,reward:null,doors:null,shop:null};
-  meta.runs++;h.runs++;
+  meta.runs++;h.runs++;meta.hero=id;
   const intro=sceneDue('delving');
   enter({kind:'fight',mon:intro?'rats':undefined,reward:{type:'boon',p:rnd(Object.keys(PATRONS))}});
   if(intro)talk('delving');

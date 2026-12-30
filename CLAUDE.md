@@ -34,7 +34,7 @@ Order matters: a file may only use, at load time, things defined in files above 
 - `src/art.js` hero art, recolors, animation timing (`HANIM_MS`), card→animation mapping (`heroAnimFor`)
 - `src/sprites/enemies.js` `EANIM`: every enemy with real art · `src/sprites/legacy-enemies.js` old placeholders
 - `src/data/scenes.js` story text · `src/dialogue.js` plays it in the information box
-- `src/run.js` fight logic and run flow · `src/views.js` screens · `src/input.js` clicks and animation hand-offs
+- `src/run.js` fight logic and run flow · `src/views.js` screens · `src/pub.js` the pub (home screen) and notice board · `src/input.js` clicks and animation hand-offs
 - `src/boot.js` loads every art file into memory before the game starts (prevents flicker); then starts the game
 - `css/style.css` all styles, including `@keyframes runN` used by an N-frame strip
 
@@ -158,6 +158,54 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   changed face pixels onto the approved portrait, so hair and outline never move. Fixed by hand: inner brows down for disgust (it looked worried), a raised mouth corner for smug.
 - More scenes for repeated runs are planned; Lexi writes them.
 - New scene: add it to `SCENES`, start it with `if(sceneDue(id))talk(id,then)`; new speaker: `PORTRAIT` + `SPEAKER`.
+
+## The pub (home screen; started 2026-12-29, branch `feature/pub`)
+- Decided by Lexi: the home screen becomes a pub. A table with the other heroes, a side room for weapons and customization, and a quest
+  master beside a door that leads to the dungeon (since 2026-12-29 a closed door to the outside, where it is night; not a cellar). The intro works like Stardew Valley's: the view lowers onto the outside of the pub, then tap to start.
+- Order: main room first, then the opening. Lexi sees the room as a still before anything is built. About 15 to 25 generations in total; ask before each step.
+- **One long room, 768x720, that slides left and right** behind a phone screen (Lexi, 2026-12-29). She wanted a second room against crowding, but two separate
+  pictures read as two different places: beams, plaster and boards must be the same and line up all the way across.
+  - Right end, opens first: hearth, the picked hero and the quest master standing in front of it, closed door to the outside (night in its window), a blue rug for a random visitor.
+  - Left end: weapon rack and mirror (weapons, style), notice board, the table a little to the left on a wine red rug, the other heroes behind it from the chest up.
+    Everyone is drawn at the same, bigger scale.
+- **Opening**: 390x1440, one tall picture. Sky, moon and title at the top; at the bottom the pub with a swinging sign, lit windows, a door and a glowing cellar grate.
+- Things to tap stay thumb-sized. The bottom strip stays plain (the 116px dialogue box covers it), nothing important in the top strip (shorter phones cut it off).
+  Room and people are separate art, so the people can move.
+- Suggestions, not final: a death lands you back in the pub (place for repeat-run dialogue). The opening plays only when the
+  game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or door starts a run in two taps
+  at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
+- **The quest master is a retired adventurer in his 40s** (Lexi, 2026-12-29): `source/people/questmaster-d.png`, the rugged one with green cloak, shoulder guard, bracers and keys, mirrored by `tools/pub.py`
+  to face the heroes. No lantern (it forced a kitschy pose), small nose. **Lexi wants faces regenerated, never painted by hand.** Editing the first version kept its old face; starting again from the
+  bald base with "Keep the same simple face: the same tiny nose, the same smooth clean skin" worked at once. The other `questmaster*` files in `source/people/` are rejected versions.
+- To start with, the pub has the three heroes and the quest master; random visitors come later (Lexi, 2026-12-29).
+- **In the game since 2026-12-29** (`src/pub.js`; styles at the end of `css/style.css`). `S.screen==='home'` is the pub, `'board'` the notice board.
+  - The room is never scaled. Phones slide it sideways (swipe or arrow buttons; it opens at the hearth and remembers its place); from 768px wide all of it shows. It hangs on the bottom edge, so short
+    phones lose ceiling and tall ones get darkness above.
+  - Tap a hero at the table to pick them (`meta.hero`, saved); locked heroes are silhouettes. Tap the picked hero for upgrades and runs. Rack = weapons, mirror = style, both for the picked hero.
+    Quest master or door asks first, then "Descend" starts the run (or opens the pacts once Heat is unlocked).
+  - Notice board: News (story, Renown, reset progress), Rules, Cards and monsters. Claude's choice, not decided by Lexi yet.
+  - The box at the bottom has plain interface text only. Lexi writes what the quest master says.
+  - `tools/pub.py` also makes `fire.png` (4 frames), a second frame for everyone standing (one row at the waist drops out: `WAIST`), and the `-mask.png` files. Seated heroes sink 1px in CSS.
+  - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips). The Rogue's still don't work anywhere.
+- Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; the pub's name. The title moves to the opening once that exists.
+- **Room still made 2026-12-29** (25 generations; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
+  - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
+    (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
+  - **Big things on the wall must be generated as part of it.** A hearth and door drawn in code looked added in (Lexi).
+  - In code: floor made to recede (`ROWS`), its light spots evened out, light pools under the hearth and lanterns, dark ceiling with the braces carried on, plaster 20% darker.
+  - Table and rugs are generated too (Lexi, 2026-12-29; code-drawn rugs are gone). `table.png` is the table standing on its wine red rug in one picture, so its shadow
+    belongs to the rug; it is a layer of its own at x -6, y 466 (back edge y 499), with its magenta wood turned to the room's browns in code. The blue visitor rug is part of `pub.png`.
+  - Pub characters are 1.5x fight size, about 160px tall (first try at fight size was too small).
+  - **Heroes in the pub** (2026-12-29, 9 generations): Knight, Rogue and Mage, each standing and seated, no weapons, `art/pub/people/`, 192x192. One pose serves every weapon.
+    - Lexi: the Rogue and the Mage are made **from the bald base** (`knight-paperdoll/source/base.png`), so all three share face, outline and proportions. Recipe, 1 generation:
+      `edit_image_pixen` on the base, output 192x192, "Dress this same character as ..., and let her stand upright and relaxed, both feet flat on the ground", hair, clothes, "mouth closed",
+      "Keep the same big head and small body chibi proportions, the same face shape, the same size and height of the body". The Knight comes from her own original.
+    - Seated = the standing pose with "Change only her arms" (1 generation; the face stays pixel for pixel), cut off at the table edge in code (`SEATED`).
+    - The Mage: long pink hair, violet star hat and cloak, plum tunic, satchel, from her old placeholder; she reads a book at the table. The Rogue now wears her hood up and smirks (Lexi: the hood stays).
+      Her fight art still shows the old look without the hood (`rogue-unhooded-*` in `source/people/` are the first pub poses, from that look).
+  - Middle and feet: picked hero x 440 y 446, quest master x 582 y 438, visitor x 676 y 600. Seated: x 84 and x 214, cut edge at y 500.
+  - `source/` also keeps earlier single rooms: `first-room`, `hearth-raw`, `hearth-other-version`, `left-raw`. Not used.
+  - The opening needs two or three pieces joined in code.
 
 ## Loading screen and portraits (2026-12-27)
 - Loading screen: Lexi's sketch of a flame that swells and shrinks, `art/ui/loading-flame.png` (8 frames of 36x48, shown at 2x, wisp colors).
