@@ -158,7 +158,7 @@ button.box[disabled]{opacity:.5;cursor:default}
 .namein{font:inherit;font-size:20px;padding:6px 8px;width:100%;max-width:280px}
 .namein::placeholder{color:var(--muted)}
 .cust .stage,.evstage{border:5px solid transparent;border-image:url(../art/ui/panel.png) 8/8px stretch;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden}
-.cust .stage{height:184px;background:#1E1628 padding-box}
+.cust .stage{height:204px;background:#1E1628 padding-box}
 .evstage{height:250px;margin-top:12px;background:radial-gradient(ellipse at 50% 70%,#4A2F4A 0,#2A1F3E 60%) padding-box}
 .cust .stage img.hero-big{position:relative;width:144px;height:144px;margin-bottom:10px}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}

@@ -57,7 +57,7 @@ eel=Gargoyle Frog, leech=Rat Zealot, siren=Drowned Siren, ooze=Lil Ooze, crab=Re
 choir=The Choirmaster (miniboss), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
 Floor 3: robber=Grave Robber, rubble=Rat Warlock, glyph=Hollow Kodama, sentry=Ruin Sentry, stonehound=Stone Hound, golem=The Dryad (miniboss), shaman=Ruin Shaman (boss).
 Floor 4: pixies=Pixie Swarm, thornsprite=Corpse Bloom, changeling=Changeling, stag=Glamour Stag, moonmoth=Moon Moth, bloom=Rattrick, The Rat Fairy (miniboss), king=The Fairy King (final boss).
-Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art folders use the names, not ids.
+Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders use the names, not ids.
 
 ### Knight looks and paper doll (started 2026-12-27)
 - Goal: one bald base in the in-game fighting pose, with hair and armor as swappable layers. Lexi picked the
@@ -146,6 +146,18 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - New hair or armor later: edit the original one piece at a time with a stronger model than Pixen (9-10 generations),
   and compare her proportions with the original before animating.
 
+### Rogue and Mage base sets (2026-12-30, branch `art/rogue-mage-base-weapons`, 43 generations)
+- Decided by Lexi: one base weapon each for now, **Chipped Shivs** (Rogue) and **Charred Stick** (Mage). Then she draws their weapons, and after that come the full lines.
+  Until then every weapon of a hero shows her base set (`sets.base` of `cutpurse` and `ashbound` in `src/art.js`). New forms: add the folders to `WEAPON_SETS`, like the Knight's.
+- Both are plain, like the Knight's first forms: chipped gray iron with brown leather grips; a crooked wooden staff with a burnt tip and a few embers (no flame while she stands: fire belongs to her spells).
+- Fighting still, 1 generation: `edit_image_pixen` on the pub standing pose (192), output 256x256, which gives fight size by itself. Say where each fist and blade is and "no arm crosses her chest", or a hand goes missing.
+  Then move it left so the attack has room (Rogue 28px, Mage 22px), feet on row 240 like the Knight's.
+- Animations: the Knight's recipe and frame counts, 19 generations a hero. Only the tired breathing had to be redone: ask for a pose ("slumps down, bends forward, head hangs low, panting") and loop its middle frames.
+- `python3 tools/hero_set.py` builds the game strips and color masks from the raw ones in `art/heroes/<hero>/source/<set>/`: frame choices (`SETS`), brown brambles, stray sparks, the Mage's tip.
+  `--preview DIR` shows strips and mask. The Rogue's hair and hood share their navy, so hair is what lies inside the gold trim of the hood; `tools/pub.py` uses the same rule.
+- The old Rogue strips (`art/heroes/rogue/*.png`, no hood, with ultimate rows) and the Mage's placeholder are kept but no longer loaded.
+- Tests: a locked hero can't start a run, so unlock the Mage first (`hs('cutpurse').level=5`), or the old run goes on unnoticed.
+
 ## Dialogue (2026-12-29, branch `feature/dialogue`)
 - Lexi writes the scenes; keep her words and punctuation exactly. They live in `src/data/scenes.js` (lines, speakers, portraits); `src/dialogue.js` plays them.
 - Scenes play in the information box, over the dimmed hand. The left speaker faces right and the right one faces left. Text types out (dots slower), a tap finishes
@@ -186,7 +198,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   - Notice board: News (story, Renown, reset progress), Rules, Cards and monsters. Claude's choice, not decided by Lexi yet.
   - The box at the bottom has plain interface text only. Lexi writes what the quest master says.
   - `tools/pub.py` also makes `fire.png` (4 frames), a second frame for everyone standing (one row at the waist drops out: `WAIST`), and the `-mask.png` files. Seated heroes sink 1px in CSS.
-  - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips). The Rogue's still don't work anywhere.
+  - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips), and since 2026-12-30 for the Rogue too.
 - **Walking (started 2026-12-29, branch `feature/pub-walking`)**: Lexi wants the three heroes to get up from the table, sit down and walk around, and the picked hero to go where you tap.
   - Tap the floor (or a bare wall) and she walks there, the view follows until a finger slides it. Picking a hero swaps the two: one gets up and goes to the hearth, the other takes the free chair.
     "Descend" sends her to the door first; any tap skips that. Weapons, style and notice board still open at once, without walking there (Claude's choice).
@@ -230,7 +242,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
       "Keep the same big head and small body chibi proportions, the same face shape, the same size and height of the body". The Knight comes from her own original.
     - Seated = the standing pose with "Change only her arms" (1 generation; the face stays pixel for pixel), cut off at the table edge in code (`SEATED`).
     - The Mage: long pink hair, violet star hat and cloak, plum tunic, satchel, from her old placeholder; she reads a book at the table. The Rogue now wears her hood up and smirks (Lexi: the hood stays).
-      Her fight art still shows the old look without the hood (`rogue-unhooded-*` in `source/people/` are the first pub poses, from that look).
+      Since 2026-12-30 her fight art shows the hood too (`rogue-unhooded-*` in `source/people/` are the first pub poses, from the old look).
   - Middle and feet: picked hero x 440 y 446, quest master x 582 y 438, visitor x 676 y 600. Seated: x 84 and x 214, cut edge at y 500.
   - `source/` also keeps earlier single rooms: `first-room`, `hearth-raw`, `hearth-other-version`, `left-raw`. Not used.
 
@@ -386,8 +398,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 4. Hairstyles last: every style needs its own set for every sword, so one style across all 12 swords is about 230 generations.
 
 ## Open threads
-- Rogue: customizer colors don't recolor yet (hair and hood are close navy shades); no shout row for Strength/Focus.
-- Knight sheet has no ultimate rows. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
+- No hero has ultimate rows now; ultimates play attack or guard. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
 - The old balance simulator was lost in a workspace reset; rebuild it as `tests/sim` when tuning next.
 - Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Previews confirmed working
