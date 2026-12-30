@@ -175,14 +175,15 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or door starts a run in two taps
   at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
 - Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; who the quest master is; the pub's name; where Renown, hero levels and stats, and reset progress go.
-- **Room still made 2026-12-29** (9 generations so far, waits for Lexi's approval). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
+- **Room still made 2026-12-29** (11 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
   - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
     (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
   - **Big things on the wall must be generated as part of it.** A hearth and door drawn in code looked added in (Lexi).
-  - In code: floor made to recede (`ROWS`), its light spots evened out, light pools under the hearth and lanterns, dark ceiling with the braces carried on, rugs, plaster 20% darker.
-  - The table is its own layer: at x 4, y 475, back edge y 505, legs end y 605. It carries its own shadow.
+  - In code: floor made to recede (`ROWS`), its light spots evened out, light pools under the hearth and lanterns, dark ceiling with the braces carried on, plaster 20% darker.
+  - Table and rugs are generated too (Lexi, 2026-12-29; code-drawn rugs are gone). `table.png` is the table standing on its wine red rug in one picture, so its shadow
+    belongs to the rug; it is a layer of its own at x -6, y 466 (back edge y 499), with its magenta wood turned to the room's browns in code. The blue visitor rug is part of `pub.png`.
   - Pub characters are 1.5x fight size, about 160px tall (first try at fight size was too small). The Knight's 256 frames shrink to 192 for this. The Rogue has no
-    256 source, so make her new pub art at this size. Feet: picked hero y 452, quest master y 436, visitor on the blue rug y 606.
+    256 source, so make her new pub art at this size. Feet: picked hero y 452, quest master y 436, visitor on the blue rug y 600. Seated heroes: middle at x 84 and x 212, cut off at y 502.
   - `source/` also keeps earlier single rooms: `first-room`, `hearth-raw`, `hearth-other-version`, `left-raw`. Not used.
   - The opening needs two or three pieces joined in code.
 

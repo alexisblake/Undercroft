@@ -3,7 +3,8 @@
 python3 tools/pub.py
 
 PixelLab draws the whole wall as one picture (768x340) and the floorboards as another, so beams, plaster, paneling and
-boards run through without a break. This file joins them, lights the floor, draws the dark ceiling and the rugs. No generations.
+boards run through without a break. This file joins them, lights the floor, draws the dark ceiling and lays down the visitor's
+rug. The table stands on its own rug in one picture, a separate layer so heroes can sit behind it. No generations.
 """
 import os
 import numpy as np
@@ -16,11 +17,7 @@ WALL = (12, 302)                                    # rows of the wall picture t
 BOARD = np.array([62., 34., 38.])                  # color every floorboard is brought to
 ROWS = (14, 17, 20, 24, 29, 35, 42, 50, 60, 70)     # height of each row of boards, back to front
 FIRE, LAMPS = 487, (150, 369, 604)                  # where the light comes from
-# back y, front y, left and right edge at the front, border, field, motif, motifs across and down
-RUGS = [
-    (490, 652, -26, 300, (164, 120, 68), (84, 28, 48), (114, 46, 60), (4, 3)),
-    (540, 640, 588, 762, (140, 146, 172), (32, 44, 74), (54, 76, 104), (3, 2)),
-]
+VISITOR_RUG = (574, 530)                            # where its picture goes
 
 
 def raw(name):
@@ -104,69 +101,41 @@ def ceiling(w):
     return out
 
 
-def floor_light(a):
-    """How bright the floor is, row by row, so the rugs sit in the room's light without blotches."""
-    l = a.astype(float).mean((1, 2))
-    l = np.convolve(np.pad(l, 30, 'edge'), np.ones(61) / 61, 'valid')
-    return np.repeat((np.round(l / 48 * 8) / 8).clip(.75, 1.1)[:, None], a.shape[1], 1)[..., None]
-
-
-def rugs(a):
-    """Woven rugs lying on the boards. They take on the light and shade of the floor under them."""
-    ink = np.array((20, 12, 34))
-    light = floor_light(a)
-    vy = 230
-    for y0, y1, xl, xr, edge, field, motif, (nu, nv) in RUGS:
-        vx = (max(xl, 0) + min(xr, W)) / 2
-        for y in range(y0, y1 + 5):
-            k = (min(y, y1) - vy) / (y1 - vy)
-            l, r = vx + (xl - vx) * k, vx + (xr - vx) * k
-            v = (1 / (y0 - vy) - 1 / (min(y, y1) - vy)) / (1 / (y0 - vy) - 1 / (y1 - vy))
-            for x in range(max(0, int(l)), min(W, int(r) + 1)):
-                u = (x - l) / (r - l)
-                du, dv = min(u, 1 - u) * (xr - xl), min(v, 1 - v) * (y1 - y0) * 1.5
-                d = min(du, dv)
-                if y > y1:                          # fringe on the near edge
-                    if (x - int(l)) % 5 < 3:
-                        a[y, x] = (np.array(edge) * (.95 if y < y1 + 3 else .6) * light[y, x]).clip(0, 255)
-                    continue
-                if d < 1.5: c = ink
-                elif d < 5: c = np.array(edge)
-                elif d < 7: c = ink
-                elif d < 11: c = np.array(motif)
-                else:
-                    s = abs((u * nu) % 1 - .5) + abs((v * nv) % 1 - .5)
-                    c = np.array(edge) * .85 if s < .1 else np.array(field) * .7 if s < .17 else np.array(motif) if s < .34 else np.array(field)
-                    if (x + 2 * y) % 7 == 0: c = c * .9
-                a[y, x] = (c * light[y, x]).clip(0, 255)
-    return a
-
-
 def pub():
     w = raw('wall')
     p = w.astype(int)                               # plaster a little darker, so faces and silver hair stand out
     m = (p[..., 2] > p[..., 1] + 14) & (p.mean(-1) > 105) & (p[..., 0] < 190)
     w[m] = (p[m] * .8).astype('uint8')
     a = np.vstack([ceiling(w), w[WALL[0]:WALL[1]], floor()]).round().astype('uint8')
-    return rugs(a)
+    r = np.array(Image.open(os.path.join(DIR, 'source', 'visitor-rug-raw.png')).convert('RGBA'))
+    x, y = VISITOR_RUG
+    m = r[..., 3] > 0
+    a[y:y + r.shape[0], x:x + r.shape[1]][m] = (r[m][:, :3] * np.array([.86, .8, .84])).astype('uint8')     # the corner by the door is dim
+    return a
+
+
+WOOD = {(87, 32, 52): (78, 44, 45), (110, 48, 55): (102, 60, 50), (137, 72, 59): (134, 80, 56), (70, 21, 48): (60, 34, 43),
+        (47, 11, 40): (44, 25, 42), (57, 17, 42): (50, 28, 43)}         # the table's magenta browns -> the room's browns
+WOOD_TOP = {(74, 22, 49): (62, 35, 44), (83, 23, 48): (73, 41, 44), (53, 14, 47): (44, 25, 42)}     # the rug has these too
 
 
 def table():
-    a = np.array(Image.open(os.path.join(DIR, 'source', 'table-raw.png')).convert('RGBA'))
-    r, g, b, al = (a[..., i].astype(int) for i in range(4))
-    red = (r > 120) & (g < 60) & (al > 0)           # stray red specks on the front edge
-    near = red.copy()
-    for dy in (-1, 0, 1):
-        for dx in (-1, 0, 1):
-            near |= np.roll(red, (dy, dx), (0, 1))
-    for y in np.where(near.any(1))[0]:
-        for x in np.where(near[y])[0]:
-            a[y, x] = a[y, x - 9]
-    halo = (201, 173, 123, 255)                        # flat disc behind the flame; the game can add its own glow
-    a[:30][(a[:30] == halo).all(-1)] = 0
-    a = np.delete(a, np.s_[62:118], 1)              # shorter, so it can stand to the left
-    under = a[84:, 18:248]
-    under[under[..., 3] == 0] = (12, 8, 30, 100)        # its shadow on the rug
+    """The table on its rug, in the room's wood, without the flat disc PixelLab put behind the candle flame."""
+    a = np.array(Image.open(os.path.join(DIR, 'source', 'table-rug-raw.png')).convert('RGBA'))
+    old = a.copy()
+    same = lambda c: (old[..., :3] == c).all(-1) & (old[..., 3] > 0)
+    back = np.where(a[:, 80, 3] > 0)[0][0]          # back edge of the tabletop
+    disc = same((212, 151, 76))
+    disc[38:] = False
+    for k, v in WOOD.items():
+        a[same(k)] = v + (255,)
+    for k, v in WOOD_TOP.items():
+        m = same(k)
+        m[84:] = False
+        a[m] = v + (255,)
+    a[:back][disc[:back]] = 0
+    a[back:][disc[back:]] = (134, 80, 56, 255)
+    a[back, 140:176][disc[back, 140:176]] = (7, 5, 39, 255)
     return a
 
 
