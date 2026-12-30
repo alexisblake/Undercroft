@@ -153,6 +153,8 @@ def people():
             if pose == 'seated':
                 p[cut:] = 0
             out[f'{who}-{pose}'] = p
+        p = np.array(Image.open(os.path.join(DIR, 'source', 'people', f'{who}-behind.png')).convert('RGBA'))
+        out[f'{who}-behind'] = p
     q = np.array(Image.open(os.path.join(DIR, 'source', 'people', 'questmaster-d.png')).convert('RGBA'))
     out['questmaster'] = q[:, ::-1]                 # mirrored: he faces the heroes
     return out
@@ -178,7 +180,7 @@ def breathe(p, waist):
     return np.concatenate([p, q], 1)
 
 
-MOVES = {'walk': range(1, 13), 'rise': range(1, 12)}      # frames used from the 13-frame strips in source/people (0 = the still)
+MOVES = {'walk': range(1, 13), 'rise': range(1, 12), 'away': range(1, 11)}      # frames used from the 13-frame strips in source/people (0 = the still)
 # The Rogue squats down to put her mug on the floor. Behind a table that would hide her, so those frames are lifted (rows),
 # and the frames with the mug standing at her feet are left out.
 ROGUE_RISE = [(1, 2), (2, 9), (3, 17), (4, 30), (5, 27), (6, 18), (7, 8), (11, 0), (11, 0), (11, 0), (11, 0)]
@@ -195,6 +197,35 @@ def moves(who):
             if (who, name) == ('rogue', 'rise'):
                 out[name] = [np.pad(a[up:, 192 * i:192 * (i + 1)], ((0, up), (0, 0), (0, 0))) for i, up in ROGUE_RISE]
     return out
+
+
+def color_mask_behind(who, p):
+    """The same marks for a hero seen from behind. No face there, so colors alone are enough."""
+    on = p[..., 3] > 127
+    hls = np.array([[colorsys.rgb_to_hls(*(c[:3] / 255.)) for c in row] for row in p])
+    h, l, s = hls[..., 0] * 360, hls[..., 1], hls[..., 2]
+    yy = np.mgrid[:p.shape[0], :p.shape[1]][0]
+    near = lambda k: np.pad(k, 1)[:-2, 1:-1] | np.pad(k, 1)[2:, 1:-1] | np.pad(k, 1)[1:-1, :-2] | np.pad(k, 1)[1:-1, 2:]
+    skin = (h >= 8) & (h < 32) & (l > .62) & (s > .4) & (yy > 90)
+    if who == 'knight':
+        gold = (h >= 8) & (h <= 55) & (s > .35) & (l < .9)
+        hair = (l > .45) & ~gold & (yy < 122)        # everything pale that isn't trim, the warm shine too
+        cloth = np.zeros_like(on)
+        skin &= yy > 125                            # only her thighs; the gold on her gloves is lighter in places
+    else:
+        hair = (h >= 325) & (s > .4) & (yy > 60) & (yy < 145)
+        cloth = (h >= 240) & (h <= 264) & (s > .24) & (l > .19) & (l < .4)
+        skin &= (yy > 104) & (yy < 138)              # only her hand: the gold stars are lower
+    m = np.zeros(on.shape, 'uint8')
+    if who == 'mage':
+        m[on] = 128
+    m[cloth] = 32
+    m[on & (l < .27) & near(~on)] = 128
+    m[on & (l < .27) & near(hair & on)] = 128
+    m[skin] = 64
+    m[hair] = 255
+    m[~on] = 0
+    return m
 
 
 def head_shift(still, p):
@@ -262,10 +293,11 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(DIR, 'people'), exist_ok=True)
     for n, p in people().items():
         who, pose = (n.split('-') + ['standing'])[:2]
-        m = color_mask(who, p) if who in ('knight', 'mage') else None
-        if pose == 'standing':                      # seated ones breathe by sinking a pixel behind the table, in CSS
-            p = breathe(p, WAIST[who])
-            m = breathe(m[..., None], WAIST[who])[..., 0] if m is not None else None
+        m = (color_mask_behind if pose == 'behind' else color_mask)(who, p) if who in ('knight', 'mage') else None
+        waist = 104 if n == 'knight-behind' else WAIST[who]              # her belt sits higher from behind
+        if pose in ('standing', 'behind'):                      # seated ones breathe by sinking a pixel behind the table, in CSS
+            p = breathe(p, waist)
+            m = breathe(m[..., None], waist)[..., 0] if m is not None else None
         Image.fromarray(p).save(os.path.join(DIR, 'people', n + '.png'), optimize=True)
         if m is not None:
             Image.fromarray(m).save(os.path.join(DIR, 'people', n + '-mask.png'), optimize=True)
@@ -274,5 +306,5 @@ if __name__ == '__main__':
         for name, frames in moves(who).items():
             Image.fromarray(np.concatenate(frames, 1)).save(os.path.join(DIR, 'people', f'{who}-{name}.png'), optimize=True)
             if who in ('knight', 'mage'):
-                m = np.concatenate([color_mask(who, p, head_shift(still, p)) for p in frames], 1)
+                m = np.concatenate([color_mask_behind(who, p) if name == 'away' else color_mask(who, p, head_shift(still, p)) for p in frames], 1)
                 Image.fromarray(m).save(os.path.join(DIR, 'people', f'{who}-{name}-mask.png'), optimize=True)

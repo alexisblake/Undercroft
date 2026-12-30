@@ -115,8 +115,8 @@ async def main():
           for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const m of ['','ask','more']){S.ask=m==='ask';S.more=m==='more';render();fits(k+m+nm);}}S.ask=S.more=0;
           // chosen colors: they stay on the masked pixels, and never move the picture
           const px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width,im.height];};out.tint=[];
-          for(const k of ['runaway','ashbound'])for(const pose of ['standing','seated','walk','rise']){const p=PUB.heroes[k][pose];if(!p)continue;let u;for(let i=0;i<300&&!(u=tint(k,{hair:3},p.src,p.mask,0,()=>[])).startsWith('data:');i++)await wait(10);
-            const [a,w,h]=await px(p.src),[b]=await px(u),[m]=await px(p.mask);let leak=0,hit=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200&&(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]))m[i]>200?hit++:leak++;if(leak||hit<1500||h!==192||w!=={standing:384,seated:192,walk:192*WALK,rise:192*RISE}[pose])out.tint.push([k,pose,leak,hit,w,h]);}
+          for(const k of ['runaway','ashbound'])for(const pose of ['standing','seated','walk','rise','behind','away']){const p=PUB.heroes[k][pose];if(!p)continue;let u;for(let i=0;i<300&&!(u=tint(k,{hair:3},p.src,p.mask,0,()=>[])).startsWith('data:');i++)await wait(10);
+            const [a,w,h]=await px(p.src),[b]=await px(u),[m]=await px(p.mask);let leak=0,hit=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200&&(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]))m[i]>200?hit++:leak++;if(leak||hit<1500||h!==192||w!=={standing:384,seated:192,walk:192*WALK,rise:192*RISE,behind:384,away:192*AWAY}[pose])out.tint.push([k,pose,leak,hit,w,h]);}
           meta=JSON.parse(save);S.pubX=null;render();return out;}""")
         check(got['right'] and got['stays'] and got['start'] == 'ashbound seated,cutpurse seated,runaway standing' and got['rogue'] == 'ashbound seated,cutpurse standing,runaway seated' and got['saved'] == 'cutpurse',
               f'it opens at the hearth, and tapping a hero at the table swaps them {got}')
@@ -133,11 +133,15 @@ async def main():
           const run=()=>{let n=0;while(pubBusy()&&n++<4000){pubMove(16);const c=S.cast.runaway;if(c.pose==='walk'&&c.x<CORNER[0]-1&&c.y>BACK+1)out.bad.push(['through the table',Math.round(c.x),Math.round(c.y)]);}return n<4000;};
           for(let x=-40;x<820;x+=95)for(let y=150;y<720;y+=60){const p=spotFor(x,y);send('runaway',p);const c=S.cast.runaway;if(!run()||Math.hypot(c.x-p[0],c.y-p[1])>.01||c.pose!=='standing')out.bad.push(['not there',x,y,c.x,c.y,c.pose]);
             if((Math.abs(p[0]-582)<66&&p[1]<500)||p[0]<FLOOR.l||p[0]>FLOOR.r||p[1]<FLOOR.t||p[1]>FLOOR.b)out.bad.push(['bad spot',x,y,p]);}
+          // from behind: at the wall things, and while walking mostly upward; never on the way down or sideways
+          const strips=(to)=>{const s=new Set();send('runaway',to);let n=0;while(pubBusy()&&n++<4000){s.add(pubFrame('runaway').strip);pubMove(16);}return [...s,pubFrame('runaway').strip].join();};
+          strips([430,590]);out.turns=[strips([440,460]),strips([430,590]),strips([700,590]),strips(PUBDOOR),strips([255,428]),strips([70,430]),strips([400,446])].join(' ');
           pickHero('cutpurse');run();render();const seated=S.cast.runaway;out.sits=seated.pose==='seated'&&seated.seat===0&&S.cast.cutpurse.pose==='standing';
           pickHero('runaway');const poses=new Set();let n=0;while(pubBusy()&&n++<4000){pubMove(16);poses.add(S.cast.runaway.pose);const F=pubFrame('runaway');if(F.strip==='rise'&&F.top+F.h>EDGE)out.bad.push(['legs through the table',F.i]);}
           out.up=[...poses].join()==='rise,walk,standing'&&S.cast.runaway.x===HEARTH[0]&&S.cast.cutpurse.pose==='seated';
           S.pubOn=0;S.cast=null;S.pubX=null;render();return out;}""")
         check(not got['bad'] and got['sits'] and got['up'], f"every tap on the floor is reached around the table; heroes sit down and get up {got['bad'][:4]} {got['sits']} {got['up']}")
+        check(got['turns'] == 'away,standing walk,standing walk,standing away,behind walk,behind walk,behind walk,standing', f"heroes turn their backs walking up and at the wall {got['turns']}")
         box = await pg.evaluate("()=>{const r=document.querySelector('.pub .room').getBoundingClientRect();return [r.left,r.top]}")
         await pg.mouse.click(box[0] + 440, box[1] + 540); await pg.wait_for_function("S.cast.runaway.y===540&&!pubBusy()&&S.follow===0", timeout=8000)
         await pg.evaluate("()=>document.querySelector('.pub .room').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:document.querySelector('.pub .room').getBoundingClientRect().left+60,clientY:document.querySelector('.pub .room').getBoundingClientRect().top+430}))")
@@ -150,7 +154,7 @@ async def main():
         got = await pg.evaluate("""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={},R=S.cast=null;S.screen='home';S.ask=1;S.pubX=0;render();S.pubOn=1;
           const btn=document.querySelector('[data-act^="start:"]'),turn=f=>{let n=0;const p=k=>S.cast[k].pose;while(pubBusy()&&n++<4000&&!(f&&f())){const b={};for(const k in S.cast)b[k]=p(k);pubMove(16);for(const k in S.cast)b[k]===p(k)?pubDraw(k):pubRedraw(k);}};
           S.strollNext=0;stroll();out.up=S.stroll&&S.stroll.k==='cutpurse'&&S.cast.cutpurse.pose==='rise'&&S.cast.ashbound.pose==='seated';   // the Mage is locked
-          turn();const c=S.cast.cutpurse;out.away=c.pose==='standing'&&c.seat===0&&!!document.querySelector('.who.cutpurse.standing');stroll();S.stroll.until=1;stroll();turn();
+          turn();const c=S.cast.cutpurse;out.away=c.pose==='standing'&&c.seat===0&&!!document.querySelector('.who.cutpurse.'+(looksAt(c.x,c.y)?'behind':'standing'));stroll();S.stroll.until=1;stroll();turn();
           out.back=S.cast.cutpurse.pose==='seated'&&!!document.querySelector('.who.cutpurse.seated');stroll();out.done=!S.stroll;
           out.box=btn.isConnected&&btn===document.querySelector('[data-act^="start:"]');
           // picked while she is out: she goes to the hearth, and the Knight takes her chair

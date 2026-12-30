@@ -2,12 +2,15 @@
 "use strict";
 const MOVERS=['knight','rogue','mage'];   // who has walk and rise strips; anyone else would jump from place to place
 const PUB={room:'art/pub/pub.png',table:'art/pub/table.png',fire:'art/pub/fire.png',master:'art/pub/people/questmaster.png',heroes:{}};
-for(const [k,n,mask] of [['runaway','knight',1],['cutpurse','rogue',0],['ashbound','mage',1]]){const f=p=>Object.assign({src:`art/pub/people/${n}-${p}.png`},mask?{mask:`art/pub/people/${n}-${p}-mask.png`}:{});PUB.heroes[k]={standing:f('standing'),seated:f('seated')};if(MOVERS.includes(n))Object.assign(PUB.heroes[k],{walk:f('walk'),rise:f('rise')});}
+for(const [k,n,mask] of [['runaway','knight',1],['cutpurse','rogue',0],['ashbound','mage',1]]){const f=p=>Object.assign({src:`art/pub/people/${n}-${p}.png`},mask?{mask:`art/pub/people/${n}-${p}-mask.png`}:{});PUB.heroes[k]={standing:f('standing'),seated:f('seated')};if(MOVERS.includes(n))Object.assign(PUB.heroes[k],{walk:f('walk'),rise:f('rise'),behind:f('behind'),away:f('away')});}
 /* Inside each 192px canvas: the middle, the row under the feet, and the row where the table cuts a seated hero. */
-const PUBAT={runaway:[89,180,120],cutpurse:[92,179,124],ashbound:[99,183,122]};
-/* Where everyone is. S.cast: hero -> {pose: seated, rise, sink, walk or standing; seat; x, y (floor under the feet); flip (faces left); f (frame); path; then}.
+const PUBAT={runaway:[89,180,120],cutpurse:[92,179,124],ashbound:[99,183,122]},BEHINDAT={runaway:93,cutpurse:96,ashbound:96};      // BEHINDAT: the middle when seen from behind
+/* Where everyone is. S.cast: hero -> {pose: seated, rise, sink, walk or standing; seat; x, y (floor under the feet); flip (faces left); back (seen from behind); f (frame); path; then}.
    It outlives redraws, so a walk goes on while the box below changes. */
-const HEARTH=[440,446],SEATS=[[82,0],[212,1]],BACK=490,EDGE=500,CORNER=[340,488],PUBDOOR=[688,434],FLOOR={l:44,r:726,t:424,b:592},SPEED=108,STEP=60,RISE=11,WALK=12;
+const HEARTH=[440,446],SEATS=[[82,0],[212,1]],BACK=490,EDGE=500,CORNER=[340,488],PUBDOOR=[688,434],FLOOR={l:44,r:726,t:424,b:592},SPEED=108,STEP=60,RISE=11,WALK=12,AWAY=10;
+const FRAMES={walk:WALK,rise:RISE,away:AWAY,standing:2,behind:2,seated:1};
+/* Close to the wall in front of the weapons, the notice board or the door they look at it, with their back to us. */
+const looksAt=(x,y)=>y<452&&(x<120||(x>175&&x<345)||x>640)?1:0;
 function cast(){
   const k=picked();if(S.cast&&S.cast[k].seat==null)return S.cast;
   S.cast={[k]:{pose:'standing',x:HEARTH[0],y:HEARTH[1],flip:0}};Object.keys(HEROES).filter(x=>x!==k).forEach((x,i)=>{S.cast[x]=sit(i);});return S.cast;
@@ -16,15 +19,15 @@ const sit=i=>({pose:'seated',seat:i,x:SEATS[i][0],y:BACK,flip:SEATS[i][1]});
 const canWalk=k=>!!PUB.heroes[k].walk&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Position and picture of one hero right now. Seated heroes and those getting up are cut off at the table's back edge. */
 function pubFrame(k){
-  const c=S.cast[k],[mid,feet,cut]=PUBAT[k],low=EDGE+1-cut,high=c.y+1-feet,x=Math.round(c.x),up=c.pose==='rise'||c.pose==='sink';
-  const strip=up?'rise':c.pose,i=c.pose==='sink'?RISE-1-c.f:c.f||0,top=Math.round(c.pose==='seated'?low:up?low+(high-low)*Math.min(1,Math.max(0,(i-3)/(RISE-4))):high);
-  return {strip,i,x,top,left:x-(c.flip?192-mid:mid),h:up?Math.min(192,EDGE-top):192,z:c.pose==='seated'||up?EDGE:Math.round(c.y),n:strip==='walk'?WALK:strip==='rise'?RISE:strip==='standing'?2:1};
+  const c=S.cast[k],[side,feet,cut]=PUBAT[k],low=EDGE+1-cut,high=c.y+1-feet,x=Math.round(c.x),up=c.pose==='rise'||c.pose==='sink';
+  const back=c.back&&PUB.heroes[k].away,strip=up?'rise':back&&c.pose==='walk'?'away':back&&c.pose==='standing'?'behind':c.pose,i=c.pose==='sink'?RISE-1-c.f:(c.f||0)%FRAMES[strip],behind=strip==='away'||strip==='behind',flip=!behind&&c.flip,mid=behind?BEHINDAT[k]:side,top=Math.round(c.pose==='seated'?low:up?low+(high-low)*Math.min(1,Math.max(0,(i-3)/(RISE-4))):high);
+  return {strip,i,x,top,flip,left:x-(flip?192-mid:mid),h:up?Math.min(192,EDGE-top):192,z:c.pose==='seated'||up?EDGE:Math.round(c.y)};
 }
 function pubHero(k){
   const c=S.cast[k],F=pubFrame(k),shut=!unlocked(k),users=()=>document.querySelectorAll('.pub .who'),url=p=>shut?p.src:tint(k,hs(k).look,p.src,p.mask,0,users),main=k===picked();
-  if(canWalk(k)){url(PUB.heroes[k].walk);url(PUB.heroes[k].rise);}     // colored ahead of time, so the first step is right
+  if(canWalk(k))for(const s of ['walk','rise','behind','away'])url(PUB.heroes[k][s]);     // colored ahead of time, so the first step is right
   const label=shut?`${HEROES[k].n}, locked`:main?`${heroName(k)}, picked. More about this hero`:`Play as ${heroName(k)}`,sits=c.pose==='seated';
-  return `<i class="shade" data-shade="${k}" style="left:${F.x-38}px;top:${Math.round(c.y)-6}px;z-index:${F.z-1}"${sits||F.strip==='rise'?' hidden':''}></i><i class="who ${F.strip} ${k}${shut?' shut':''}${c.flip?' flip':''}" data-who="${k}" style="left:${F.left}px;top:${F.top}px;height:${F.h}px;z-index:${F.z};${F.strip==='walk'||F.strip==='rise'?`background-position-x:${-192*F.i}px;`:''}background-image:url(${url(PUB.heroes[k][F.strip])})"></i>
+  return `<i class="shade" data-shade="${k}" style="left:${F.x-38}px;top:${Math.round(c.y)-6}px;z-index:${F.z-1}"${sits||F.strip==='rise'?' hidden':''}></i><i class="who ${F.strip} ${k}${shut?' shut':''}${F.flip?' flip':''}" data-who="${k}" style="left:${F.left}px;top:${F.top}px;height:${F.h}px;z-index:${F.z};${['walk','away','rise'].includes(F.strip)?`background-position-x:${-192*F.i}px;`:''}background-image:url(${url(PUB.heroes[k][F.strip])})"></i>
     <button class="spot" data-spot="${k}" style="left:${F.x-(main?34:46)}px;top:${F.top+(sits?18:20)}px;width:${main?68:92}px;${main||!sits?'z-index:899;':''}height:${sits?104:160}px" data-act="${main?'more':'pick:'+k}" aria-label="${label}"></button>`;
 }
 /* Walking: SPEED (pixels a second) and STEP (ms a frame) belong together, 6.5px a frame, or her boots slide. Two open areas: the strip along the wall and behind the table, and the floor right of the table; between them the way leads past the table's corner. */
@@ -39,11 +42,14 @@ function spotFor(x,y){       // the nearest place where she can stand
   return [x,y];
 }
 function send(k,to,then){
-  const c=cast()[k];if(!canWalk(k)){Object.assign(c,{pose:'standing',x:to[0],y:to[1],path:null,then:null});then&&then();render();return;}
+  const c=cast()[k];if(!canWalk(k)){Object.assign(c,{pose:'standing',x:to[0],y:to[1],back:looksAt(...to),path:null,then:null});then&&then();render();return;}
   if(c.pose==='seated'||c.pose==='sink'){c.f=c.pose==='sink'?RISE-1-c.f:0;c.pose='rise';c.next=[to,then];}
   else if(c.pose==='rise')c.next=[to,then];
-  else{c.path=route([c.x,c.y],to);c.then=then;if(c.pose!=='walk'){c.pose='walk';c.f=0;}}
+  else{c.path=route([c.x,c.y],to);c.then=then;if(c.pose!=='walk'){c.pose='walk';c.f=0;}turn(c);}
   c.t=0;pubRun();
+}
+function turn(c){            // mostly upward: away from us; otherwise sideways
+  const dx=c.path[0][0]-c.x,dy=c.path[0][1]-c.y;if(Math.abs(dx)>1)c.flip=dx<0?1:0;c.back=dy<-1&&-dy>=Math.abs(dx)?1:0;
 }
 function seat(k,i){
   const c=cast()[k];if(!canWalk(k)){S.cast[k]=sit(i);return;}
@@ -56,7 +62,7 @@ function pickHero(k){        // the two swap places: she goes to the hearth, the
 function descend(k){         // off to the door; the next tap skips the way
   const go=()=>{S.leaving=null;S.cast=null;S.pubX=null;startRun(k);};S.ask=0;
   if(!canWalk(k)||k!==picked())return go();
-  S.leaving=go;S.follow=1;send(k,PUBDOOR,go);render();
+  S.leaving=go;S.follow=1;send(k,PUBDOOR,()=>setTimeout(()=>{if(S.leaving===go)go();},350));render();
 }
 function pubMove(dt){
   let after=[];
@@ -69,9 +75,9 @@ function pubMove(dt){
       else{c.pose='standing';c.f=0;const [to,then]=c.next;c.next=null;send(k,to,then);}
       continue;
     }
-    c.f=(c.f+steps)%WALK;let left=SPEED*dt/1000;
-    while(left>0&&c.path.length){const [x,y]=c.path[0],d=Math.hypot(x-c.x,y-c.y);if(Math.abs(x-c.x)>1)c.flip=x<c.x?1:0;if(d<=left){c.x=x;c.y=y;c.path.shift();left-=d;}else{c.x+=(x-c.x)*left/d;c.y+=(y-c.y)*left/d;left=0;}}
-    if(!c.path.length){c.pose='standing';c.f=0;c.path=null;const t=c.then;c.then=null;if(t)after.push(t);}
+    c.f=(c.f+steps)%(WALK*AWAY);let left=SPEED*(c.back?.75:1)*dt/1000;     // away from us the floor is foreshortened
+    while(left>0&&c.path.length){const [x,y]=c.path[0],d=Math.hypot(x-c.x,y-c.y);if(d<=left){c.x=x;c.y=y;c.path.shift();left-=d;if(c.path.length)turn(c);}else{c.x+=(x-c.x)*left/d;c.y+=(y-c.y)*left/d;left=0;}}
+    if(!c.path.length){c.pose='standing';c.f=0;c.path=null;c.back=looksAt(c.x,c.y);const t=c.then;c.then=null;if(t)after.push(t);}
   }
   after.forEach(t=>t());
 }
@@ -80,7 +86,7 @@ function pubRun(){
   if(S.pubOn)return;S.pubOn=1;let last=performance.now();
   const tick=now=>{
     if(S.screen!=='home'||!S.cast||!(pubBusy()||S.follow)){S.pubOn=0;return;}
-    const dt=Math.min(60,Math.max(0,now-last)),pose=k=>S.cast[k].pose,before={};for(const k in S.cast)before[k]=pose(k);last=now;pubMove(dt);
+    const dt=Math.min(60,Math.max(0,now-last)),pose=k=>S.cast[k].pose+pubFrame(k).strip,before={};for(const k in S.cast)before[k]=pose(k);last=now;pubMove(dt);
     if(S.screen!=='home'||!S.cast){S.pubOn=0;return;}
     for(const k in S.cast)before[k]===pose(k)?pubDraw(k):pubRedraw(k);
     if(S.follow&&pubFollow(dt)&&!pubBusy())S.follow=0;
@@ -115,7 +121,7 @@ setInterval(stroll,500);
 function pubDraw(k){
   const c=S.cast[k],w=document.querySelector(`[data-who="${k}"]`);if(!w||c.pose==='seated'||c.pose==='standing')return;
   const F=pubFrame(k),s=document.querySelector(`[data-shade="${k}"]`).style,b=document.querySelector(`[data-spot="${k}"]`).style;
-  w.classList.toggle('flip',!!c.flip);Object.assign(w.style,{left:F.left+'px',top:F.top+'px',height:F.h+'px',zIndex:F.z,backgroundPositionX:-192*F.i+'px'});
+  w.classList.toggle('flip',!!F.flip);Object.assign(w.style,{left:F.left+'px',top:F.top+'px',height:F.h+'px',zIndex:F.z,backgroundPositionX:-192*F.i+'px'});
   s.left=F.x-38+'px';s.top=Math.round(c.y)-6+'px';s.zIndex=F.z-1;b.left=F.x-(k===picked()?34:46)+'px';b.top=F.top+20+'px';
 }
 /* The view goes along with the picked hero, until a finger moves it. True once it has caught up. */
