@@ -139,6 +139,28 @@ def table():
     return a
 
 
+SEATED = {'knight': 120, 'rogue': 117}              # row where the table edge cuts a seated hero
+
+
+def people():
+    """The heroes' calm poses, 192x192, drawn by PixelLab at pub size. Seated ones end at the table's back edge."""
+    out = {}
+    for who, cut in SEATED.items():
+        for pose in ('standing', 'seated'):
+            p = np.array(Image.open(os.path.join(DIR, 'source', 'people', f'{who}-{pose}.png')).convert('RGBA'))
+            if pose == 'seated':
+                p[cut:] = 0
+            if (who, pose) == ('rogue', 'seated'):  # a stray red mouth: back to skin, with a small closed line
+                red = (p[..., 0] > 200) & (p[..., 1] < 135) & (p[..., 3] > 0)
+                p[red] = p[72, 104]
+                p[74, 103:106] = (179, 128, 97, 255)
+            out[f'{who}-{pose}'] = p
+    return out
+
+
 if __name__ == '__main__':
     Image.fromarray(pub()).save(os.path.join(DIR, 'pub.png'), optimize=True)
     Image.fromarray(table()).save(os.path.join(DIR, 'table.png'), optimize=True)
+    os.makedirs(os.path.join(DIR, 'people'), exist_ok=True)
+    for n, p in people().items():
+        Image.fromarray(p).save(os.path.join(DIR, 'people', n + '.png'), optimize=True)

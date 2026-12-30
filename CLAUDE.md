@@ -175,15 +175,20 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or door starts a run in two taps
   at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
 - Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; who the quest master is; the pub's name; where Renown, hero levels and stats, and reset progress go.
-- **Room still made 2026-12-29** (11 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
+- **Room still made 2026-12-29** (16 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
   - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
     (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
   - **Big things on the wall must be generated as part of it.** A hearth and door drawn in code looked added in (Lexi).
   - In code: floor made to recede (`ROWS`), its light spots evened out, light pools under the hearth and lanterns, dark ceiling with the braces carried on, plaster 20% darker.
   - Table and rugs are generated too (Lexi, 2026-12-29; code-drawn rugs are gone). `table.png` is the table standing on its wine red rug in one picture, so its shadow
     belongs to the rug; it is a layer of its own at x -6, y 466 (back edge y 499), with its magenta wood turned to the room's browns in code. The blue visitor rug is part of `pub.png`.
-  - Pub characters are 1.5x fight size, about 160px tall (first try at fight size was too small). The Knight's 256 frames shrink to 192 for this. The Rogue has no
-    256 source, so make her new pub art at this size. Feet: picked hero y 452, quest master y 436, visitor on the blue rug y 600. Seated heroes: middle at x 84 and x 212, cut off at y 502.
+  - Pub characters are 1.5x fight size, about 160px tall (first try at fight size was too small).
+  - **Calm poses** (2026-12-29, 5 generations): Knight and Rogue, each standing and seated, no weapons, `art/pub/people/`, 192x192. Recipe, 1 generation each: `edit_image_pixen`
+    from the hero's 256 original (Rogue: idle frame doubled) with output 192x192, "Change only her pose: ... Keep everything else exactly the same". At this size Pixen kept the
+    Knight's face, hair, armor and proportions. Seated = the standing pose with "Change only her arms", cut off at the table edge in code (`SEATED`). Say "both feet flat on the
+    ground" and "mouth closed". One pose serves every weapon, since no weapon shows.
+  - Middle and feet: picked hero x 440 y 446, quest master x 574 y 434, visitor x 676 y 600. Seated: x 84 and x 214, cut edge at y 500.
+  - Style colors don't reach the pub poses yet: the Knight's need a color mask, like her fight strips.
   - `source/` also keeps earlier single rooms: `first-room`, `hearth-raw`, `hearth-other-version`, `left-raw`. Not used.
   - The opening needs two or three pieces joined in code.
 
