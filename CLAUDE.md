@@ -187,6 +187,14 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   - The box at the bottom has plain interface text only. Lexi writes what the quest master says.
   - `tools/pub.py` also makes `fire.png` (4 frames), a second frame for everyone standing (one row at the waist drops out: `WAIST`), and the `-mask.png` files. Seated heroes sink 1px in CSS.
   - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips). The Rogue's still don't work anywhere.
+- **Walking (started 2026-12-29, branch `feature/pub-walking`)**: Lexi wants the three heroes to get up from the table, sit down and walk around, and the picked hero to go where you tap.
+  - Tap the floor (or a bare wall) and she walks there, the view follows until a finger slides it. Picking a hero swaps the two: one gets up and goes to the hearth, the other takes the free chair.
+    "Descend" sends her to the door first; any tap skips that. Weapons, style and notice board still open at once, without walking there (Claude's choice).
+  - Recipe, 2 generations a hero: `animate_image_pixminimax` at 192, 12 frames, 1 generation each. `walk` starts from the standing pose with no last frame ("walks to the right ... on the spot, ... a steady, repeating walk
+    cycle"); frames 1-12 loop. `rise` goes from the seated pose to the standing one ("unfolds her arms, leans forward, pushes herself up"). Sitting down is `rise` backward, walking left is mirrored.
+  - Raw strips (13 frames) go in `source/people/<hero>-walk.png` and `-rise.png`; `tools/pub.py` makes the game strips and color masks (it finds how far the head moved). Then add the hero to `MOVERS` in `src/pub.js`.
+    Heroes without strips jump from place to place. Only the Knight has them so far.
+  - `S.cast` holds where everyone is. The table is an obstacle (`route`); people are layered by the floor row under their feet. No views from behind yet.
 - **The opening: in the game since 2026-12-29** (branch `feature/opening`, 4 generations, first try each; Lexi approved the still). `src/opening.js`, styles at the end of `css/style.css`, art from
   `python3 tools/opening.py` (`art/opening/`, originals in `source/`).
   - `S.screen==='title'`, set only in `boot.js`, so it plays when the game is opened and never again. The title stands under the moon, the view lowers by itself (1.8s wait, 5.5s down), then "Tap to start".

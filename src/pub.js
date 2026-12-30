@@ -1,14 +1,109 @@
 /* The pub: the home screen. One long room that slides left and right behind a phone screen (art and positions: tools/pub.py). */
 "use strict";
+const MOVERS=['knight'];   // who has walk and rise strips; the others still jump from place to place
 const PUB={room:'art/pub/pub.png',table:'art/pub/table.png',fire:'art/pub/fire.png',master:'art/pub/people/questmaster.png',heroes:{}};
-for(const [k,n,mask] of [['runaway','knight',1],['cutpurse','rogue',0],['ashbound','mage',1]]){const f=p=>Object.assign({src:`art/pub/people/${n}-${p}.png`},mask?{mask:`art/pub/people/${n}-${p}-mask.png`}:{});PUB.heroes[k]={standing:f('standing'),seated:f('seated')};}
+for(const [k,n,mask] of [['runaway','knight',1],['cutpurse','rogue',0],['ashbound','mage',1]]){const f=p=>Object.assign({src:`art/pub/people/${n}-${p}.png`},mask?{mask:`art/pub/people/${n}-${p}-mask.png`}:{});PUB.heroes[k]={standing:f('standing'),seated:f('seated')};if(MOVERS.includes(n))Object.assign(PUB.heroes[k],{walk:f('walk'),rise:f('rise')});}
 /* Inside each 192px canvas: the middle, the row under the feet, and the row where the table cuts a seated hero. */
 const PUBAT={runaway:[89,180,120],cutpurse:[92,179,124],ashbound:[99,183,122]};
-function pubHero(k,pose,x,base,flip){   // base: the floor under the feet, or the table's back edge
-  const p=PUB.heroes[k][pose],[mid,feet,cut]=PUBAT[k],y=base+1-(pose==='seated'?cut:feet),shut=!unlocked(k),url=shut?p.src:tint(k,hs(k).look,p.src,p.mask,0,()=>document.querySelectorAll('.pub .who'));
-  const label=shut?`${HEROES[k].n}, locked`:pose==='seated'?`Play as ${heroName(k)}`:`${heroName(k)}, picked. More about this hero`;
-  return `${pose==='standing'?`<i class="shade" style="left:${x-38}px;top:${base-6}px"></i>`:''}<i class="who ${pose} ${k}${shut?' shut':''}${flip?' flip':''}" style="left:${x-(flip?192-mid:mid)}px;top:${y}px;background-image:url(${url})"></i>
-    <button class="spot" style="left:${x-46}px;top:${pose==='seated'?y+18:y+20}px;width:92px;height:${pose==='seated'?104:160}px" data-act="${pose==='seated'?'pick:'+k:'more'}" aria-label="${label}"></button>`;
+/* Where everyone is. S.cast: hero -> {pose: seated, rise, sink, walk or standing; seat; x, y (floor under the feet); flip (faces left); f (frame); path; then}.
+   It outlives redraws, so a walk goes on while the box below changes. */
+const HEARTH=[440,446],SEATS=[[82,0],[212,1]],BACK=490,EDGE=500,CORNER=[340,488],PUBDOOR=[688,434],FLOOR={l:44,r:726,t:424,b:592},SPEED=108,STEP=60,RISE=11,WALK=12;
+function cast(){
+  const k=picked();if(S.cast&&S.cast[k].seat==null)return S.cast;
+  S.cast={[k]:{pose:'standing',x:HEARTH[0],y:HEARTH[1],flip:0}};Object.keys(HEROES).filter(x=>x!==k).forEach((x,i)=>{S.cast[x]=sit(i);});return S.cast;
+}
+const sit=i=>({pose:'seated',seat:i,x:SEATS[i][0],y:BACK,flip:SEATS[i][1]});
+const canWalk=k=>!!PUB.heroes[k].walk&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Position and picture of one hero right now. Seated heroes and those getting up are cut off at the table's back edge. */
+function pubFrame(k){
+  const c=S.cast[k],[mid,feet,cut]=PUBAT[k],low=EDGE+1-cut,high=c.y+1-feet,x=Math.round(c.x),up=c.pose==='rise'||c.pose==='sink';
+  const strip=up?'rise':c.pose,i=c.pose==='sink'?RISE-1-c.f:c.f||0,top=Math.round(c.pose==='seated'?low:up?low+(high-low)*Math.min(1,Math.max(0,(i-3)/(RISE-4))):high);
+  return {strip,i,x,top,left:x-(c.flip?192-mid:mid),h:up?Math.min(192,EDGE-top):192,z:c.pose==='seated'||up?EDGE:Math.round(c.y),n:strip==='walk'?WALK:strip==='rise'?RISE:strip==='standing'?2:1};
+}
+function pubHero(k){
+  const c=S.cast[k],F=pubFrame(k),shut=!unlocked(k),users=()=>document.querySelectorAll('.pub .who'),url=p=>shut?p.src:tint(k,hs(k).look,p.src,p.mask,0,users),main=k===picked();
+  if(canWalk(k)){url(PUB.heroes[k].walk);url(PUB.heroes[k].rise);}     // colored ahead of time, so the first step is right
+  const label=shut?`${HEROES[k].n}, locked`:main?`${heroName(k)}, picked. More about this hero`:`Play as ${heroName(k)}`,sits=c.pose==='seated';
+  return `<i class="shade" data-shade="${k}" style="left:${F.x-38}px;top:${Math.round(c.y)-6}px;z-index:${F.z-1}"${sits||F.strip==='rise'?' hidden':''}></i><i class="who ${F.strip} ${k}${shut?' shut':''}${c.flip?' flip':''}" data-who="${k}" style="left:${F.left}px;top:${F.top}px;height:${F.h}px;z-index:${F.z};${F.strip==='walk'||F.strip==='rise'?`background-position-x:${-192*F.i}px;`:''}background-image:url(${url(PUB.heroes[k][F.strip])})"></i>
+    <button class="spot" data-spot="${k}" style="left:${F.x-(main?34:46)}px;top:${F.top+(sits?18:20)}px;width:${main?68:92}px;${main?'z-index:899;':''}height:${sits?104:160}px" data-act="${main?'more':'pick:'+k}" aria-label="${label}"></button>`;
+}
+/* Walking: SPEED (pixels a second) and STEP (ms a frame) belong together, 6.5px a frame, or her boots slide. Two open areas: the strip along the wall and behind the table, and the floor right of the table; between them the way leads past the table's corner. */
+function route(from,to){
+  const strip=p=>p[1]<=BACK,right=p=>p[0]>=CORNER[0]-5;
+  return (strip(from)&&strip(to))||(right(from)&&right(to))?[to]:[CORNER,to];
+}
+function spotFor(x,y){       // the nearest place where she can stand
+  x=Math.max(FLOOR.l,Math.min(FLOOR.r,x));y=Math.max(FLOOR.t,Math.min(FLOOR.b,y));
+  if(x<CORNER[0]&&y>BACK){if(x>300)x=CORNER[0];else y=BACK;}
+  if(Math.abs(x-582)<66&&y<500)x=x<582?516:648;       // beside the quest master, not on top of him
+  return [x,y];
+}
+function send(k,to,then){
+  const c=cast()[k];if(!canWalk(k)){Object.assign(c,{pose:'standing',x:to[0],y:to[1],path:null,then:null});then&&then();render();return;}
+  if(c.pose==='seated'||c.pose==='sink'){c.f=c.pose==='sink'?RISE-1-c.f:0;c.pose='rise';c.next=[to,then];}
+  else if(c.pose==='rise')c.next=[to,then];
+  else{c.path=route([c.x,c.y],to);c.then=then;if(c.pose!=='walk'){c.pose='walk';c.f=0;}}
+  c.t=0;pubRun();
+}
+function seat(k,i){
+  const c=cast()[k];if(!canWalk(k)){S.cast[k]=sit(i);return;}
+  c.seat=i;send(k,[SEATS[i][0],BACK],()=>{Object.assign(c,{pose:'sink',f:0,t:0,flip:SEATS[i][1],path:null});});
+}
+function pickHero(k){        // the two swap places: she goes to the hearth, the other one takes her chair
+  const was=picked(),c=cast(),i=c[k].seat;if(was===k)return;
+  c[k].seat=null;meta.hero=k;save();S.follow=1;seat(was,i);send(k,HEARTH);
+}
+function descend(k){         // off to the door; the next tap skips the way
+  const go=()=>{S.leaving=null;S.cast=null;S.pubX=null;startRun(k);};S.ask=0;
+  if(!canWalk(k)||k!==picked())return go();
+  S.leaving=go;S.follow=1;send(k,PUBDOOR,go);render();
+}
+function pubMove(dt){
+  let after=[];
+  for(const k in S.cast){
+    const c=S.cast[k];if(c.pose!=='walk'&&c.pose!=='rise'&&c.pose!=='sink')continue;
+    c.t=(c.t||0)+dt;let steps=0;const step=c.pose==='walk'?STEP:80;while(c.t>=step){c.t-=step;steps++;}
+    if(c.pose!=='walk'){
+      c.f+=steps;if(c.f<RISE)continue;
+      if(c.pose==='sink')S.cast[k]=sit(c.seat);
+      else{c.pose='standing';c.f=0;const [to,then]=c.next;c.next=null;send(k,to,then);}
+      continue;
+    }
+    c.f=(c.f+steps)%WALK;let left=SPEED*dt/1000;
+    while(left>0&&c.path.length){const [x,y]=c.path[0],d=Math.hypot(x-c.x,y-c.y);if(Math.abs(x-c.x)>1)c.flip=x<c.x?1:0;if(d<=left){c.x=x;c.y=y;c.path.shift();left-=d;}else{c.x+=(x-c.x)*left/d;c.y+=(y-c.y)*left/d;left=0;}}
+    if(!c.path.length){c.pose='standing';c.f=0;c.path=null;const t=c.then;c.then=null;if(t)after.push(t);}
+  }
+  after.forEach(t=>t());
+}
+const pubBusy=()=>Object.values(S.cast||{}).some(c=>c.pose==='walk'||c.pose==='rise'||c.pose==='sink');
+function pubRun(){
+  if(S.pubOn)return;S.pubOn=1;let last=performance.now();
+  const tick=now=>{
+    if(S.screen!=='home'||!S.cast||!(pubBusy()||S.follow)){S.pubOn=0;return;}
+    const dt=Math.min(60,Math.max(0,now-last)),before=Object.values(S.cast).map(c=>c.pose+c.seat).join();last=now;pubMove(dt);
+    if(S.screen!=='home'||!S.cast){S.pubOn=0;return;}
+    if(before!==Object.values(S.cast).map(c=>c.pose+c.seat).join())render();else for(const k in S.cast)pubDraw(k);
+    if(S.follow&&pubFollow(dt)&&!pubBusy())S.follow=0;
+    requestAnimationFrame(tick);
+  };requestAnimationFrame(tick);
+}
+/* Between redraws only positions change. */
+function pubDraw(k){
+  const c=S.cast[k],w=document.querySelector(`[data-who="${k}"]`);if(!w||c.pose==='seated'||c.pose==='standing')return;
+  const F=pubFrame(k),s=document.querySelector(`[data-shade="${k}"]`).style,b=document.querySelector(`[data-spot="${k}"]`).style;
+  w.classList.toggle('flip',!!c.flip);Object.assign(w.style,{left:F.left+'px',top:F.top+'px',height:F.h+'px',zIndex:F.z,backgroundPositionX:-192*F.i+'px'});
+  s.left=F.x-38+'px';s.top=Math.round(c.y)-6+'px';s.zIndex=F.z-1;b.left=F.x-(k===picked()?34:46)+'px';b.top=F.top+20+'px';
+}
+/* The view goes along with the picked hero, until a finger moves it. True once it has caught up. */
+function pubFollow(dt){
+  const v=document.getElementById('pubview'),max=v.scrollWidth-v.clientWidth;if(max<=0)return 1;
+  const to=Math.max(0,Math.min(max,S.cast[picked()].x-v.clientWidth/2)),at=S.camX!=null&&Math.abs(S.camX-v.scrollLeft)<2?S.camX:v.scrollLeft,d=to-at;
+  S.camX=Math.abs(d)<.5?to:at+d*Math.min(1,dt/260);v.scrollLeft=S.pubX=S.camX;return S.camX===to;
+}
+function pubWalkTo(e){       // a tap on the room
+  const r=document.querySelector('.pub .room').getBoundingClientRect(),k=picked();
+  if(!PUB.heroes[k].walk)return;
+  S.follow=1;S.ask=S.more=S.locked=0;send(k,spotFor(e.clientX-r.left,e.clientY-r.top));render();
 }
 function pubBox(k){
   const H=HEROES[k],h=hs(k);
@@ -19,18 +114,17 @@ function pubBox(k){
   return `${top}<div>${H.blurb}</div><div class="muted">${heroMaxHP(k)} HP. ${weaponName(k)}.</div>`;
 }
 function pub(){
-  const k=picked(),[a,b]=Object.keys(HEROES).filter(x=>x!==k);
+  const k=picked();cast();
   const spot=(act,x,y,w,h,label)=>`<button class="spot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-act="${act}" aria-label="${label}"></button>`;
   const tag=(x,y,t)=>`<span class="tag" style="left:${x}px;top:${y}px" aria-hidden="true">${t}</span>`;
-  return `<div class="pub"><div class="view" id="pubview"><div class="room" style="background-image:url(${PUB.room})">
+  return `<div class="pub"><div class="view" id="pubview"><div class="room" data-act="walk" style="background-image:url(${PUB.room})">
     <i class="fire" style="background-image:url(${PUB.fire})"></i>
-    ${pubHero(a,'seated',82,500)}${pubHero(b,'seated',212,500,1)}
     <img class="table" src="${PUB.table}" alt="">
-    ${pubHero(k,'standing',440,446)}
-    <i class="shade" style="left:544px;top:432px"></i><i class="who standing master" style="left:481px;top:259px;background-image:url(${PUB.master})"></i><i class="hint" aria-hidden="true"></i>
+    <i class="shade" style="left:544px;top:432px;z-index:437"></i><i class="who standing master" style="z-index:438;left:481px;top:259px;background-image:url(${PUB.master})"></i><i class="hint" aria-hidden="true"></i>
     ${spot('arms:'+k,0,146,46,160,'Weapons')}${spot('arms:'+k,91,146,34,160,'Weapons')}${spot('cust:'+k,46,172,45,100,'Style')}
     ${spot('board',178,172,164,118,'Notice board: news, rules, cards and monsters')}
     ${spot('ask',636,172,132,224,'Door to the dungeon')}${spot('ask',536,266,92,166,'Quest master')}
+    ${Object.keys(HEROES).filter(x=>x!==k).map(pubHero).join('')}${pubHero(k)}
     ${tag(4,304,'Weapons')}${tag(70,270,'Style')}${tag(260,288,'Notices')}
   </div></div>
   <button class="slide l" data-act="slide:-1" aria-label="Look left"></button><button class="slide r" data-act="slide:1" aria-label="Look right"></button>
@@ -39,9 +133,9 @@ function pub(){
 /* After every redraw: keep the view where it was. It opens at the hearth, the right end. */
 function pubReady(){
   const v=document.getElementById('pubview'),ends=()=>{S.pubX=v.scrollLeft;const max=v.scrollWidth-v.clientWidth;v.parentNode.classList.toggle('atl',S.pubX<8);v.parentNode.classList.toggle('atr',S.pubX>max-8);};
-  v.scrollLeft=S.pubX==null?9999:S.pubX;ends();v.addEventListener('scroll',ends,{passive:true});
+  v.scrollLeft=S.pubX==null?9999:S.pubX;ends();v.addEventListener('scroll',ends,{passive:true});for(const t of ['pointerdown','wheel'])v.addEventListener(t,()=>{S.follow=0;},{passive:true});if(pubBusy())pubRun();
 }
-function pubSlide(d){const v=document.getElementById('pubview');v.scrollTo({left:d<0?0:v.scrollWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
+function pubSlide(d){S.follow=0;const v=document.getElementById('pubview');v.scrollTo({left:d<0?0:v.scrollWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
 /* The notice board: story and progress, the rules, and everything there is to find. */
 function board(){
   const T=S.tab,rn=renown();
