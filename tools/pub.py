@@ -151,6 +151,8 @@ def people():
             if pose == 'seated':
                 p[cut:] = 0
             out[f'{who}-{pose}'] = p
+    q = np.array(Image.open(os.path.join(DIR, 'source', 'people', 'questmaster.png')).convert('RGBA'))
+    out['questmaster'] = q[:, ::-1]                 # mirrored: he faces the heroes
     return out
 
 
