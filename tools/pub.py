@@ -139,7 +139,7 @@ def table():
     return a
 
 
-SEATED = {'knight': 120, 'rogue': 117}              # row where the table edge cuts a seated hero
+SEATED = {'knight': 120, 'rogue': 124, 'mage': 122}              # row where the table edge cuts a seated hero
 
 
 def people():
@@ -150,10 +150,6 @@ def people():
             p = np.array(Image.open(os.path.join(DIR, 'source', 'people', f'{who}-{pose}.png')).convert('RGBA'))
             if pose == 'seated':
                 p[cut:] = 0
-            if (who, pose) == ('rogue', 'seated'):  # a stray red mouth: back to skin, with a small closed line
-                red = (p[..., 0] > 200) & (p[..., 1] < 135) & (p[..., 3] > 0)
-                p[red] = p[72, 104]
-                p[74, 103:106] = (179, 128, 97, 255)
             out[f'{who}-{pose}'] = p
     return out
 

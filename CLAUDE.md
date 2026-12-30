@@ -167,15 +167,16 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   pictures read as two different places: beams, plaster and boards must be the same and line up all the way across.
   - Right end, opens first: hearth, the picked hero and the quest master standing in front of it, closed door to the outside (night in its window), a blue rug for a random visitor.
   - Left end: weapon rack and mirror (weapons, style), notice board, the table a little to the left on a wine red rug, the other heroes behind it from the chest up.
-    The Mage is a shadow for now. Everyone is drawn at the same, bigger scale.
+    Everyone is drawn at the same, bigger scale.
 - **Opening**: 390x1440, one tall picture. Sky, moon and title at the top; at the bottom the pub with a swinging sign, lit windows, a door and a glowing cellar grate.
 - Things to tap stay thumb-sized. The bottom strip stays plain (the 116px dialogue box covers it), nothing important in the top strip (shorter phones cut it off).
   Room and people are separate art, so the people can move.
 - Suggestions, not final: a death lands you back in the pub (place for repeat-run dialogue). The opening plays only when the
   game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or door starts a run in two taps
   at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
+- To start with, the pub has the three heroes and the quest master; random visitors come later (Lexi, 2026-12-29).
 - Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; who the quest master is; the pub's name; where Renown, hero levels and stats, and reset progress go.
-- **Room still made 2026-12-29** (16 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
+- **Room still made 2026-12-29** (20 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
   - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
     (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
   - **Big things on the wall must be generated as part of it.** A hearth and door drawn in code looked added in (Lexi).
@@ -183,10 +184,13 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   - Table and rugs are generated too (Lexi, 2026-12-29; code-drawn rugs are gone). `table.png` is the table standing on its wine red rug in one picture, so its shadow
     belongs to the rug; it is a layer of its own at x -6, y 466 (back edge y 499), with its magenta wood turned to the room's browns in code. The blue visitor rug is part of `pub.png`.
   - Pub characters are 1.5x fight size, about 160px tall (first try at fight size was too small).
-  - **Calm poses** (2026-12-29, 5 generations): Knight and Rogue, each standing and seated, no weapons, `art/pub/people/`, 192x192. Recipe, 1 generation each: `edit_image_pixen`
-    from the hero's 256 original (Rogue: idle frame doubled) with output 192x192, "Change only her pose: ... Keep everything else exactly the same". At this size Pixen kept the
-    Knight's face, hair, armor and proportions. Seated = the standing pose with "Change only her arms", cut off at the table edge in code (`SEATED`). Say "both feet flat on the
-    ground" and "mouth closed". One pose serves every weapon, since no weapon shows.
+  - **Heroes in the pub** (2026-12-29, 9 generations): Knight, Rogue and Mage, each standing and seated, no weapons, `art/pub/people/`, 192x192. One pose serves every weapon.
+    - Lexi: the Rogue and the Mage are made **from the bald base** (`knight-paperdoll/source/base.png`), so all three share face, outline and proportions. Recipe, 1 generation:
+      `edit_image_pixen` on the base, output 192x192, "Dress this same character as ..., and let her stand upright and relaxed, both feet flat on the ground", hair, clothes, "mouth closed",
+      "Keep the same big head and small body chibi proportions, the same face shape, the same size and height of the body". The Knight comes from her own original.
+    - Seated = the standing pose with "Change only her arms" (1 generation; the face stays pixel for pixel), cut off at the table edge in code (`SEATED`).
+    - The Mage: long pink hair, violet star hat and cloak, plum tunic, satchel, from her old placeholder; she reads a book at the table. The Rogue now wears her hood up and smirks.
+      Her fight art still shows the old look without the hood (`rogue-unhooded-*` in `source/people/` are the first pub poses, from that look).
   - Middle and feet: picked hero x 440 y 446, quest master x 574 y 434, visitor x 676 y 600. Seated: x 84 and x 214, cut edge at y 500.
   - Style colors don't reach the pub poses yet: the Knight's need a color mask, like her fight strips.
   - `source/` also keeps earlier single rooms: `first-room`, `hearth-raw`, `hearth-other-version`, `left-raw`. Not used.
