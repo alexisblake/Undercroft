@@ -3,6 +3,13 @@
 let talkTimer=0;
 /* Scenes are the Knight's story, and each plays once per save. */
 function sceneDue(id){return run.hero==='runaway'&&!(meta.scenes||{})[id];}
+/* The scene of this monster at this moment (start, half, end), or nothing if there is none or it has been seen. */
+function fightScene(m,when){const id=(FIGHT_SCENES[m]||{})[when];return id&&sceneDue(id)?id:'';}
+/* Some bosses talk once they are down to half their health: after the blow has played, before anyone acts again. */
+function halfTalk(){
+  const f=run.fight,m=f.m;if(m.hp<=0||m.hp>m.max/2||!fightScene(m.id,'half'))return;
+  S.lock=1;setTimeout(()=>{S.lock=0;if(run.fight===f&&S.screen==='fight'&&!S.dlg)talk(fightScene(m.id,'half'));},1200);
+}
 function talk(id,then){S.dlg={id,i:0,shown:0,then};document.body.classList.add('talking');renderDock();drawTalk();typeOn();}
 function talkLine(){const [who,x,face]=SCENES[S.dlg.id][S.dlg.i];return {who,x,face:PORTRAIT[who+'-'+face]||PORTRAIT[who],name:who==='miku'&&(hs('runaway').name||'').trim()||SPEAKER[who].n,shout:/[A-Z]{4}/.test(x)&&x===x.toUpperCase()};}
 function drawTalk(){

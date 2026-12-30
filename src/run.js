@@ -56,7 +56,7 @@ function enter(door){
   if(run.chamber===1&&LAYERS[run.layer].rule)log(LAYERS[run.layer].rule);
   if(m.duel)log('The Fairy King accepts your challenge. A duel for the Duke\u2019s amulet!');
   startTurn();S.screen='fight';render();
-  if(id==='warden'&&sceneDue('keyholder'))talk('keyholder');
+  const sc=fightScene(id,'start')||(run.layer===2&&sceneDue('floor2')?'floor2':'');if(sc)talk(sc);
 }
 function drawN(n){
   const f=run.fight;
@@ -131,7 +131,7 @@ function play(i){
       const ms=Math.min(1300,Math.max(450,A[a].n*(HANIM_MS[a]||80)));
       S.lock=1;render();setTimeout(()=>{S.lock=0;win();},ms);return;}
     return win();}
-  render();
+  render();halfTalk();
 }
 function tide(){return (run.layer===2||hasP('tide'))&&run.fight?Math.max(0,run.fight.turn-3):0;}
 function atkVal(m,v){let d=v+m.str+tide();if(m.weak>0){d=Math.floor(d/2);if(run.wp&&run.wp.freeze)d=Math.max(0,d-run.wp.freeze);}return d;}
@@ -179,7 +179,7 @@ function endTurn(){
   if(k==='a'){const ab=m.i.filter(q=>q[0]==='a').map(q=>q[1]);S.lungeFoe=(ab.length>1&&v>=Math.max(...ab))?2:1;}
   if(run.hp<=0){run.hp=0;return loseFight();}
   if(m.hp<=0)return win();
-  startTurn();render();
+  startTurn();render();halfTalk();
 }
 function win(){
   const mm=run.fight.m;
@@ -190,7 +190,7 @@ function win(){
     const A=ART[run.hero],hw=A.anims&&A.anims.win?A.anims.win.n*HANIM_MS.win:0,ed=EANIM[mm.id]&&EANIM[mm.id].anims.dead?(EANIM[mm.id].anims.dead.n*0.2+0.3)*1000:900;
     S.dying=1;S.heroAnim=A.anims&&A.anims.win?'win':0;render();
     const done=()=>{winNow();S.dying=0;};
-    setTimeout(()=>{if(mm.id==='warden'&&sceneDue('keyholderEnd'))talk('keyholderEnd',done);else done();},Math.max(2200,ed+700,hw+500));return;}
+    setTimeout(()=>{const sc=fightScene(mm.id,'end');if(sc)talk(sc,done);else done();},Math.max(2200,ed+700,hw+500));return;}
   winNow();
 }
 /* The hero falls: hold on the defeat animation before the end screen. */
@@ -205,7 +205,7 @@ function winNow(){
   const m=run.fight.m;
   if(m.phase2&&!m.p2done){
     const p2=m.phase2;m.p2done=1;m.id=p2.id;m.n=p2.n;m.hp=m.max=Math.round(p2.hp*hpMul(m));m.i=p2.i;m.idx=0;m.blk=0;m.str=hasP('swift')?1:0;
-    log('The Saint falls\u2026 and rises again, unveiled.');S.hitFoe=0;render();return;
+    log('The Saint falls\u2026 and rises again, unveiled.');S.hitFoe=0;render();const sc=fightScene(m.id,'start');if(sc)talk(sc);return;
   }
   const g=LAYERS[run.layer].earn[PLAN[run.chamber-1]]*(m.elite?2:1)+(hasT('coin')?1:0);run.embers+=g;S.gain=g;
   if(m.elite){run.reward={type:'elite',opts:shuffle(Object.keys(TRINKETS).filter(t=>!run.trinkets.includes(t))).slice(0,2)};if((run.ultGot||0)<ULT_MAX&&Math.random()<.35)run.reward.ult=rnd(ULTS);}

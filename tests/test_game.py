@@ -231,7 +231,7 @@ async def main():
         faces = await pg.evaluate('''async()=>{const bad=[],seen=[];for(const k in SCENES)for(const [w,x,f] of SCENES[k])if(f){seen.push(f);if(!PORTRAIT[w+'-'+f])bad.push(w+'-'+f);}
           for(const k in PORTRAIT){const im=new Image();im.src=PORTRAIT[k];await im.decode().catch(()=>{});if(im.naturalWidth!==96||im.naturalHeight!==96)bad.push(k);}
           const keep=S.dlg;S.dlg={id:'delving',i:1,shown:0};const yell=talkLine().face===PORTRAIT['miku-yell'];S.dlg.i=3;const calm=talkLine().face===PORTRAIT.miku;S.dlg=keep;return [seen.length,bad,yell,calm]}''')
-        check(faces[0] == 6 and not faces[1] and faces[2] and faces[3], f'every line shows its own face {faces}')
+        check(faces[0] >= 6 and not faces[1] and faces[2] and faces[3], f'every line shows its own face {faces}')
         check(foe == 'rats' and one == want['delving'], f'the first dungeon scene plays, against a rat {foe} {len(one)}')
         ready = await pg.evaluate("()=>[!!document.querySelector('[data-act=end]'),document.body.classList.contains('talking'),run.fight.hand.length,JSON.parse(localStorage.getItem(SAVE_KEY)).scenes]")
         check(ready == [True, False, 4, {'delving': 1}], f'then the fight starts, and the scene is remembered {ready}')
@@ -251,6 +251,39 @@ async def main():
         over = await pg.evaluate("()=>[S.screen,S.dying,run.fight]")
         check(two == want['keyholder'] and three == want['keyholderEnd'], f'the Keeper of the Key talks before and after his fight {len(two)} {len(three)}')
         check(fallen == [True, True] and over == ['reward', 0, None], f'he stays down while he talks, then the reward comes {fallen} {over}')
+        # every other boss scene, in the order a run meets them
+        blow = "()=>{const f=run.fight;run.hp=run.max;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}"
+        talks = "()=>!!S.dlg&&!!document.querySelector('.tbox.talk')"
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'gate'})}"); r1 = await scene()
+        await pg.evaluate("()=>{const f=run.fight;f.m.hp=f.m.max/2+1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
+        held = await pg.evaluate("()=>{const t=run.fight.turn;endTurn();return [S.lock,run.fight.turn===t,!!S.dlg]}")   # nobody acts until he has spoken
+        await pg.wait_for_function(talks, timeout=5000); r2 = await scene()
+        free = await pg.evaluate("()=>[S.lock,S.dlg,!!run.fight&&run.fight.m.hp>0]")
+        await pg.evaluate("()=>{run.chamber=PLAN.length}"); await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); r3 = await scene()
+        check([r1, r2, r3] == [want['ratthew'], want['ratthewHalf'], want['ratthewEnd']], f'Ratthew talks before, halfway through and after his fight {len(r1)} {len(r2)} {len(r3)}')
+        check(held == [1, True, False] and free == [0, None, True], f'the fight waits for his halfway speech, then goes on {held} {free}')
+        below = await pg.evaluate("()=>[run.layer,S.screen]")
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'eel'})}"); f2 = await scene()
+        check(below == [2, 'doors'] and f2 == want['floor2'], f'Floor 2 opens with its own line {below} {f2}')
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'choir'})}"); c1 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); c2 = await scene()
+        check([c1, c2] == [want['choirmaster'], want['choirmasterEnd']], f'The Choirmaster talks before and after her fight {len(c1)} {len(c2)}')
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'saint'});run.chamber=PLAN.length}"); s1 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000)
+        risen = await pg.evaluate("()=>run.fight.m.id"); s2 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); s3 = await scene()
+        floor = await pg.evaluate("()=>[run.layer,S.screen]")
+        check([s1, s2, s3] == [want['saint'], want['unveiled'], want['unveiledEnd']] and risen == 'saint2' and floor == [3, 'doors'], f'the Saint talks before her fight, unveiled, and after her defeat {len(s1)} {len(s2)} {len(s3)} {risen} {floor}')
+        # a halfway scene also comes when Burn does it at the end of a turn
+        await pg.evaluate("()=>{delete meta.scenes.ratthewHalf;enter({kind:'fight',mon:'gate'});const f=run.fight;run.hp=run.max;f.m.hp=f.m.max/2+1;f.m.burn=3;endTurn()}")
+        await pg.wait_for_function(talks, timeout=5000); check(await scene() == want['ratthewHalf'], 'the halfway speech also comes when Burn brings him there')
+        if font:
+            long = []
+            for w in [360, 390]:
+                await pg.set_viewport_size({'width': w, 'height': 640})
+                long += await pg.evaluate("()=>{const bad=[];for(const k in SCENES)SCENES[k].forEach((l,i)=>{S.dlg={id:k,i,shown:0};drawTalk();const b=document.querySelector('.tbox.talk').getBoundingClientRect(),t=document.querySelector('.talk .say>span').getBoundingClientRect();if(t.bottom>b.bottom-4)bad.push(innerWidth+' '+l[1]);});stopTalk();render();return bad}")
+            await pg.set_viewport_size({'width': 390, 'height': 760})
+            check(not long, f'every line fits the dialogue box {long}')
         quiet = await pg.evaluate("()=>{const o=[];startRun('runaway');o.push(!!S.dlg);enter({kind:'fight',mon:'warden'});o.push(!!S.dlg);meta.scenes={};startRun('cutpurse');o.push(!!S.dlg);startRun('runaway');o.push(!!S.dlg);document.querySelector('[data-act=tskip]').click();o.push(!!S.dlg,!!meta.scenes.delving);return o}")
         check(quiet == [False, False, False, True, False, True], f'scenes play once, only for the Knight, and can be skipped {quiet}')
         await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")

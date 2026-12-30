@@ -169,7 +169,13 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   `edit_image_pixen` on the approved 96px portrait doubled to 192, output 96, "Change only her facial expression: ... Keep everything else exactly the same". Then copy only the
   changed face pixels onto the approved portrait, so hair and outline never move. Fixed by hand: inner brows down for disgust (it looked worried), a raised mouth corner for smug.
 - More scenes for repeated runs are planned; Lexi writes them.
-- New scene: add it to `SCENES`, start it with `if(sceneDue(id))talk(id,then)`; new speaker: `PORTRAIT` + `SPEAKER`.
+- **Floors 1 and 2 are written and in the game** (2026-12-30, branch `feature/dialogue-floors-1-2`): Ratthew (before, at half health, after), first fight on Floor 2, The Choirmaster (before, after),
+  the Drowned Saint (before), the Saint Unveiled (as she rises, after). Story so far: Miku looks for the Duke's amulet, Ratthew takes her for a servant of the fairies, and another rat, "not Ratthew", has the amulet.
+  - The halfway speech comes after the blow that brings him to half health; the fight waits (`halfTalk`). His summon still comes at the end of that turn.
+  - Two speeches are too long for the box and are split over two taps, words unchanged. A line fits about four rows on a 360px phone (the tests measure every line).
+  - Claude picked Miku's faces for these scenes from the four she has; Lexi hasn't confirmed them.
+  - **Portraits of Ratthew, the Rat Minions, The Choirmaster and both Saints are stand-ins**: 96x96 cut straight from the 256 stills, no generations. Replace the files in `art/portraits/` when Lexi has drawn them.
+- New scene: add it to `SCENES`. For a monster's fight, name it in `FIGHT_SCENES` (start, half, end), nothing else needed; anywhere else use `if(sceneDue(id))talk(id,then)`. New speaker: `PORTRAIT` + `SPEAKER`.
 
 ## The pub (home screen; started 2026-12-29, branch `feature/pub`)
 - Decided by Lexi: the home screen becomes a pub. A table with the other heroes, a side room for weapons and customization, and a quest
