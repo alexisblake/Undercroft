@@ -163,10 +163,10 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Decided by Lexi: the home screen becomes a pub. A table with the other heroes, a side room for weapons and customization, and a quest
   master beside a door that leads to the dungeon (since 2026-12-29 a closed door to the outside, where it is night; not a cellar). The intro works like Stardew Valley's: the view lowers onto the outside of the pub, then tap to start.
 - Order: main room first, then the opening. Lexi sees the room as a still before anything is built. About 15 to 25 generations in total; ask before each step.
-- **Two rooms** (Lexi, 2026-12-29: a second one against crowding), each 390x720, one phone screen, no scrolling:
-  - `hearth.png`, opens first: hearth in the middle, the picked hero and the quest master standing in front of it, closed door to the outside (night in its window) on the
-    right, doorway to the other room on the left, a blue rug for a random visitor.
-  - `left.png`: weapon rack and mirror (weapons, style), notice board, the table a little to the left with the other heroes behind it from the chest up, rugs, a visitor spot.
+- **One long room, 768x720, that slides left and right** behind a phone screen (Lexi, 2026-12-29). She wanted a second room against crowding, but two separate
+  pictures read as two different places: beams, plaster and boards must be the same and line up all the way across.
+  - Right end, opens first: hearth, the picked hero and the quest master standing in front of it, closed door to the outside (night in its window), a blue rug for a random visitor.
+  - Left end: weapon rack and mirror (weapons, style), notice board, the table a little to the left on a wine red rug, the other heroes behind it from the chest up.
     The Mage is a shadow for now. Everyone is drawn at the same, bigger scale.
 - **Opening**: 390x1440, one tall picture. Sky, moon and title at the top; at the bottom the pub with a swinging sign, lit windows, a door and a glowing cellar grate.
 - Things to tap stay thumb-sized. The bottom strip stays plain (the 116px dialogue box covers it), nothing important in the top strip (shorter phones cut it off).
@@ -175,13 +175,15 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or door starts a run in two taps
   at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
 - Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; who the quest master is; the pub's name; where Renown, hero levels and stats, and reset progress go.
-- **Room stills made 2026-12-29** (7 generations so far; the two rooms wait for Lexi's approval). `python3 tools/pub.py` builds `art/pub/` from `art/pub/source/`.
-  - `create_image_pixen` makes at most 262,144 pixels, so 390x720 is too big for one picture. Rooms are made at 384x680 with one shared prompt and seed 42; code moves them up
-    84px, continues the floorboards along their own lines, fills the edges. The first number pair in `ROOMS` is the point the board lines meet: measure it for a new room.
-  - **Big things on the wall must be generated as part of the room.** A hearth and door drawn in code looked added in (Lexi): the light, stone and wood didn't belong together.
-  - Rugs and the table shadow are drawn in code. The table is its own layer: at x 4, y 475, back edge y 505, legs end y 605.
+- **Room still made 2026-12-29** (9 generations so far, waits for Lexi's approval). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
+  - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
+    (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
+  - **Big things on the wall must be generated as part of it.** A hearth and door drawn in code looked added in (Lexi).
+  - In code: floor made to recede (`ROWS`), its light spots evened out, light pools under the hearth and lanterns, dark ceiling with the braces carried on, rugs, plaster 20% darker.
+  - The table is its own layer: at x 4, y 475, back edge y 505, legs end y 605. It carries its own shadow.
   - Pub characters are 1.5x fight size, about 160px tall (first try at fight size was too small). The Knight's 256 frames shrink to 192 for this. The Rogue has no
-    256 source, so make her new pub art at this size. Feet: picked hero y 470, quest master y 428, visitor on the blue rug y 606.
+    256 source, so make her new pub art at this size. Feet: picked hero y 452, quest master y 436, visitor on the blue rug y 606.
+  - `source/` also keeps earlier single rooms: `first-room`, `hearth-raw`, `hearth-other-version`, `left-raw`. Not used.
   - The opening needs two or three pieces joined in code.
 
 ## Loading screen and portraits (2026-12-27)
