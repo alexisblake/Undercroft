@@ -66,7 +66,7 @@ const SCENES={
   choirmaster:[
     ['miku',"Is that music?"],
     ['miku',"It sounds awful!","gross"],
-    ['choir',"Are you here for recital?"],
+    ['choir',"Are you here for the recital?"],
     ['miku',"No, I'm looking for the Duke's amulet, have you seen it?"],
     ['choir',"Unfortunately, you don't have a choice. You will join us, alive or not!"],
     ['miku',"Does no one listen in this place?","yell"]],
