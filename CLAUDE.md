@@ -174,9 +174,11 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 - Suggestions, not final: a death lands you back in the pub (place for repeat-run dialogue). The opening plays only when the
   game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or door starts a run in two taps
   at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
+- **The quest master is a retired adventurer in their 40s** (Lexi, 2026-12-29). Two versions from the bald base, waiting for her pick: `questmaster-a` (man) and `questmaster-b` (woman)
+  in `source/people/`: cream shirt, moss green vest, leather apron, keys, lantern; mirrored in the pub to face the heroes. Scars came out as gray smudges, faces older and sadder than asked.
 - To start with, the pub has the three heroes and the quest master; random visitors come later (Lexi, 2026-12-29).
-- Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; who the quest master is; the pub's name; where Renown, hero levels and stats, and reset progress go.
-- **Room still made 2026-12-29** (20 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
+- Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; which version of the quest master; the pub's name; where Renown, hero levels and stats, and reset progress go.
+- **Room still made 2026-12-29** (22 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
   - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
     (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
   - **Big things on the wall must be generated as part of it.** A hearth and door drawn in code looked added in (Lexi).
@@ -189,7 +191,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
       `edit_image_pixen` on the base, output 192x192, "Dress this same character as ..., and let her stand upright and relaxed, both feet flat on the ground", hair, clothes, "mouth closed",
       "Keep the same big head and small body chibi proportions, the same face shape, the same size and height of the body". The Knight comes from her own original.
     - Seated = the standing pose with "Change only her arms" (1 generation; the face stays pixel for pixel), cut off at the table edge in code (`SEATED`).
-    - The Mage: long pink hair, violet star hat and cloak, plum tunic, satchel, from her old placeholder; she reads a book at the table. The Rogue now wears her hood up and smirks.
+    - The Mage: long pink hair, violet star hat and cloak, plum tunic, satchel, from her old placeholder; she reads a book at the table. The Rogue now wears her hood up and smirks (Lexi: the hood stays).
       Her fight art still shows the old look without the hood (`rogue-unhooded-*` in `source/people/` are the first pub poses, from that look).
   - Middle and feet: picked hero x 440 y 446, quest master x 574 y 434, visitor x 676 y 600. Seated: x 84 and x 214, cut edge at y 500.
   - Style colors don't reach the pub poses yet: the Knight's need a color mask, like her fight strips.
