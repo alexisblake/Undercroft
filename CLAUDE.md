@@ -187,7 +187,14 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   - The box at the bottom has plain interface text only. Lexi writes what the quest master says.
   - `tools/pub.py` also makes `fire.png` (4 frames), a second frame for everyone standing (one row at the waist drops out: `WAIST`), and the `-mask.png` files. Seated heroes sink 1px in CSS.
   - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips). The Rogue's still don't work anywhere.
-- Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; the pub's name. The title moves to the opening once that exists.
+- **The opening: still made 2026-12-29** (branch `feature/opening`, 4 generations, first try each; waiting for Lexi's OK; nothing is in the game yet). `python3 tools/opening.py` joins
+  `art/opening/opening.png` (392x1440) and `sign.png` from `source/`.
+  - The street with the pub is one 392x668 picture, the sky with the moon another; they meet in plain dark sky, brought to one color in code with 104 rows of empty sky in between.
+  - The grate is a sewer grate in the street, glowing cold purple: the dungeon runs under the town (Lexi agreed). The sign shows a tankard, no words, because the pub has no name yet.
+  - The sign is a layer of its own (x 28, y 1189) so it can swing. The blank board that came with the picture was removed and its iron bar made 14px longer, both in code.
+  - Plan: title under the clouds, view lowers to the street, "Tap to start" in the sky above the roof, then the pub. Only when the game is opened; a tap skips the descent. Smoke, windows, stars and grate
+    move in code. On computers the picture stays phone-wide in the middle.
+- Open: the pub's name. The title moves to the opening once that exists.
 - **Room still made 2026-12-29** (25 generations; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
   - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
     (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
