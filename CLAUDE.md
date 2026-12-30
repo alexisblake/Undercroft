@@ -176,11 +176,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
 - **The quest master is a retired adventurer in his 40s** (Lexi, 2026-12-29; she picked the man): brown hair with gray temples, beard, moss green cloak and vest, leather shoulder guard,
   chest straps, bracers, keys, arms loose at his sides. **No lantern**: it forced a kitschy pose. Small nose. `source/people/questmaster.png`, mirrored by `tools/pub.py` to face the heroes.
-  Pixen changed gear and pose but ignored every request about the face, so nose, brows, mouth, scar and clean skin were repainted by hand (`questmaster-raw.png` = before).
-  `questmaster-a` and `questmaster-b` (a woman) are the first versions with the lantern, not used.
+  **Lexi rejected the hand-painted face (2026-12-29): regenerate faces instead of drawing them.** Editing the first version kept its old face; starting again from the bald base with
+  "Keep the same simple face: the same tiny nose, the same smooth clean skin" worked first time. Two takes wait for her pick: `questmaster-c` (gold-trimmed cloak, big head) and
+  `questmaster-d` (shoulder guard, keys, taller with a smaller head). `questmaster.png` is still the rejected hand-painted one until then; `-raw`, `-a`, `-b` are not used.
 - To start with, the pub has the three heroes and the quest master; random visitors come later (Lexi, 2026-12-29).
 - Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; the pub's name; where Renown, hero levels and stats, and reset progress go.
-- **Room still made 2026-12-29** (23 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
+- **Room still made 2026-12-29** (25 generations so far; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
   - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
     (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
   - **Big things on the wall must be generated as part of it.** A hearth and door drawn in code looked added in (Lexi).
