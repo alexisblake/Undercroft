@@ -176,6 +176,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - Claude picked Miku's faces for these scenes from the four she has; Lexi hasn't confirmed them.
   - **Ratthew's portrait is final** (Lexi approved it 2026-12-30; 2 generations, from her sketch, usual recipe). Between the two generations, wrong colors were fixed in code on the 256 version
     (pink gums to ivory teeth, gray fur to lavender), so the 96px redraw started clean. By hand afterwards: his sideways glance, teeth, pointed cheek tuft. Pale lilac brows, as in his fight art.
+  - **Ratthew and the Keeper of the Key each have a yelling and a defeated face** (`yell`, `defeat`; Lexi approved all four 2026-12-30; 5 generations). Same recipe as Miku's faces, joined onto the
+    approved portrait in code so crown, ear, collar and hood never move. Ratthew loses with a bitter grimace, no tear (Lexi turned down a sad, crying one). The Keeper is at peace: only his eyes and
+    brows change, because PixelLab shaved a bald patch around his mouth. It also punches holes in his red hood, so never use its picture outside the face.
   - **Portraits of the Rat Minions, The Choirmaster and both Saints are stand-ins**: 96x96 cut straight from the 256 stills, no generations. Replace the files in `art/portraits/` when Lexi has drawn them.
 - New scene: add it to `SCENES`. For a monster's fight, name it in `FIGHT_SCENES` (start, half, end), nothing else needed; anywhere else use `if(sceneDue(id))talk(id,then)`. New speaker: `PORTRAIT` + `SPEAKER`.
 
