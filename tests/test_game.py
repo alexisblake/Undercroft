@@ -60,9 +60,26 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('response', lambda r: missing.append(r.url) if r.status >= 400 and '/art/' in r.url else None)
         await pg.goto(url)
-        await pg.wait_for_function("typeof S!=='undefined' && S.screen==='home' && !!document.querySelector('[data-act]')", timeout=60000)
+        await pg.wait_for_function("typeof S!=='undefined' && S.screen==='title' && !!document.querySelector('.opening')", timeout=60000)
+        await pg.click('[data-act="begin"]'); skipped = await pg.evaluate("()=>S.landed===1&&S.screen==='title'")   # one tap skips the way down, one goes inside
+        await pg.click('[data-act="begin"]'); await pg.wait_for_function("S.screen==='home' && !!document.querySelector('.pub')", timeout=5000)
         await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")   # the other tests start in the fight itself
-        print('Load'); check(not errs, f'no script errors on load {errs[:2]}'); check(not missing, f'all art files found {missing[:3]}')
+        print('Load'); check(not errs, f'no script errors on load {errs[:2]}'); check(not missing, f'all art files found {missing[:3]}'); check(skipped, 'the opening comes first; one tap skips the way down, the next one opens the pub')
+
+        print('The opening')
+        bad = []
+        for w, h in [(360, 640), (390, 844), (440, 956), (1200, 860)]:
+            await pg.set_viewport_size({'width': w, 'height': h})
+            r = await pg.evaluate("""()=>{S.screen='title';S.landed=0;render();const q=s=>document.querySelector('.opening '+s).getBoundingClientRect(),d=document.createRange();d.selectNodeContents(document.querySelector('.opening h1'));
+              const a=d.getBoundingClientRect(),top=q('.scene').top;land();const s=q('.scene'),t=q('.tap'),roof=s.top+838;return [a.left>=8&&a.right<=innerWidth-8&&a.top>0&&a.bottom<innerHeight,Math.abs(top)<1,Math.abs(s.bottom-innerHeight)<1,innerWidth>448||(s.left<=0&&s.right>=innerWidth),t.top>=0&&t.top<roof]}""")
+            if not all(r): bad.append([w, h, r])
+        check(not bad, f'title, street and "Tap to start" sit right on every screen size {bad}')
+        await pg.set_viewport_size({'width': 390, 'height': 760})
+        sizes = await pg.evaluate("""async()=>{const out=[];for(const [k,w,h] of [['pic',448,1440],['stars',1792,860],['windows',1792,230],['smoke',768,104],['sign',512,64],['grate',448,108]]){const im=new Image();im.src=OPENING[k];await im.decode();if(im.width!==w||im.height!==h)out.push(k);}return out}""")
+        await pg.evaluate("()=>{S.screen='title';S.landed=0;render()}"); await pg.wait_for_function("S.landed===1", timeout=12000)
+        await pg.click('[data-act="begin"]'); await pg.wait_for_function("S.screen==='home'", timeout=5000)
+        again = await pg.evaluate("()=>{S.screen='board';S.tab='news';render();document.querySelector('[data-act=\"home\"]').click();return S.screen}")
+        check(not sizes and again == 'home', f'the view comes down by itself, and going back to the pub does not replay it {sizes} {again}')
 
         print('Sprite strips')
         n, bad = await pg.evaluate(DIMS); check(not bad, f'{n} strips match their frame counts {bad[:5]}')
