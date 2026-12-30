@@ -172,8 +172,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or cellar door starts a run in two taps
   at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
 - Open: who the quest master is; the pub's name; where Renown, hero levels and stats, and reset progress go.
-- Size limit: `create_image_pixen` makes at most 262,144 pixels (512x512), so 390x720 is too big for one picture. Plan: make the room at 384x680 and add the
-  plain top, bottom and edge strips in code. The opening needs two or three pieces joined in code.
+- **Room still made 2026-12-29** (3 generations, waiting for Lexi's approval): `art/pub/room.png` and `table.png`, built by `python3 tools/pub.py` from `art/pub/source/`.
+  - `create_image_pixen` makes at most 262,144 pixels, so 390x720 is too big for one picture. The room was made at 384x680; code moves it up 84px (the floor
+    started too low for the table to clear the dialogue box), continues the floorboards along their own lines, and fills the edges. `VX, VY` = the point the board lines meet.
+  - The floor starts at y 396. Back edge of the table y 505, legs end y 605. The table is its own layer, so heroes sit behind it.
+  - Table fixes in code: red specks that looked like blood, and the flat disc behind the candle flame.
+  - The opening needs two or three pieces joined in code.
 
 ## Loading screen and portraits (2026-12-27)
 - Loading screen: Lexi's sketch of a flame that swells and shrinks, `art/ui/loading-flame.png` (8 frames of 36x48, shown at 2x, wisp colors).
