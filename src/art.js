@@ -59,31 +59,32 @@ function spriteURL(key,over){
   }catch(e){IMG[ck]='';}
   return IMG[ck];
 }
-/* Hero art: the Runaway's portrait plus 6-frame animation strips for the Cutpurse and Ashbound.
+/* Hero art: animation strips, one set per weapon form (below).
    Customization recolors by hue band so the same looks apply to every piece of hero art. */
 const ART={
   runaway:{sets:{base:{spin:{src:'art/heroes/knight/spin.png',n:8},fire:{src:'art/heroes/knight/fire.png',n:17},eye:{src:'art/heroes/knight/eye.png',n:17},hurt:{src:'art/heroes/knight/hurt.png',n:9},idle:{src:'art/heroes/knight/idle.png',n:9},yell:{src:'art/heroes/knight/yell.png',n:9},heal:{src:'art/heroes/knight/heal.png',n:17},win:{src:'art/heroes/knight/win.png',n:13},atk:{src:'art/heroes/knight/atk.png',n:13},thorn:{src:'art/heroes/knight/thorn.png',n:17},breathe:{src:'art/heroes/knight/breathe.png',n:5},guard:{src:'art/heroes/knight/guard.png',n:9},dead:{src:'art/heroes/knight/dead.png',n:6}}},get anims(){return this.sets[weaponLook('runaway')]||this.sets.base;},src:'',frames:9,w:128,h:128,pix:1,cx:.48,rw:96,sw:192,
     cls:(h,s,l)=>(h>=245&&h<=295&&s>.08&&s<.4&&l>.7)?'hair':(h>=222&&h<=255&&s>.25&&l>.1&&l<.45)?'outfit':(h>=12&&h<=35&&s>.3&&l>.75)?'skin':null},
-  cutpurse:{anims:{spin:{src:'art/heroes/rogue/spin.png',n:8},ultdef:{src:'art/heroes/rogue/ultdef.png',n:17},atk:{src:'art/heroes/rogue/atk.png',n:9},thorn:{src:'art/heroes/rogue/thorn.png',n:13},ultatk:{src:'art/heroes/rogue/ultatk.png',n:17},fire:{src:'art/heroes/rogue/fire.png',n:9},guard:{src:'art/heroes/rogue/guard.png',n:9},idle:{src:'art/heroes/rogue/idle.png',n:5},eye:{src:'art/heroes/rogue/eye.png',n:13},hurt:{src:'art/heroes/rogue/hurt.png',n:9},heal:{src:'art/heroes/rogue/heal.png',n:9},win:{src:'art/heroes/rogue/win.png',n:13},dead:{src:'art/heroes/rogue/dead.png',n:13}},src:'',frames:9,w:128,h:128,pix:1,cx:.48,rw:96,sw:192,
-    cls:()=>null},
-  ashbound:{src:'art/heroes/ashbound/portrait.png',frames:6,w:51,h:47,maskRef:{hair:.75,skin:.85,outfit:.32},
-    cls:(h,s,l)=>((h>=300||h<5)&&s>.35&&l>.55&&l<.9)?'hair':(h>=250&&h<=285&&s>.3&&l>.28&&l<.68)?'outfit':(h>=12&&h<=35&&s>.25&&l>.72)?'skin':null},
+  cutpurse:{sets:{base:{}},get anims(){return this.sets[weaponLook('cutpurse')]||this.sets.base;},src:'',frames:9,w:128,h:128,pix:1,cx:.48,rw:96,sw:192,maskRef:{hair:.17,skin:.87,outfit:.29},cls:()=>null},
+  ashbound:{sets:{base:{}},get anims(){return this.sets[weaponLook('ashbound')]||this.sets.base;},src:'',frames:9,w:128,h:128,pix:1,cx:.48,rw:96,sw:192,maskRef:{hair:.75,skin:.85,outfit:.32},cls:()=>null},
 };
-/* A hero can have a full set of strips per weapon form: art/heroes/knight/<form>/<animation>.png. Forms without a set use the base art. */
+/* A hero can have a full set of strips per weapon form: art/heroes/<hero>/<form>/<animation>.png. Forms without a set use the base art.
+   For the Rogue and the Mage the base is their first weapon (made by tools/hero_set.py), shown for every weapon until the others are drawn. */
 const SET_FRAMES={idle:8,breathe:8,spin:8,atk:13,guard:7,hurt:7,yell:9,win:12,dead:6,fire:15,thorn:15,eye:15,heal:15};
 const WEAPON_SETS={runaway:{blade:['rusted-blade','knights-sword','oathkeeper','dawnbreaker'],shield:['iron-broadsword','wardens-broadsword','truthteller','the-last-bastion'],
   spear:['rapier','duelists-rapier','seventh-cloud','sky-piercer']}};   // weapon line -> folder for each form, in order (missing forms use the base art)
-for(const f of Object.values(WEAPON_SETS.runaway).flat()){const o=ART.runaway.sets[f]={};for(const a in SET_FRAMES)o[a]={src:`art/heroes/knight/${f}/${a}.png`,n:SET_FRAMES[a]};}
+const setArt=dir=>{const o={};for(const a in SET_FRAMES)o[a]={src:`${dir}/${a}.png`,n:SET_FRAMES[a]};o.idle.mask=`${dir}/color-mask.png`;return o;};
+for(const f of Object.values(WEAPON_SETS.runaway).flat())ART.runaway.sets[f]=setArt('art/heroes/knight/'+f);
+ART.cutpurse.sets.base=setArt('art/heroes/rogue/chipped-shivs');ART.ashbound.sets.base=setArt('art/heroes/mage/charred-stick');
 /* The set to show: the weapon a run started with, or the equipped one on the menu screens. */
 function weaponLook(k){
   const inRun=run&&run.hero===k&&!['home','board','custom','arms','pact'].includes(S.screen),id=inRun?run.weapon:curWeapon(k).id;
   return ((WEAPON_SETS[k]||{})[id]||[])[inRun?run.wtier:tierOf(wxp(k,id))]||'base';
 }
-/* Which pixels are hair and skin, per set (made by tools/color_mask.py): one row per animation.
+/* Which pixels are hair and skin, per set (made by tools/color_mask.py, for the Rogue and the Mage by tools/hero_set.py): one row per animation.
    255 = hair, 64 = skin, 32 = cloth in an odd shade, 128 = never recolored (outlines, eyes), 0 = the outfit color may apply.
    Her cloth, sword and slash trail share shades with her hair and skin, so shade alone can't tell them apart. */
 const MASK_ROWS=['idle','breathe','spin','atk','guard','hurt','yell','win','dead','fire','thorn','eye','heal'];
-for(const f in ART.runaway.sets)ART.runaway.sets[f].idle.mask=`art/heroes/knight/${f==='base'?'':f+'/'}color-mask.png`;
+ART.runaway.sets.base.idle.mask='art/heroes/knight/color-mask.png';
 const MASK_REF={hair:.84,skin:.87,outfit:.28};   // lightness of her main hair and skin shades: these become the chosen color, the rest shade around them
 const KNIGHT_CHIBI='art/heroes/knight/chibi.png';
 const artImg={};

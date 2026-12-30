@@ -2,7 +2,7 @@
 "use strict";
 const MOVERS=['knight','rogue','mage'];   // who has walk and rise strips; anyone else would jump from place to place
 const PUB={room:'art/pub/pub.png',table:'art/pub/table.png',fire:'art/pub/fire.png',master:'art/pub/people/questmaster.png',heroes:{}};
-for(const [k,n,mask] of [['runaway','knight',1],['cutpurse','rogue',0],['ashbound','mage',1]]){const f=p=>Object.assign({src:`art/pub/people/${n}-${p}.png`},mask?{mask:`art/pub/people/${n}-${p}-mask.png`}:{});PUB.heroes[k]={standing:f('standing'),seated:f('seated')};if(MOVERS.includes(n))Object.assign(PUB.heroes[k],{walk:f('walk'),rise:f('rise'),behind:f('behind'),away:f('away')});}
+for(const [k,n] of [['runaway','knight'],['cutpurse','rogue'],['ashbound','mage']]){const f=p=>({src:`art/pub/people/${n}-${p}.png`,mask:`art/pub/people/${n}-${p}-mask.png`});PUB.heroes[k]={standing:f('standing'),seated:f('seated')};if(MOVERS.includes(n))Object.assign(PUB.heroes[k],{walk:f('walk'),rise:f('rise'),behind:f('behind'),away:f('away')});}
 /* Inside each 192px canvas: the middle, the row under the feet, and the row where the table cuts a seated hero. */
 const PUBAT={runaway:[89,180,120],cutpurse:[92,179,124],ashbound:[99,183,122]},BEHINDAT={runaway:93,cutpurse:96,ashbound:96};      // BEHINDAT: the middle when seen from behind
 /* Where everyone is. S.cast: hero -> {pose: seated, rise, sink, walk or standing; seat; x, y (floor under the feet); flip (faces left); back (seen from behind); f (frame); path; then}.

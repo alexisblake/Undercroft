@@ -97,6 +97,18 @@ async def main():
         looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['shield',2],['shield',3],['spear',0],['spear',1],['spear',2],['spear',3]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
         check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'wardens-broadsword', 'truthteller', 'the-last-bastion', 'rapier', 'duelists-rapier', 'seventh-cloud', 'sky-piercer'], f'each form shows its own set {looks}')
 
+        print('Rogue and Mage base sets')
+        got = await pg.evaluate("""async()=>{const out={sets:[],bad:[]},px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width];};
+          for(const k of ['cutpurse','ashbound']){const s=ART[k].sets.base;out.sets.push(MASK_ROWS.every(a=>s[a]&&s[a].n===SET_FRAMES[a])&&Object.keys(s).length===13);
+            const [m,mw]=await px(s.idle.mask);
+            for(const an of ['idle','breathe','atk','fire','dead'])for(const [part,lo,hi] of [['hair',201,255],['skin',41,100],['outfit',21,40]]){let u;const row=MASK_ROWS.indexOf(an);
+              for(let i=0;i<300&&!(u=tint(k,{[part]:3},s[an].src,s.idle.mask,-128*row,()=>[])).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
+              const [a,w]=await px(s[an].src),[b]=await px(u);let hit=0,leak=0;
+              for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]){const q=i/4,v=m[((row*128+Math.floor(q/w))*mw+q%w)*4];v>=lo&&v<=hi?hit++:leak++;}
+              if(leak||hit<40*s[an].n)out.bad.push([k,an,part,hit,leak]);}}
+          return out;}""")
+        check(got == {'sets': [True, True], 'bad': []}, f'both have all 13 animations, and style colors stay on hair, skin and clothes {got}')
+
         print('Weapon tiles and style screen')
         got = await pg.evaluate("""async()=>{const out={};S.wh='runaway';S.screen='arms';render();const im=[...document.querySelectorAll('.wtile')];await Promise.all(im.map(i=>i.decode()));out.tiles=im.map(i=>i.naturalWidth);
           S.wh='cutpurse';render();out.rogue=document.querySelectorAll('.wtile').length;out.still=[];for(const k of ['runaway','cutpurse']){S.cust=k;S.screen='custom';render();out.still.push(!!document.querySelector('.cust .anim-idle')&&!document.querySelector('.cust .anim-spin'));}
@@ -251,19 +263,23 @@ async def main():
         after = await pg.evaluate("()=>S.dying||0")
         check('anim-atk' in mid[0] and mid[1] == 0 and after == 1, f'attack plays first, then the enemy dies {mid} -> {after}')
 
-        print('Every enemy, both heroes')
+        print('Every enemy, all three heroes')
         mons = await pg.evaluate("Object.keys(EANIM).filter(k=>k!=='saint2')")
-        for hero in ['runaway', 'cutpurse']:
+        await pg.evaluate("()=>{hs('cutpurse').level=5}")   # Renown 4 unlocks the Mage
+        for hero in ['runaway', 'cutpurse', 'ashbound']:
             for mon in mons:
                 e0 = len(errs)
                 await pg.evaluate(f"()=>{{startRun('{hero}');run.layer=MON2['{mon}']?2:1;enter({{kind:'fight',mon:'{mon}'}})}}")
+                if await pg.evaluate("()=>run.hero") != hero: check(False, f'{hero} could not start a run'); break
                 for _ in range(4):
                     await pg.evaluate("()=>{const f=run.fight;if(!f||S.dying||S.lock)return;f.m.hp=Math.max(f.m.hp,40);f.plays=2;play(0)}")
                     await pg.wait_for_timeout(60)
                     await pg.evaluate("()=>{if(!run.fight||S.dying||S.lock)return;run.hp=99;endTurn()}")
                     await pg.wait_for_timeout(60)
                 if len(errs) > e0: check(False, f'{hero} vs {mon}: {errs[e0]}')
-        check(not errs, f'{len(mons)*2} fights ran with no script errors')
+        check(not errs, f'{len(mons)*3} fights ran with no script errors')
+
+        await pg.evaluate("()=>{hs('cutpurse').level=1}")
 
         print('Drowned Saint phase 2')
         await pg.evaluate("()=>{startRun('runaway');run.layer=2;enter({kind:'fight',mon:'saint'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
