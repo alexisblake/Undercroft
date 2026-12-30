@@ -85,30 +85,10 @@ function statusBar(){return `<div class="top"><span class="row" style="gap:12px"
 
 function intentWord([a,v]){return a==='a'?'Attack '+v:a==='b'?'Guard '+v:a==='h'?'Heal '+v:a==='w'?'Sing (you: Weak '+v+')':'Howl +'+v;}
 function monList(keys){return keys.map(k=>{const m=MON[k];return `<div class="box mon">${monImg(k,56)}<div><b>${m.n}</b> <span class="muted">${m.tier}, ${m.hp} HP</span><br>${m.i.map(intentWord).join(', then ')}${m.phase2?`<br>Then: ${m.phase2.n}, ${m.phase2.hp} HP. ${m.phase2.i.map(intentWord).join(', then ')}`:''}${m.note?'<br><span class="muted">'+m.note+'</span>':''}</div></div>`}).join('');}
-function home(){
-  let body='';
-  if(S.tab==='play'){
-    const rn=renown();
-    const roster=Object.entries(HEROES).map(([k,H])=>{
-      const h=hs(k);
-      if(!unlocked(k))return `<div class="box hero locked"><div class="face">${heroPx(k,'locked-face')}</div><div>
-        <h2>${(H.n)}</h2><p>${H.blurb}</p><p class="muted">Unlocks at Renown ${H.renown}. You have ${rn}.</p></div></div>`;
-      return `<div class="box hero"><div class="face">${ART[k].anims?stripHTML(k,'',`position:absolute;bottom:${ART[k].pix?-6:0}px;width:${ART[k].rw||112}px;left:${Math.round(37-ART[k].cx*(ART[k].rw||112))}px;margin:0`,'idle'):portrait(k,'bob')}</div><div>
-        <div class="row" style="justify-content:space-between"><h2>${(heroName(k))}</h2><span class="px" style="font-size:16px">Lv${h.level}</span></div>
-        <p>${H.blurb} <b>${heroMaxHP(k)} HP.</b> Wields the ${weaponName(k)}.</p>
-        <div class="xp"><div class="bar"><i style="width:${h.xp/need(h.level)*100}%"></i></div><span class="px" style="font-size:16px">${h.xp}/${need(h.level)}</span></div>
-        <p class="muted">${perkLine(k)?'Upgrades: '+perkLine(k)+'.':'No upgrades yet.'} Runs ${h.runs}, wins ${h.wins}, deepest ${h.best}.</p>
-        ${heatOpen()?`<p class="muted">Best Heat cleared: ${h.heatBest||0}.</p>`:''}
-        <p style="margin-top:10px" class="row"><button class="btn" data-act="${heatOpen()?'pact':'start'}:${k}">Descend</button><button class="btn ghost" data-act="arms:${k}">Weapon</button><button class="btn ghost" data-act="cust:${k}">Style</button></p>
-      </div></div>`;}).join('');
-    body=`<p class="px" style="font-size:20px">Renown ${rn}</p><p class="muted">Every level any hero gains adds 1 Renown. Renown unlocks new heroes.</p>
-    <div class="roster">${roster}</div>
-    <div class="sec">${rulesHTML()}</div>
-    <p class="muted" style="margin-top:18px">${S.saveMode==='cloud'?'Progress saves to your Claude account after each run.':'Progress saves in this browser after each run.'} A run abandoned midway is lost.</p>
-    <p><button class="btn ghost" data-act="reset">${S.resetArm?'Tap again to erase':'Reset progress'}</button></p>`;
-  }else{
+/* Every card, monster, trinket and pact in the game, for the notice board. */
+function almanac(){
     const g=(ks)=>ks.map(k=>cardHTML(k)).join('');
-    body=Object.entries(HEROES).map(([k,H])=>`<div class="sec"><div class="row">${heroPx(k,"").replace('<img ','<img style="width:48px;height:48px" ')}<h3>${(H.n)}</h3></div><p class="muted">${H.hp} HP, draws ${H.hand}${H.renown?`, unlocks at Renown ${H.renown}`:''}. Core deck: ${deckLine(H.deck)}, plus 3 weapon cards.</p>
+    return Object.entries(HEROES).map(([k,H])=>`<div class="sec"><div class="row">${heroPx(k,"").replace('<img ','<img style="width:48px;height:48px" ')}<h3>${(H.n)}</h3></div><p class="muted">${H.hp} HP, draws ${H.hand}${H.renown?`, unlocks at Renown ${H.renown}`:''}. Core deck: ${deckLine(H.deck)}, plus 3 weapon cards.</p>
       <div class="stack" style="margin-top:10px">${WEAPONS[k].map((w,i)=>`<div class="box" style="padding:8px"><div class="row">${weaponTile(w,0,24)}<b>${w.forms.join(' \u2192 ')}</b></div><span class="muted">${w.blurb} ${i?`Unlocks at hero level ${WUNLOCK[i]}.`:'Starting weapon.'} Final form: ${w.pass.n}, ${w.pass.x}</span></div>`).join('')}</div>
       <div class="grid" style="margin-top:10px">${g(Object.keys(H.deck))}</div>
       <p style="margin-top:14px" class="px"><span style="font-size:16px">Upgrade tree</span></p><div class="stack" style="margin-top:8px">${Object.values(H.perks).map(p=>`<div class="box" style="padding:8px"><b>${p.n}</b>${p.max>1?` <span class="muted">up to ${p.max}\u00D7</span>`:''}<br>${p.x}</div>`).join('')}</div></div>`).join('')+`
@@ -124,9 +104,6 @@ function home(){
       <div class="sec"><h3>Trinkets</h3><p class="muted">Sold in shops for ${TRINKET_COST} Embers. Up to ${TRINKET_SLOTS} per run. Always on.</p><div class="stack" style="margin-top:10px">${Object.entries(TRINKETS).map(([k,t])=>`<div class="box trow" style="grid-template-columns:36px 1fr">${icon(k,32)}<div><b>${t.n}</b><br>${t.x}</div></div>`).join('')}</div></div>
       <div class="sec box"><h3>Heat</h3><p>Unlocks after your first amulet. Before a run, add Pacts to raise the Heat; each point adds 10% to banked Embers. New best clears unlock style colors at Heat ${HEAT_LOOKS.map(x=>x.req).join(', ')}.</p><div class="stack" style="margin-top:8px">${PACTS.map(p=>`<div><b>${p.n}</b> <span class="muted">+${p.heat}</span><br>${p.x}</div>`).join('')}</div></div>
       <div class="sec box"><h3>Shops</h3><p>Loot cards 5 Embers (rares 8), a patron boon 9, trinkets ${TRINKET_COST}, heal 8 HP for 5, remove a card for 6. A shop is guaranteed after the Keeper of the Key.</p></div>`;
-  }
-  return `<h1>Undercroft</h1><div class="story"><p class="px" style="font-size:16px;color:var(--pink)">The Duke\u2019s Amulet</p><p>You\u2019re a traveler, passing through a town with a problem. The Duke\u2019s amulet has been stolen and carried down beneath the streets: through the underbelly, the sewers, and the ruins of the old city, all the way to the court of the Fairy King. Only a duel will win it back.</p><p class="muted">Deepest discovered: ${LAYERS[Math.min(4,meta.depth)].n}.${meta.clears?' Amulet recovered '+meta.clears+(meta.clears>1?' times.':' time.'):''}</p></div><p class="muted" style="margin-top:8px">Choose a hero, descend eight chambers per layer, four layers deep.</p>
-  <div class="tabs" role="group"><button data-act="tab:play" aria-pressed="${S.tab==='play'}">Heroes</button><button data-act="tab:cards" aria-pressed="${S.tab==='cards'}">All cards</button></div>${body}`;
 }
 function st(ic,n,label){return `<span class="st" title="${label}" aria-label="${label} ${n}">${icon(ic,16)}${n}</span>`;}
 function fight(){
@@ -197,7 +174,7 @@ function endV(){
   const Wp=WEAPONS[run.hero].find(w=>w.id===run.weapon),wt=tierOf(wxp(run.hero,run.weapon)),nx=WTIER[wt+1];
   const wl=`<div class="box trow" style="margin-top:12px${WTILE[Wp.id]?';grid-template-columns:64px 1fr':''}">${weaponTile(Wp,1,32)}<div><b>${Wp.forms[wt]}</b> <span class="muted">+${run.wgain} mastery</span><div class="xp"><div class="bar"><i style="width:${nx?Math.min(100,(wxp(run.hero,run.weapon)-WTIER[wt])/(nx-WTIER[wt])*100):100}%"></i></div></div><span class="muted">${nx?`Evolves into ${Wp.forms[wt+1]} at ${nx} mastery (${wxp(run.hero,run.weapon)} now).`:'Final form.'}</span></div></div>
   ${run.evolved?`<p class="unlock"><b>Your ${run.evolved[0]} evolved into the ${run.evolved[1]}!</b>${run.evolved[2]?` It gains <b>${run.evolved[2].n}</b>: ${run.evolved[2].x}`:' Its cards are stronger now.'}</p>`:''}
-  ${run.newWeapons&&run.newWeapons.length?`<p class="unlock"><b>New weapon unlocked: ${run.newWeapons.join(', ')}.</b> Equip it from the hero screen.</p>`:''}`;
+  ${run.newWeapons&&run.newWeapons.length?`<p class="unlock"><b>New weapon unlocked: ${run.newWeapons.join(', ')}.</b> Equip it at the weapon rack in the pub.</p>`:''}`;
   const un=run.unlocked&&run.unlocked.length?`<p class="unlock"><b>Renown ${renown()}. New hero unlocked: ${run.unlocked.join(', ')}.</b></p>`:'';
   return `<div class="box row" style="gap:14px"><div class="hero" style="display:block">${(ART[run.hero].anims?stripHTML(run.hero,'','width:120px',run.won?'win':'dead'):(run.won?portrait(run.hero):px('i_skull'))).replace('<img ','<img style="width:64px;height:64px" ')}</div><div style="flex:1"><h2>${run.amulet?'The amulet is yours':run.won?(MON[pool().B[0]].n)+' falls':'Fallen in '+(LAYERS[run.layer].n)+', chamber '+run.chamber}</h2>
   <p>${run.amulet?'The Fairy King bows and yields the Duke\u2019s amulet. You climb back up through ruin, sewer, and underbelly into daylight. The town will talk about this for years.':run.won?'The way down is open now. Next time, keep going.':'The deep keeps what it takes. You keep what you learned.'}</p></div></div>
@@ -205,7 +182,7 @@ function endV(){
   <p style="margin-top:14px"><b>${heroName(run.hero)} banks ${run.xp} unspent Embers as XP.</b>${run.spent?` (${run.spent} spent in shops.)`:''}${run.ultLeft?` Unused Ultimates converted: +${run.ultLeft*5} Embers.`:''} Lv${h.level}, ${h.xp} of ${need(h.level)} to next.</p>
   ${heatLine()}${wl}
   ${un}${perk}
-  <p style="margin-top:20px" class="row"><button class="btn" data-act="start:${run.hero}" ${h.pending?'disabled':''}>Run again</button><button class="btn ghost" data-act="home" ${h.pending?'disabled':''}>Heroes</button></p>`;
+  <p style="margin-top:20px" class="row"><button class="btn" data-act="start:${run.hero}" ${h.pending?'disabled':''}>Run again</button><button class="btn ghost" data-act="home" ${h.pending?'disabled':''}>Back to the pub</button></p>`;
 }
 function custom(){
   const k=S.cust,H=HEROES[k],h=hs(k),P=PARTS[k],L=h.look||{};
@@ -254,8 +231,8 @@ function renderDock(){
 /* Looping sprite animations stay in step with one shared clock, so rebuilding the screen never restarts them mid-loop. */
 function phaseLock(){const t=performance.now()/1000;document.querySelectorAll('.strip,.bgfx').forEach(e=>{if(!/bgfx|anim-(idle|breathe|spin)\b/.test(e.className))return;const d=parseFloat(getComputedStyle(e).animationDuration)||0;if(d>0)e.style.animationDelay=(-(t%d)).toFixed(3)+'s';});}
 function render(){
-  const v={home,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV}[S.screen];
-  app.innerHTML=v();renderDock();if(S.dlg)drawTalk();
+  const v={home:pub,board,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV}[S.screen];
+  app.innerHTML=v();document.body.classList.toggle('inpub',S.screen==='home');if(S.screen==='home')pubReady();renderDock();if(S.dlg)drawTalk();
   phaseLock();
   S.flash=0;S.hitFoe=0;S.yellFoe=0;S.guardFoe=0;S.summonFoe=0;S.singFoe=0;S.healFoe=0;S.whiteFlash=0;S.pops=[];S.lungeMe=0;S.lungeFoe=0;S.heroAnim=0;
   if(S.screen!=='fight'||S.shown!=='fight')window.scrollTo(0,0);S.shown=S.screen;

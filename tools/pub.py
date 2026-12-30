@@ -6,9 +6,11 @@ PixelLab draws the whole wall as one picture (768x340) and the floorboards as an
 boards run through without a break. This file joins them, lights the floor, draws the dark ceiling and lays down the visitor's
 rug. The table stands on its own rug in one picture, a separate layer so heroes can sit behind it. No generations.
 """
+import colorsys
 import os
 import numpy as np
 from PIL import Image
+from backgrounds import flame
 
 DIR = os.path.join(os.path.dirname(__file__), '..', 'art', 'pub')
 W, H = 768, 720
@@ -151,14 +153,82 @@ def people():
             if pose == 'seated':
                 p[cut:] = 0
             out[f'{who}-{pose}'] = p
-    q = np.array(Image.open(os.path.join(DIR, 'source', 'people', 'questmaster.png')).convert('RGBA'))
+    q = np.array(Image.open(os.path.join(DIR, 'source', 'people', 'questmaster-d.png')).convert('RGBA'))
     out['questmaster'] = q[:, ::-1]                 # mirrored: he faces the heroes
     return out
 
 
+FIREBOX = (455, 300, 515, 376)                      # the part of the room that moves
+WAIST = {'knight': 108, 'rogue': 104, 'mage': 112, 'questmaster': 104}      # the row that disappears when they breathe out
+
+
+def fire(a):
+    """4 frames of the hearth, side by side; they lie exactly on top of pub.png."""
+    fr = [a.copy() for _ in range(4)]
+    flame(fr, (464, 312, 511, 369), lambda r, g, b: (r > 225) & (g > 110))
+    x0, y0, x1, y1 = FIREBOX
+    return np.concatenate([f[y0:y1, x0:x1] for f in fr], 1)
+
+
+def breathe(p, waist):
+    """Two frames: upright, then everything above the waist one pixel lower."""
+    q = p.copy()
+    q[1:waist + 1] = p[:waist]
+    q[0] = 0
+    return np.concatenate([p, q], 1)
+
+
+def color_mask(who, p):
+    """Which pixels the style colors may touch. Same values as tools/color_mask.py: 255 hair, 64 skin, 32 cloth, 128 never."""
+    n = p.shape[0]
+    on = p[..., 3] > 127
+    hls = np.array([[colorsys.rgb_to_hls(*(c[:3] / 255.)) for c in row] for row in p])
+    h, l, s = hls[..., 0] * 360, hls[..., 1], hls[..., 2]
+    yy, xx = np.mgrid[:n, :n]
+    face = (yy >= 58) & (yy <= 80) & (((xx >= 98) & (xx <= 114)) | ((xx >= 120) & (xx <= 128)))       # eyes and lashes
+    if who == 'knight':
+        hair = (h >= 240) & (h <= 310) & (s >= .07) & (s <= .4) & (l > .33) & (yy < 116)
+        hair |= (l > .92) & (yy < 60)               # the warm shine
+        hair &= ~(face & (yy > 63)) & ~((yy > 98) & (xx > 78))      # not her eyes, not her gloves
+        cloth = np.zeros_like(on)
+    else:
+        hair = (h >= 325) & (h <= 354) & (s > .4) & (yy < 125) & (yy > 45) & ~((yy > 94) & (xx > 99) & (xx < 123))      # not her book
+        cloth = (h >= 244) & (h <= 262) & (s > .24) & (l > .19) & (l < .4)
+        cloth &= ~((yy >= 58) & (yy <= 84) & (xx >= 96) & (xx <= 124))          # not her eyes
+        face = on & ~cloth                          # only the cloak and hat take the outfit color
+    skin = (h >= 10) & (h < 30) & (l > .62) & (s > .4) & (yy > 54)
+    if who == 'knight':
+        skin &= ~((yy > 114) & (yy < 151) & (xx > 93) & (xx < 111))         # the trim of her white cloth
+    m = np.zeros((n, n), 'uint8')
+    dark = on & (l < .27)
+    near = lambda k: np.pad(k, 1)[:-2, 1:-1] | np.pad(k, 1)[2:, 1:-1] | np.pad(k, 1)[1:-1, :-2] | np.pad(k, 1)[1:-1, 2:]
+    m[face] = 128
+    m[cloth] = 32
+    m[dark & (near(~on) | (near(hair & on) if who == 'knight' else False))] = 128           # outlines keep their navy
+    if who == 'knight':                             # around her hair only the bow is cloth; the rest is outline
+        bow = (xx > 49) & (xx < 71) & (yy > 27) & (yy < 74)
+        ring = near(hair & on); ring |= near(ring)
+        m[on & ~bow & ((yy < 84) | ((xx < 74) & (yy < 116)))] = 128
+        m[on & (l < .45) & ring & ~bow] = 128
+        m[on & bow & (l < .45) & near(~on)] = 128
+    m[skin] = 64
+    m[hair] = 255
+    m[~on] = 0
+    return m
+
+
 if __name__ == '__main__':
-    Image.fromarray(pub()).save(os.path.join(DIR, 'pub.png'), optimize=True)
+    room = pub()
+    Image.fromarray(room).save(os.path.join(DIR, 'pub.png'), optimize=True)
+    Image.fromarray(fire(room)).save(os.path.join(DIR, 'fire.png'), optimize=True)
     Image.fromarray(table()).save(os.path.join(DIR, 'table.png'), optimize=True)
     os.makedirs(os.path.join(DIR, 'people'), exist_ok=True)
     for n, p in people().items():
+        who, pose = (n.split('-') + ['standing'])[:2]
+        m = color_mask(who, p) if who in ('knight', 'mage') else None
+        if pose == 'standing':                      # seated ones breathe by sinking a pixel behind the table, in CSS
+            p = breathe(p, WAIST[who])
+            m = breathe(m[..., None], WAIST[who])[..., 0] if m is not None else None
         Image.fromarray(p).save(os.path.join(DIR, 'people', n + '.png'), optimize=True)
+        if m is not None:
+            Image.fromarray(m).save(os.path.join(DIR, 'people', n + '-mask.png'), optimize=True)

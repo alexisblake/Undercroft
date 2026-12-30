@@ -85,6 +85,31 @@ async def main():
           S.screen='home';render();return out;}""")
         check(got == {'tiles': [64, 64, 64], 'rogue': 0, 'still': [True, True]}, f'each Knight line has its tile, and heroes stand still on the style screen {got}')
 
+        print('The pub')
+        got = await pg.evaluate("""async()=>{const out={},save=JSON.stringify(meta),wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=q=>document.querySelector(q).click(),v=()=>document.getElementById('pubview');
+          const people=()=>[...document.querySelectorAll('.pub .who:not(.master)')].map(e=>e.classList[2]+' '+e.classList[1]).sort().join();
+          S.screen='home';S.pubX=null;render();out.right=v().scrollLeft>v().scrollWidth-v().clientWidth-2;out.start=people();
+          v().scrollLeft=0;await wait(60);tap('[data-act="pick:ashbound"]');out.locked=meta.hero==='runaway'&&document.querySelector('.pubbox').textContent.includes('Renown 4')&&!!document.querySelector('.who.ashbound.shut');
+          out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
+          out.goes=[];for(const [q,s] of [['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
+          tap('[data-act="ask"]');tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask"]');tap('[data-act="start:cutpurse"]');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
+          hs('runaway').level=5;out.box=[];const fits=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)out.box.push(n);};
+          for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const m of ['','ask','more']){S.ask=m==='ask';S.more=m==='more';render();fits(k+m+nm);}}S.ask=S.more=0;
+          // chosen colors: they stay on the masked pixels, and never move the picture
+          const px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width,im.height];};out.tint=[];
+          for(const k of ['runaway','ashbound'])for(const pose of ['standing','seated']){const p=PUB.heroes[k][pose];let u;for(let i=0;i<300&&!(u=tint(k,{hair:3},p.src,p.mask,0,()=>[])).startsWith('data:');i++)await wait(10);
+            const [a,w,h]=await px(p.src),[b]=await px(u),[m]=await px(p.mask);let leak=0,hit=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200&&(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]))m[i]>200?hit++:leak++;if(leak||hit<1500||h!==192||w!==(pose==='standing'?384:192))out.tint.push([k,pose,leak,hit,w,h]);}
+          meta=JSON.parse(save);S.pubX=null;render();return out;}""")
+        check(got['right'] and got['stays'] and got['start'] == 'ashbound seated,cutpurse seated,runaway standing' and got['rogue'] == 'ashbound seated,cutpurse standing,runaway seated' and got['saved'] == 'cutpurse',
+              f'it opens at the hearth, and tapping a hero at the table swaps them {got}')
+        check(got['locked'] and all(got['goes']) and got['stay'] and got['run'] == 'fight cutpurse', 'the Mage is locked at first; rack, mirror, notice board and door all work')
+        check(not got['box'] and not got['tint'], f"the box never overflows, and style colors stay on hair {got['box'][:4]} {got['tint']}")
+        for w, h in [(360, 640), (390, 844), (1200, 860)]:
+            await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate("()=>{S.pubX=null;render()}")
+            hidden = await pg.evaluate("()=>[...document.querySelectorAll('.pub .spot')].filter(e=>{e.scrollIntoView({inline:'center',block:'nearest'});const r=e.getBoundingClientRect(),t=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return t!==e}).map(e=>e.getAttribute('aria-label'))")
+            check(not hidden, f'everything in the pub can be tapped at {w}x{h} {hidden}')
+        await pg.set_viewport_size({'width': 390, 'height': 760})
+
         print('Playtest picker')
         got = await pg.evaluate("""()=>{const out=[];let same=true;S.wh='runaway';S.screen='arms';render();
           for(const b of [...document.querySelectorAll('[data-act^="testw:"]')].map(x=>x.dataset.act)){S.screen='arms';render();const keep=JSON.stringify(meta);document.querySelector(`[data-act="${b}"]`).click();same=same&&JSON.stringify(meta)===keep;
@@ -124,8 +149,8 @@ async def main():
         check(hair[0] == 156 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
 
         print('Story scenes')
-        await pg.evaluate("()=>{meta.scenes={};S.screen='home';S.tab='play';render()}")
-        await pg.click('[data-act="start:runaway"]')
+        await pg.evaluate("()=>{meta.scenes={};S.screen='home';render()}")
+        await pg.click('[data-act="ask"][aria-label="Quest master"]'); await pg.click('[data-act="start:runaway"]')
         say = "()=>{const b=document.querySelector('.tbox.talk');return b&&b.getAttribute('aria-label')}"
         async def scene():
             got = []
