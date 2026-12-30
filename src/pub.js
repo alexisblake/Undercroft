@@ -22,7 +22,7 @@ function pub(){
   const k=picked(),[a,b]=Object.keys(HEROES).filter(x=>x!==k);
   const spot=(act,x,y,w,h,label)=>`<button class="spot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-act="${act}" aria-label="${label}"></button>`;
   const tag=(x,y,t)=>`<span class="tag" style="left:${x}px;top:${y}px" aria-hidden="true">${t}</span>`;
-  return `<div class="pub"><h1>Undercroft</h1><div class="view" id="pubview"><div class="room" style="background-image:url(${PUB.room})">
+  return `<div class="pub"><div class="view" id="pubview"><div class="room" style="background-image:url(${PUB.room})">
     <i class="fire" style="background-image:url(${PUB.fire})"></i>
     ${pubHero(a,'seated',82,500)}${pubHero(b,'seated',212,500,1)}
     <img class="table" src="${PUB.table}" alt="">

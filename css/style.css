@@ -240,8 +240,6 @@ button.box[disabled]{opacity:.5;cursor:default}
 /* ---------- The pub (home screen): a 768x720 room at its real size, sliding sideways on a phone ---------- */
 .inpub{overflow:hidden}
 .pub{position:fixed;inset:0;background:#0A0616;overflow:hidden}
-.pub h1{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 6px);margin:0;font-size:48px;z-index:2;pointer-events:none}
-@media (max-height:640px){.pub h1{display:none}}
 .pub .view{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:720px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .pub .view::-webkit-scrollbar{display:none}
 .pub .room{position:relative;width:768px;height:720px;margin:0 auto;background-repeat:no-repeat;image-rendering:pixelated}
@@ -273,5 +271,25 @@ button.box[disabled]{opacity:.5;cursor:default}
 .pub .pubbox .line{display:flex;justify-content:space-between;gap:8px}.pub .pubbox b{font-size:21px}
 .pub .pubbox .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pub .pubbox .line{align-items:center;margin-bottom:3px}.pub .pubbox .line .bar{flex:1;min-width:40px}.pub .pubbox .row{margin-top:4px;flex-wrap:nowrap}.pub .pubbox .btn{padding:4px 14px}
-@media (min-width:768px) and (min-height:760px){.pub .view{bottom:calc(50% - 360px)}.pub .pubbox{bottom:calc(50% - 354px)}.pub h1{top:calc(50% - 354px)}}
+@media (min-width:768px) and (min-height:760px){.pub .view{bottom:calc(50% - 360px)}.pub .pubbox{bottom:calc(50% - 354px)}}
 @media (prefers-reduced-motion:reduce){.pub .fire,.pub .who.standing,.pub .who.seated,.pub .hint{animation:none}}
+
+/* ---------- The opening: a 448x1440 picture at its real size; its bottom edge is the street ---------- */
+.opening{position:fixed;inset:0;background:#0A072D;overflow:hidden;transition:opacity .3s steps(5)}
+.opening .scene{position:absolute;left:50%;bottom:0;width:448px;height:1440px;margin-left:-224px;image-rendering:pixelated;will-change:transform;animation:lower 5.5s cubic-bezier(.45,0,.3,1) 1.8s both}
+@keyframes lower{from{transform:translateY(max(0px,calc(1440px - 100dvh)))}to{transform:none}}
+.opening.landed .scene{animation:none}
+.opening .scene i{position:absolute;background-repeat:no-repeat}
+.opening h1{position:absolute;left:0;right:0;top:424px;margin:0;text-align:center;font-size:80px;line-height:1;color:var(--gold);text-shadow:0 3px 0 #7A503A,0 6px 0 #100C20}
+.opening .stars{left:0;top:0;width:448px;height:860px;animation:opstars 4.8s steps(4) infinite}@keyframes opstars{to{background-position-x:-1792px}}
+.opening .windows{left:0;top:1022px;width:448px;height:230px;animation:opwindows 1.6s steps(4) infinite}@keyframes opwindows{to{background-position-x:-1792px}}
+.opening .smoke{left:294px;top:738px;width:64px;height:104px;animation:opsmoke 2.4s steps(12) infinite}@keyframes opsmoke{to{background-position-x:-768px}}
+.opening .sign{left:56px;top:1189px;width:64px;height:64px;animation:opsign 4s steps(8) infinite}@keyframes opsign{to{background-position-x:-512px}}
+.opening .grate{left:0;top:1332px;width:448px;height:108px;animation:opgrate 2.2s ease-in-out infinite alternate}@keyframes opgrate{from{opacity:0}to{opacity:1}}
+.opening .tap{position:absolute;left:0;right:0;top:max(calc(env(safe-area-inset-top,0px) + 8px),calc(100dvh - 658px));text-align:center;font-size:32px;line-height:36px;color:var(--gold);text-shadow:0 2px 0 #100C20,2px 0 0 #100C20,-2px 0 0 #100C20,0 -2px 0 #100C20;visibility:hidden}
+.opening.landed .tap{visibility:visible;animation:optap 1.6s steps(1,end) infinite}@keyframes optap{70%{opacity:.35}}
+.opening button{position:absolute;inset:0;width:100%;height:100%;padding:0;background:none;border:0}
+.opening.leave{opacity:0}
+@media (max-height:670px){.opening .tap{top:calc(env(safe-area-inset-top,0px) + 3px);font-size:26px;line-height:28px}}
+@media (min-width:449px){.opening .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0A072D 8px,rgba(10,7,45,.75) 8px 16px,rgba(10,7,45,.5) 16px 24px,rgba(10,7,45,.25) 24px 32px,transparent 32px calc(100% - 32px),rgba(10,7,45,.25) calc(100% - 32px) calc(100% - 24px),rgba(10,7,45,.5) calc(100% - 24px) calc(100% - 16px),rgba(10,7,45,.75) calc(100% - 16px) calc(100% - 8px),#0A072D calc(100% - 8px))}}
+@media (prefers-reduced-motion:reduce){.opening .scene{animation-duration:1s;animation-timing-function:steps(1,end)}.opening .scene i,.opening.landed .tap{animation:none}.opening .grate{opacity:.5}}

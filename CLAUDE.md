@@ -34,7 +34,7 @@ Order matters: a file may only use, at load time, things defined in files above 
 - `src/art.js` hero art, recolors, animation timing (`HANIM_MS`), card→animation mapping (`heroAnimFor`)
 - `src/sprites/enemies.js` `EANIM`: every enemy with real art · `src/sprites/legacy-enemies.js` old placeholders
 - `src/data/scenes.js` story text · `src/dialogue.js` plays it in the information box
-- `src/run.js` fight logic and run flow · `src/views.js` screens · `src/pub.js` the pub (home screen) and notice board · `src/input.js` clicks and animation hand-offs
+- `src/run.js` fight logic and run flow · `src/views.js` screens · `src/pub.js` the pub (home screen) and notice board · `src/opening.js` the opening · `src/input.js` clicks and animation hand-offs
 - `src/boot.js` loads every art file into memory before the game starts (prevents flicker); then starts the game
 - `css/style.css` all styles, including `@keyframes runN` used by an N-frame strip
 
@@ -187,14 +187,17 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   - The box at the bottom has plain interface text only. Lexi writes what the quest master says.
   - `tools/pub.py` also makes `fire.png` (4 frames), a second frame for everyone standing (one row at the waist drops out: `WAIST`), and the `-mask.png` files. Seated heroes sink 1px in CSS.
   - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips). The Rogue's still don't work anywhere.
-- **The opening: still made 2026-12-29** (branch `feature/opening`, 4 generations, first try each; waiting for Lexi's OK; nothing is in the game yet). `python3 tools/opening.py` joins
-  `art/opening/opening.png` (392x1440) and `sign.png` from `source/`.
+- **The opening: in the game since 2026-12-29** (branch `feature/opening`, 4 generations, first try each; Lexi approved the still). `src/opening.js`, styles at the end of `css/style.css`, art from
+  `python3 tools/opening.py` (`art/opening/`, originals in `source/`).
+  - `S.screen==='title'`, set only in `boot.js`, so it plays when the game is opened and never again. The title stands under the moon, the view lowers by itself (1.8s wait, 5.5s down), then "Tap to start".
+    The first tap skips the way down, the next one opens the pub. With reduced motion it cuts straight to the street.
   - The street with the pub is one 392x668 picture, the sky with the moon another; they meet in plain dark sky, brought to one color in code with 104 rows of empty sky in between.
+    28 columns are added on each side in code (448x1440 in all), because big phones are up to 440px wide. On computers it stays that wide in the middle and its sides fade out.
+  - Stars behind the title and behind "Tap to start" are removed in code.
   - The grate is a sewer grate in the street, glowing cold purple: the dungeon runs under the town (Lexi agreed). The sign shows a tankard, no words, because the pub has no name yet.
-  - The sign is a layer of its own (x 28, y 1189) so it can swing. The blank board that came with the picture was removed and its iron bar made 14px longer, both in code.
-  - Plan: title under the clouds, view lowers to the street, "Tap to start" in the sky above the roof, then the pub. Only when the game is opened; a tap skips the descent. Smoke, windows, stars and grate
-    move in code. On computers the picture stays phone-wide in the middle.
-- Open: the pub's name. The title moves to the opening once that exists.
+  - Everything that moves is made in code, one strip each: `stars` (4 frames), `windows` (4, with the lantern), `smoke` (12), `sign` (8), `grate` (one bright picture that fades in and out).
+    The blank board that came with the street picture was removed and its iron bar made 14px longer.
+- Open: the pub's name.
 - **Room still made 2026-12-29** (25 generations; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
   - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture
     (`wall-raw.png`) and the floorboards another (`floor-raw.png`); they meet at y 396. Boards run left to right: boards pointing at a center can't work in a sliding view.
@@ -212,7 +215,6 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
       Her fight art still shows the old look without the hood (`rogue-unhooded-*` in `source/people/` are the first pub poses, from that look).
   - Middle and feet: picked hero x 440 y 446, quest master x 582 y 438, visitor x 676 y 600. Seated: x 84 and x 214, cut edge at y 500.
   - `source/` also keeps earlier single rooms: `first-room`, `hearth-raw`, `hearth-other-version`, `left-raw`. Not used.
-  - The opening needs two or three pieces joined in code.
 
 ## Loading screen and portraits (2026-12-27)
 - Loading screen: Lexi's sketch of a flame that swells and shrinks, `art/ui/loading-flame.png` (8 frames of 36x48, shown at 2x, wisp colors).
