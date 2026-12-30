@@ -64,6 +64,7 @@ async def main():
         await pg.click('[data-act="begin"]'); skipped = await pg.evaluate("()=>S.landed===1&&S.screen==='title'")   # one tap skips the way down, one goes inside
         await pg.click('[data-act="begin"]'); await pg.wait_for_function("S.screen==='home' && !!document.querySelector('.pub')", timeout=5000)
         await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")   # the other tests start in the fight itself
+        await pg.evaluate("()=>{S.strollNext=Infinity}")   # nobody strolls by chance during the tests
         print('Load'); check(not errs, f'no script errors on load {errs[:2]}'); check(not missing, f'all art files found {missing[:3]}'); check(skipped, 'the opening comes first; one tap skips the way down, the next one opens the pub')
 
         print('The opening')
@@ -145,6 +146,18 @@ async def main():
         await pg.evaluate("()=>{S.cast=null;S.pubX=null;S.ask=1;render();document.querySelector('[data-act=\"start:runaway\"]').click()}"); await pg.wait_for_timeout(150)
         way = await pg.evaluate("()=>S.screen+S.cast.runaway.pose"); await pg.mouse.click(200, 300)
         check(cam == 0 and way == 'homewalk' and await pg.evaluate("()=>S.screen==='fight'&&!S.leaving&&!S.cast"), f'a tap moves her and the view follows; a second tap skips the way to the door {cam} {way}')
+
+        got = await pg.evaluate("""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={},R=S.cast=null;S.screen='home';S.ask=1;S.pubX=0;render();S.pubOn=1;
+          const btn=document.querySelector('[data-act^="start:"]'),turn=f=>{let n=0;const p=k=>S.cast[k].pose;while(pubBusy()&&n++<4000&&!(f&&f())){const b={};for(const k in S.cast)b[k]=p(k);pubMove(16);for(const k in S.cast)b[k]===p(k)?pubDraw(k):pubRedraw(k);}};
+          S.strollNext=0;stroll();out.up=S.stroll&&S.stroll.k==='cutpurse'&&S.cast.cutpurse.pose==='rise'&&S.cast.ashbound.pose==='seated';   // the Mage is locked
+          turn();const c=S.cast.cutpurse;out.away=c.pose==='standing'&&c.seat===0&&!!document.querySelector('.who.cutpurse.standing');stroll();S.stroll.until=1;stroll();turn();
+          out.back=S.cast.cutpurse.pose==='seated'&&!!document.querySelector('.who.cutpurse.seated');stroll();out.done=!S.stroll;
+          out.box=btn.isConnected&&btn===document.querySelector('[data-act^="start:"]');
+          // picked while she is out: she goes to the hearth, and the Knight takes her chair
+          S.strollNext=0;stroll();turn(()=>S.cast.cutpurse.pose==='walk');pickHero('cutpurse');stroll();turn();const p=S.cast;
+          out.swap=!S.stroll&&p.cutpurse.x===HEARTH[0]&&p.cutpurse.seat===null&&p.runaway.pose==='seated'&&p.runaway.seat===0;
+          pickHero('runaway');S.strollNext=Infinity;S.pubOn=0;S.ask=0;S.cast=null;S.pubX=null;render();return out;}""")
+        check(all(got.values()) and len(got) == 6, f'heroes at the table stroll and come back, and the box stays untouched {got}')
 
         print('Playtest picker')
         got = await pg.evaluate("""()=>{const out=[];let same=true;S.wh='runaway';S.screen='arms';render();

@@ -196,6 +196,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
     All three heroes have theirs (2026-12-30; 6 generations, no redos). A new hero without strips would jump from place to place.
   - Things in their hands: the Mage slides her book into her satchel ("closes the book, lowers it to her hip and slides it into her satchel"). The Rogue put her mug on the floor and squatted behind the table, so
     her frames are lifted and the ones with the mug at her feet left out (`ROGUE_RISE`). Her hand stays on her hip while she walks.
+  - **Strolling** (2026-12-30): one hero at the table at a time gets up by herself, first after 6-12 seconds, then every 9-20. She goes to the weapons, notice board, open floor, blue rug or door (`STROLLS`), waits 3-7 seconds and
+    returns to her chair. Locked heroes stay seated, the picked one only moves on taps, nobody strolls with reduced motion. Tap a strolling hero to pick her.
+    People changing pose redraw only themselves (`pubRedraw`), never the whole screen: a full `render()` could swallow a tap or stop a swipe.
   - `S.cast` holds where everyone is. The table is an obstacle (`route`); people are layered by the floor row under their feet. No views from behind yet.
 - **The opening: in the game since 2026-12-29** (branch `feature/opening`, 4 generations, first try each; Lexi approved the still). `src/opening.js`, styles at the end of `css/style.css`, art from
   `python3 tools/opening.py` (`art/opening/`, originals in `source/`).

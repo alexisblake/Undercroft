@@ -25,7 +25,7 @@ function pubHero(k){
   if(canWalk(k)){url(PUB.heroes[k].walk);url(PUB.heroes[k].rise);}     // colored ahead of time, so the first step is right
   const label=shut?`${HEROES[k].n}, locked`:main?`${heroName(k)}, picked. More about this hero`:`Play as ${heroName(k)}`,sits=c.pose==='seated';
   return `<i class="shade" data-shade="${k}" style="left:${F.x-38}px;top:${Math.round(c.y)-6}px;z-index:${F.z-1}"${sits||F.strip==='rise'?' hidden':''}></i><i class="who ${F.strip} ${k}${shut?' shut':''}${c.flip?' flip':''}" data-who="${k}" style="left:${F.left}px;top:${F.top}px;height:${F.h}px;z-index:${F.z};${F.strip==='walk'||F.strip==='rise'?`background-position-x:${-192*F.i}px;`:''}background-image:url(${url(PUB.heroes[k][F.strip])})"></i>
-    <button class="spot" data-spot="${k}" style="left:${F.x-(main?34:46)}px;top:${F.top+(sits?18:20)}px;width:${main?68:92}px;${main?'z-index:899;':''}height:${sits?104:160}px" data-act="${main?'more':'pick:'+k}" aria-label="${label}"></button>`;
+    <button class="spot" data-spot="${k}" style="left:${F.x-(main?34:46)}px;top:${F.top+(sits?18:20)}px;width:${main?68:92}px;${main||!sits?'z-index:899;':''}height:${sits?104:160}px" data-act="${main?'more':'pick:'+k}" aria-label="${label}"></button>`;
 }
 /* Walking: SPEED (pixels a second) and STEP (ms a frame) belong together, 6.5px a frame, or her boots slide. Two open areas: the strip along the wall and behind the table, and the floor right of the table; between them the way leads past the table's corner. */
 function route(from,to){
@@ -80,13 +80,37 @@ function pubRun(){
   if(S.pubOn)return;S.pubOn=1;let last=performance.now();
   const tick=now=>{
     if(S.screen!=='home'||!S.cast||!(pubBusy()||S.follow)){S.pubOn=0;return;}
-    const dt=Math.min(60,Math.max(0,now-last)),before=Object.values(S.cast).map(c=>c.pose+c.seat).join();last=now;pubMove(dt);
+    const dt=Math.min(60,Math.max(0,now-last)),pose=k=>S.cast[k].pose,before={};for(const k in S.cast)before[k]=pose(k);last=now;pubMove(dt);
     if(S.screen!=='home'||!S.cast){S.pubOn=0;return;}
-    if(before!==Object.values(S.cast).map(c=>c.pose+c.seat).join())render();else for(const k in S.cast)pubDraw(k);
+    for(const k in S.cast)before[k]===pose(k)?pubDraw(k):pubRedraw(k);
     if(S.follow&&pubFollow(dt)&&!pubBusy())S.follow=0;
     requestAnimationFrame(tick);
   };requestAnimationFrame(tick);
 }
+/* Someone stands up, sits down or sets off: swap only that person's picture. The box, the buttons and a swipe in progress are left alone. */
+function pubRedraw(k){
+  const t=document.createElement('template');t.innerHTML=pubHero(k);
+  for(const q of ['shade','who']){const o=document.querySelector(`[data-${q}="${k}"]`);if(o)o.replaceWith(t.content.querySelector(`[data-${q}]`));}
+  const b=document.querySelector(`[data-spot="${k}"]`);if(b)b.style.cssText=t.content.querySelector('[data-spot]').style.cssText;
+}
+/* Now and then one of the heroes at the table gets up, goes somewhere, looks around and comes back to her chair. She keeps her seat meanwhile. */
+const STROLLS=[[70,430],[255,428],[395,565],[676,572],[690,440]];      // weapons, notice board, open floor, blue rug, door
+const soon=(a,b)=>performance.now()+a+Math.random()*(b-a);
+function stroll(){
+  if(S.screen!=='home'||S.leaving||!S.cast||document.hidden)return;
+  const now=performance.now(),s=S.stroll;
+  if(s){
+    const c=S.cast[s.k];
+    if(c.seat==null||c.pose==='seated'){S.stroll=null;S.strollNext=soon(9000,20000);}       // back again, or picked on the way
+    else if(c.pose==='standing'){if(!s.until)s.until=soon(3000,7000);else if(now>s.until){seat(s.k,c.seat);pubRedraw(s.k);}}
+    return;
+  }
+  if(S.strollNext==null)S.strollNext=soon(6000,12000);
+  if(now<S.strollNext)return;
+  const any=a=>a[Math.floor(Math.random()*a.length)],me=S.cast[picked()],k=any(Object.keys(S.cast).filter(x=>S.cast[x].pose==='seated'&&unlocked(x)&&canWalk(x)));if(!k)return;
+  S.stroll={k};send(k,any(STROLLS.filter(p=>Math.hypot(p[0]-me.x,p[1]-me.y)>110)));pubRedraw(k);
+}
+setInterval(stroll,500);
 /* Between redraws only positions change. */
 function pubDraw(k){
   const c=S.cast[k],w=document.querySelector(`[data-who="${k}"]`);if(!w||c.pose==='seated'||c.pose==='standing')return;
