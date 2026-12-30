@@ -199,7 +199,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
   - **Strolling** (2026-12-30): one hero at the table at a time gets up by herself, first after 6-12 seconds, then every 9-20. She goes to the weapons, notice board, open floor, blue rug or door (`STROLLS`), waits 3-7 seconds and
     returns to her chair. Locked heroes stay seated, the picked one only moves on taps, nobody strolls with reduced motion. Tap a strolling hero to pick her.
     People changing pose redraw only themselves (`pubRedraw`), never the whole screen: a full `render()` could swallow a tap or stop a swipe.
-  - `S.cast` holds where everyone is. The table is an obstacle (`route`); people are layered by the floor row under their feet. No views from behind yet.
+  - `S.cast` holds where everyone is. The table is an obstacle (`route`); people are layered by the floor row under their feet.
+  - **From behind** (2026-12-30, branch `feature/pub-back-views`, 8 generations): heroes look at the weapons, notice board and door with their backs to us (`looksAt`), and walk away from us when a stretch goes mostly upward
+    (`turn`). Down and sideways use the side view. Two strips each: `behind` (still, breathing) and `away` (12 frames generated, the step repeats after 10, so 1-10 loop).
+    - Still, 1 generation: `edit_image_pixen` on the standing pose, "Show this same character from behind ... Only the back of her head is visible, no face". Walk, 1 generation: "seen from behind, she walks straight away from the
+      viewer ... on the spot ... always the same size".
+    - The Knight took three stills. Her ponytail belongs on the right from behind. "Bare navy armor" gave her a bare back: avoid the word. Final still = hair of the third, armor, bow and ponytail of the second, joined in code.
 - **The opening: in the game since 2026-12-29** (branch `feature/opening`, 4 generations, first try each; Lexi approved the still). `src/opening.js`, styles at the end of `css/style.css`, art from
   `python3 tools/opening.py` (`art/opening/`, originals in `source/`).
   - `S.screen==='title'`, set only in `boot.js`, so it plays when the game is opened and never again. The title stands under the moon, the view lowers by itself (1.8s wait, 5.5s down), then "Tap to start".

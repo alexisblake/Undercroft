@@ -249,9 +249,9 @@ button.box[disabled]{opacity:.5;cursor:default}
 @keyframes pubfire{to{background-position-x:-240px}}
 .pub .table{z-index:501;left:-6px;top:466px;width:324px;height:200px;max-width:none;image-rendering:pixelated;pointer-events:none}
 .pub .who{width:192px;height:192px;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
-.pub .who.standing{background-size:384px 192px;animation:pubbreathe 2.6s steps(1,end) infinite}
+.pub .who.standing,.pub .who.behind{background-size:384px 192px;animation:pubbreathe 2.6s steps(1,end) infinite}
 @keyframes pubbreathe{50%{background-position-x:-192px}}
-.pub .who.walk{background-size:2304px 192px}.pub .who.rise{background-size:2112px 192px}
+.pub .who.walk{background-size:2304px 192px}.pub .who.away{background-size:1920px 192px}.pub .who.rise{background-size:2112px 192px}
 .pub .who.flip{transform:scaleX(-1)}
 .pub .who.seated{animation:pubsit 2.9s steps(1,end) infinite}
 .pub .who.seated.flip{transform:scaleX(-1);animation-name:pubsitflip;animation-duration:3.1s}
@@ -275,7 +275,7 @@ button.box[disabled]{opacity:.5;cursor:default}
 .pub .pubbox .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pub .pubbox .line{align-items:center;margin-bottom:3px}.pub .pubbox .line .bar{flex:1;min-width:40px}.pub .pubbox .row{margin-top:4px;flex-wrap:nowrap}.pub .pubbox .btn{padding:4px 14px}
 @media (min-width:768px) and (min-height:760px){.pub .view{bottom:calc(50% - 360px)}.pub .pubbox{bottom:calc(50% - 354px)}}
-@media (prefers-reduced-motion:reduce){.pub .fire,.pub .who.standing,.pub .who.seated,.pub .hint{z-index:899;pointer-events:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.pub .fire,.pub .who.standing,.pub .who.behind,.pub .who.seated,.pub .hint{animation:none}}
 
 /* ---------- The opening: a 448x1440 picture at its real size; its bottom edge is the street ---------- */
 .opening{position:fixed;inset:0;background:#0A072D;overflow:hidden;transition:opacity .3s steps(5)}
