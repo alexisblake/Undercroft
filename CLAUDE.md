@@ -161,22 +161,25 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound (placeholder art). Art 
 
 ## The pub (home screen; started 2026-12-29, branch `feature/pub`)
 - Decided by Lexi: the home screen becomes a pub. A table with the other heroes, a side room for weapons and customization, and a quest
-  master beside a door that leads to the dungeon (since 2026-12-29 an open door to the night outside, not a cellar). The intro works like Stardew Valley's: the view lowers onto the outside of the pub, then tap to start.
+  master beside a door that leads to the dungeon (since 2026-12-29 a closed door to the outside, where it is night; not a cellar). The intro works like Stardew Valley's: the view lowers onto the outside of the pub, then tap to start.
 - Order: main room first, then the opening. Lexi sees the room as a still before anything is built. About 15 to 25 generations in total; ask before each step.
-- **Room**: 390x720, one phone screen, no scrolling. Side room on the left, notice board and bar shelf in the middle, door to the night outside on the right with
+- **Room**: 390x720, one phone screen, no scrolling. Side room on the left, hearth (replaces the notice board, Lexi 2026-12-29) under the bar shelf in the middle, closed door on the right with
   the quest master beside it. The picked hero stands on the floor; the table is in front, a little to the left, the other heroes behind it from the chest up.
   Rugs lie under and beside the table; random characters can show up there between games. Everyone is drawn at the same, bigger scale. The Mage is a shadow for now.
 - **Opening**: 390x1440, one tall picture. Sky, moon and title at the top; at the bottom the pub with a swinging sign, lit windows, a door and a glowing cellar grate.
 - Things to tap stay thumb-sized. The bottom strip stays plain (the 116px dialogue box covers it), nothing important in the top strip (shorter phones cut it off).
   Room and people are separate art, so the people can move.
 - Suggestions, not final: a death lands you back in the pub (place for repeat-run dialogue). The opening plays only when the
-  game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or night door starts a run in two taps
+  game is opened, a tap skips it. Tap a hero at the table to switch; the side room then belongs to that hero. Quest master or door starts a run in two taps
   at most. The notice board holds rules, all cards, monsters and pacts. Warm amber upstairs against the cold purple dungeon.
-- Open: whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; who the quest master is; the pub's name; where Renown, hero levels and stats, and reset progress go.
+- Open: whether to add a second room on the left for the table, the other heroes and the notice board (Claude's suggestion against crowding), and where the
+  notice board goes otherwise; whether the opening keeps the glowing cellar grate now that the way to the dungeon is outside; who the quest master is; the pub's name; where Renown, hero levels and stats, and reset progress go.
 - **Room still made 2026-12-29** (4 generations; Lexi liked the empty room, second version with her changes waits for approval): `art/pub/room.png` and `table.png`, built by `python3 tools/pub.py` from `art/pub/source/`.
   - `create_image_pixen` makes at most 262,144 pixels, so 390x720 is too big for one picture. The room was made at 384x680; code moves it up 84px (the floor
     started too low for the table to clear the dialogue box), continues the floorboards along their own lines, and fills the edges. `VX, VY` = the point the board lines meet.
-  - Night door: `night-raw.png` behind a mirrored copy of the left doorway; purple light turned to moonlight. Rugs are drawn in code (`RUGS`). All in `tools/pub.py`.
+  - All in code, `tools/pub.py`: the hearth is PixelLab's old stone cellar arch mirrored and two blocks shorter; its fire is the loading flame in fire colors
+    (`fire(a, n)`, 8 frames ready for animating). The closed door is drawn on a mirrored copy of the left doorway, with the moon from `night-raw.png` in its window.
+    Rugs: `RUGS`. The table carries its own shadow.
   - Pub characters are 1.5x fight size, about 160px tall (first try at fight size was too small). The Knight's 256 frames shrink to 192 for this. The Rogue has no
     256 source, so make her new pub art at this size. Feet: picked hero y 430, quest master y 418, visitor on the blue rug y 606.
   - The floor starts at y 396. Back edge of the table y 505, legs end y 605. The table is its own layer, so heroes sit behind it.
