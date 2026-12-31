@@ -3,8 +3,9 @@
 const PORTRAIT={bg:'art/portraits/background.png',miku:'art/portraits/knight.png','miku-gross':'art/portraits/knight-gross.png','miku-yell':'art/portraits/knight-yell.png','miku-smug':'art/portraits/knight-smug.png',
   keys:'art/portraits/key-master.png','keys-yell':'art/portraits/key-master-yell.png','keys-defeat':'art/portraits/key-master-defeat.png',
   ratthew:'art/portraits/ratthew.png','ratthew-yell':'art/portraits/ratthew-yell.png','ratthew-defeat':'art/portraits/ratthew-defeat.png',
+  choir:'art/portraits/choirmaster.png','choir-yell':'art/portraits/choirmaster-yell.png','choir-defeat':'art/portraits/choirmaster-defeat.png',
   /* stand-ins cut from the fight art, until Lexi draws these portraits */
-  minions:'art/portraits/rat-minions.png',choir:'art/portraits/choirmaster.png',saint:'art/portraits/drowned-saint.png',saint2:'art/portraits/saint-unveiled.png'};
+  minions:'art/portraits/rat-minions.png',saint:'art/portraits/drowned-saint.png',saint2:'art/portraits/saint-unveiled.png'};
 /* side = where the portrait stands, so two speakers look at each other. */
 const SPEAKER={miku:{n:'Miku',side:'left'},keys:{n:'Keeper of the Key',side:'right'},ratthew:{n:'Ratthew',side:'right'},minions:{n:'Rat Minions',side:'right'},
   choir:{n:'The Choirmaster',side:'right'},saint:{n:'The Drowned Saint',side:'right'},saint2:{n:'The Saint Unveiled',side:'right'}};
@@ -69,12 +70,13 @@ const SCENES={
     ['miku',"It sounds awful!","gross"],
     ['choir',"Are you here for the recital?"],
     ['miku',"No, I'm looking for the Duke's amulet, have you seen it?"],
-    ['choir',"Unfortunately, you don't have a choice. You will join us, alive or not!"],
+    ['choir',"Unfortunately, you don't have a choice."],
+    ['choir',"You will join us, alive or not!","yell"],
     ['miku',"Does no one listen in this place?","yell"]],
   choirmasterEnd:[
-    ['choir',"My last song..."],
+    ['choir',"My last song...","defeat"],
     ['miku',"Probably a good thing?","smug"],
-    ['choir',"The amulet you seek is further down. Watch out for the Saint. She does not forgive."],
+    ['choir',"The amulet you seek is further down. Watch out for the Saint. She does not forgive.","defeat"],
     ['miku',"Well that doesn't seem too saintly."]],
   saint:[
     ['saint',"Leave now. You can't be here."],
