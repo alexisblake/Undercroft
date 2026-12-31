@@ -17,9 +17,13 @@ from color_mask import ANIMS, hsl
 from slice_sheet import ROOT, downscale
 
 SPELL = [*range(1, 15), 16]
+# Frames can be borrowed from another strip: ('atk', 13). The Rogue rests with both daggers drawn in (READY); most raw strips were made
+# from her older still with the arm stretched out, which looked like a frozen stab, so they start and end on READY instead.
+READY, HALF = ('idle', 0), ('atk', 13)
 SETS = {
-    'chipped-shivs': ('rogue', dict(idle=range(8), breathe=[2, 3, 4, 5, 6, 5, 4, 3], spin=range(8), atk=[13, 4, 5, 8, 9, 10, 11, 12, 13, 14, 14, 15, 16],
-        guard=[2, 3, 4, 5, 6, 3, 2], hurt=range(2, 9), yell=range(9), win=range(1, 13), dead=[1, 2, 3, 4, 5, 8], fire=SPELL, thorn=SPELL, eye=SPELL, heal=SPELL)),
+    'chipped-shivs': ('rogue', dict(idle=range(8), breathe=[2, 3, 4, 5, 6, 5, 4, 3], spin=range(8), atk=[READY, 5, 8, 9, 10, 11, 12, 13, 14, 14, 15, HALF, READY],
+        guard=[2, 3, 4, 5, 6, 3, 2], hurt=[*range(2, 8), READY], yell=[READY, HALF, *range(2, 8), READY], win=[READY, *range(2, 12), READY], dead=[('hurt', 3), 2, 3, 4, 5, 8],
+        fire=[*range(1, 14), HALF, READY], thorn=[*range(1, 15), READY], eye=[HALF, *range(2, 15), READY], heal=[READY, *range(2, 15), READY])),
     'charred-stick': ('mage', dict(idle=range(8), breathe=[2, 3, 4, 5, 6, 5, 4, 3], spin=range(8), atk=[1, 2, 3, 8, 9, 9, 10, 11, 12, 13, 14, 15, 16],
         guard=[1, 2, 3, 4, 5, 6, 8], hurt=[3, 4, 5, 6, 6, 7, 8], yell=range(9), win=[*range(1, 11), 1, 12], dead=[1, 2, 3, 4, 5, 8], fire=SPELL, thorn=SPELL, eye=SPELL, heal=SPELL)),
 }
@@ -173,10 +177,10 @@ MASKS = {'rogue': mask_rogue, 'mage': mask_mage}
 
 def build(name, preview=None):
     hero, use = SETS[name]; src = f'{ROOT}/art/heroes/{hero}/source/{name}'; dest = f'{ROOT}/art/heroes/{hero}/{name}'; os.makedirs(dest, exist_ok=True)
-    rows = []
+    raw = {}
     for an in ANIMS:
-        a = np.array(Image.open(f'{src}/{an}.png').convert('RGBA')); F = fix(name, an, [a[:, x:x + 256] for x in range(0, a.shape[1], 256)])
-        rows.append([downscale(Image.fromarray(F[i]), 128) for i in use[an]])
+        a = np.array(Image.open(f'{src}/{an}.png').convert('RGBA')); raw[an] = fix(name, an, [a[:, x:x + 256] for x in range(0, a.shape[1], 256)])
+    rows = [[downscale(Image.fromarray(raw[i[0]][i[1]] if isinstance(i, tuple) else raw[an][i]), 128) for i in use[an]] for an in ANIMS]
     cols = max(map(len, rows)); big = np.zeros((128 * len(rows), 128 * cols, 4), np.uint8); mask = np.zeros(big.shape[:2], np.uint8)
     for r, row in enumerate(rows): big[r * 128:r * 128 + 128, :128 * len(row)] = np.concatenate(row, 1)
     # one palette for the whole set; the few colors it would swallow keep their own

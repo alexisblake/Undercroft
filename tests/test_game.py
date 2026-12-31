@@ -109,6 +109,10 @@ async def main():
           return out;}""")
         check(got == {'sets': [True, True], 'bad': []}, f'both have all 13 animations, and style colors stay on hair, skin and clothes {got}')
 
+        reach = await pg.evaluate("""async()=>{const o={},s=ART.cutpurse.sets.base;for(const an of ['idle','atk']){const im=new Image();im.src=s[an].src;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=128;const x=c.getContext('2d');x.drawImage(im,0,0);const a=x.getImageData(0,0,c.width,128).data;
+          o[an]=Array.from({length:s[an].n},(_,f)=>{let r=0;for(let y=0;y<128;y++)for(let q=0;q<128;q++)if(a[(y*c.width+f*128+q)*4+3]>127)r=Math.max(r,q);return r;});}return o;}""")
+        check(max(reach['idle']) < 80 and max(reach['atk']) > 100 and reach['atk'][-1] < 80, f'the Rogue draws her daggers back in after a stab, and rests that way {reach}')
+
         print('Weapon tiles and style screen')
         got = await pg.evaluate("""async()=>{const out={};S.wh='runaway';S.screen='arms';render();const im=[...document.querySelectorAll('.wtile')];await Promise.all(im.map(i=>i.decode()));out.tiles=im.map(i=>i.naturalWidth);
           S.wh='cutpurse';render();out.rogue=document.querySelectorAll('.wtile').length;out.still=[];for(const k of ['runaway','cutpurse']){S.cust=k;S.screen='custom';render();out.still.push(!!document.querySelector('.cust .anim-idle')&&!document.querySelector('.cust .anim-spin'));}
@@ -249,7 +253,7 @@ async def main():
         await pg.wait_for_function("()=>!!S.dlg", timeout=9000)
         fallen = await pg.evaluate("()=>[!!document.querySelector('.fig.foe .anim-dead'),!!run.fight]"); three = await scene()
         over = await pg.evaluate("()=>[S.screen,S.dying,run.fight]")
-        check(two == want['keyholder'] and three == want['keyholderEnd'], f'the Keeper of the Key talks before and after his fight {len(two)} {len(three)}')
+        check(two == want['keyholder'] and three == want['keyholderEnd'], f'the Keeper of the Keys talks before and after his fight {len(two)} {len(three)}')
         check(fallen == [True, True] and over == ['reward', 0, None], f'he stays down while he talks, then the reward comes {fallen} {over}')
         # every other boss scene, in the order a run meets them
         blow = "()=>{const f=run.fight;run.hp=run.max;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}"

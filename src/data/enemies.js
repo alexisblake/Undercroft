@@ -7,7 +7,7 @@ const MON={
   wisp:{n:'Wandering Wisp',hp:12,i:[['a',3],['a',3],['a',7]],tier:'Deep'},
   knight:{n:'Bone Knight',hp:15,i:[['b',5],['a',6]],tier:'Deep'},
   lurker:{n:'Dungeon Goblin',hp:17,i:[['a',4],['a',8]],tier:'Deep'},
-  warden:{n:'Keeper of the Key',hp:26,i:[['a',5],['b',6],['a',6],['a',10]],tier:'Miniboss',mini:1},
+  warden:{n:'Keeper of the Keys',hp:26,i:[['a',5],['b',6],['a',6],['a',10]],tier:'Miniboss',mini:1},
   gate:{n:'Ratthew, the Rat King',hp:40,i:[['a',6],['b',8],['a',11],['a',4]],tier:'Boss',boss:1,enrage:2,summon:1,note:'At half HP he yells for help: Rat Vagrants swarm in, +2 to all his attacks.'},
 };
 const MON2={

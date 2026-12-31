@@ -103,7 +103,7 @@ function almanac(){
       <div class="sec"><h3>Duo boons</h3><p class="muted">Offered as a third choice at boon doors once you hold boons from both patrons.</p><div class="grid" style="margin-top:10px">${g(DUO)}</div></div>
       <div class="sec"><h3>Trinkets</h3><p class="muted">Sold in shops for ${TRINKET_COST} Embers. Up to ${TRINKET_SLOTS} per run. Always on.</p><div class="stack" style="margin-top:10px">${Object.entries(TRINKETS).map(([k,t])=>`<div class="box trow" style="grid-template-columns:36px 1fr">${icon(k,32)}<div><b>${t.n}</b><br>${t.x}</div></div>`).join('')}</div></div>
       <div class="sec box"><h3>Heat</h3><p>Unlocks after your first amulet. Before a run, add Pacts to raise the Heat; each point adds 10% to banked Embers. New best clears unlock style colors at Heat ${HEAT_LOOKS.map(x=>x.req).join(', ')}.</p><div class="stack" style="margin-top:8px">${PACTS.map(p=>`<div><b>${p.n}</b> <span class="muted">+${p.heat}</span><br>${p.x}</div>`).join('')}</div></div>
-      <div class="sec box"><h3>Shops</h3><p>Loot cards 5 Embers (rares 8), a patron boon 9, trinkets ${TRINKET_COST}, heal 8 HP for 5, remove a card for 6. A shop is guaranteed after the Keeper of the Key.</p></div>`;
+      <div class="sec box"><h3>Shops</h3><p>Loot cards 5 Embers (rares 8), a patron boon 9, trinkets ${TRINKET_COST}, heal 8 HP for 5, remove a card for 6. A shop is guaranteed after the Keeper of the Keys.</p></div>`;
 }
 function st(ic,n,label){return `<span class="st" title="${label}" aria-label="${label} ${n}">${icon(ic,16)}${n}</span>`;}
 function fight(){
