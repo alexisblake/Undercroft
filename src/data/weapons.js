@@ -5,8 +5,8 @@ Object.assign(CARDS,{
   rusty:{n:'Rusty Swing',t:'atk',x:'Deal 3.',dmg:3,src:'Weapon'},
   parry:{n:'Parry',t:'def',x:'Block 2. Deal 1.',blk:2,dmg:1,src:'Weapon'},
   plank:{n:'Hide',t:'def',x:'Block 3.',blk:3,src:'Weapon'},
-  shove:{n:'Shield Shove',t:'def',x:'Block 4. Deal 2.',blk:4,dmg:2,src:'Weapon'},
-  slam:{n:'Shield Slam',t:'atk',x:'Deal damage equal to your Block.',slam:0,src:'Weapon'},
+  shove:{n:'Shield Shove',t:'def',x:'Block 4. Deal 2.',blk:4,dmg:2,sh:1,src:'Weapon'},
+  slam:{n:'Shield Slam',t:'atk',x:'Deal damage equal to your Block.',slam:0,sh:1,src:'Weapon'},
   poke:{n:'Feint',t:'atk',x:'Deal 2. If the enemy intends to attack, deal 4 instead.',ifa:[2,4],src:'Weapon'},
   pole:{n:'En Garde',t:'def',x:'Block 2. If the enemy attacks this turn, deal 2 back.',blk:2,ctr:2,src:'Weapon'},
   thrust:{n:'Thrust',t:'atk',x:'Deal 3. If the enemy intends to attack, deal 6 instead.',ifa:[3,6],src:'Weapon'},
@@ -43,10 +43,12 @@ Object.assign(UP,{
 ['shove','slam','thrust','setspear','knife','volley','choke','findgap','frostbolt','iceward','starfall','glimmer'].forEach(k=>{CARDS[k+'+']=Object.assign({},CARDS[k],UP[k],{n:CARDS[k].n+'+',up:1});});
 const plus=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k+'+',v]));
 const W=(id,ic,forms,blurb,k1,k2,pass)=>({id,ic,forms,blurb,kits:[k1,k2,plus(k2),plus(k2)],pass});
+/* The Knight's ids are older than her swords and never change (saves use them): 'blade' is the sword WITH the shield, the defender;
+   'shield' is the two-handed broadsword WITHOUT a shield, the attacker. Their cards and passives were swapped on 2026-12-31. */
 const WEAPONS={
   runaway:[
-    W('blade','sword',['Rusted Blade','Knight\u2019s Sword','Oathkeeper','Dawnbreaker'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
-    W('shield','shield',['Iron Broadsword','Warden\u2019s Broadsword','Truthteller','The Last Bastion'],'Stack Block, then slam the enemy with it.',{plank:2,slam:1},{shove:2,slam:1},{n:'Bulwark',x:'Every card that Blocks gives 1 more Block.',bulwark:1}),
+    W('blade','sword',['Rusted Blade','Knight\u2019s Sword','Oathkeeper','Dawnbreaker'],'Stack Block, then slam the enemy with it.',{plank:2,slam:1},{shove:2,slam:1},{n:'Bulwark',x:'Every card that Blocks gives 1 more Block.',bulwark:1}),
+    W('shield','shield',['Iron Broadsword','Warden\u2019s Broadsword','Truthteller','The Last Bastion'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
     W('spear','target',['Rapier','Duelist\u2019s Rapier','Seventh Cloud','Sky Piercer'],'Read the enemy. Your cards punish attacks; your blade shatters guards.',{poke:2,pole:1},{thrust:2,setspear:1},{n:'Guard Break',x:'Whenever an enemy gains Guard, shatter up to 5 of it. Shattered Guard hits the enemy for that much damage.',gbreak:5,gbDmg:1}),
   ],
   cutpurse:[

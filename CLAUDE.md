@@ -304,8 +304,17 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 - Hero card animations: see `heroAnimFor`. Ultimates use `ultatk`/`ultdef` when the hero has them, else atk/guard.
 
 ## Design state
-- Knight weapon lines (all swords): Oath, Bulwark (+1 Block per Block card), Riposte line ending in Guard Break
-  (shatter up to 5 enemy Guard and deal that much damage).
+- Knight weapon lines (all swords), cards swapped 2026-12-31 so the shield defends and the broadsword attacks:
+  - `blade` = sword and shield (Rusted Blade to Dawnbreaker), the defender: Hide, then Shield Shove and Shield Slam; final passive Bulwark (+1 Block per Block card).
+  - `shield` = the two-handed broadsword (Iron Broadsword to The Last Bastion), **no shield, the attacker**: Rusty Swing and Parry, then Slash and Riposte;
+    final passive Oath (first hit each fight +4). The id is only a leftover: ids never change, because saves use them.
+  - `spear` = the rapiers, ending in Guard Break (shatter up to 5 enemy Guard and deal that much damage).
+  - Only cards, passives and blurbs moved. Elsewhere in these notes "Oath line" and "Bulwark line" (also the art folders) still mean the ART: sword and shield, and broadsword.
+    Open (Lexi): keep, swap or rename the passives, and whether "The Last Bastion" still fits an attack weapon.
+  - Shield strikes (`sh:1` on Shield Shove, Shield Slam, Shield Bash) play `guard` with a step forward (`.bash`) while she holds the sword and shield, no
+    generations; with any other weapon they play `atk`.
+  - Casual bot, seed 1, before → after: maxed Heat 0 unchanged (84–87%). First clear, median run: sword and shield 15 → 12, broadsword 15 → 18, rapier 15 → 11.
+    The starting weapon is now the safer one; the broadsword unlocks at level 3, so those saves start its mastery late. Recheck with the Ember bank.
 - Balance targets (decided 2026-11-10), full-clear rate by progress:
   fresh hero, first runs 0–10% (first clear after roughly 8–15 runs) · halfway through upgrades 30–50% ·
   maxed, Heat 0 80–90% (losses still possible) · maxed, Heat ~8 ~30% (where the old 30% target belongs) ·
@@ -442,7 +451,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 ## Open threads
 - No hero has ultimate rows now; ultimates play attack or guard. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
-- Balance: halfway is ~10 points high for Oath and Bulwark; first clear sits at the top edge (run 15–16).
+- Balance: halfway is high for the sword and shield (~63%) and the broadsword (~55%), target 30–50%; first clear is run 11–18 by line (2026-12-31, after the card swap).
   Heat 16 is ~0% for the casual bot (target 5–10%). Rogue and Mage not re-checked since the pass.
 - Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Previews confirmed working
   on PR 3 (2026-12-27); the claude.ai artifact can be retired as the playtest link.
