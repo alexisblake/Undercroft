@@ -52,7 +52,7 @@ Size rules (one art pixel = one screen pixel in game):
 
 Internal ids never change (save compatibility); names do. Id → current name:
 rats=Rat Vagrant, moth=Ghost Moth, hound=Ghoulish Puppy, wisp=Wandering Wisp, knight=Bone Knight,
-lurker=Dungeon Goblin, warden=Keeper of the Key (miniboss; renamed 2026-12-29 from The Key Master, too close to The Choirmaster; art folder and older notes still say key-master), gate=Ratthew, the Rat King (Floor 1 boss),
+lurker=Dungeon Goblin, warden=Keeper of the Keys (miniboss; renamed 2026-12-29 from The Key Master, too close to The Choirmaster; "Keys" since 2026-12-31; art folder and older notes still say key-master), gate=Ratthew, the Rat King (Floor 1 boss),
 eel=Gargoyle Frog, leech=Rat Zealot, siren=Drowned Siren, ooze=Lil Ooze, crab=Reliquary Crab, ghoul=Chapel Ghoul,
 choir=The Choirmaster (miniboss), saint=The Drowned Saint → saint2=The Saint Unveiled (Floor 2 boss).
 Floor 3: robber=Grave Robber, rubble=Rat Warlock, glyph=Hollow Kodama, sentry=Ruin Sentry, stonehound=Stone Hound, golem=The Dryad (miniboss), shaman=Ruin Shaman (boss).
@@ -153,6 +153,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 - Fighting still, 1 generation: `edit_image_pixen` on the pub standing pose (192), output 256x256, which gives fight size by itself. Say where each fist and blade is and "no arm crosses her chest", or a hand goes missing.
   Then move it left so the attack has room (Rogue 28px, Mage 22px), feet on row 240 like the Knight's.
 - Animations: the Knight's recipe and frame counts, 19 generations a hero. Only the tired breathing had to be redone: ask for a pose ("slumps down, bends forward, head hangs low, panting") and loop its middle frames.
+- **An idle must not look like an attack** (Lexi, 2026-12-31): the Rogue's first still had her arm stretched out, so after a stab she seemed to freeze. She now rests with both daggers
+  drawn in: raw attack frame 7 became the still of a new idle (2 generations), and her other strips start and end on it (`READY` in `tools/hero_set.py`). `source/chipped-shivs/still.png` is the old pose.
+  Draw every new fighting still with the weapon drawn in, never at full reach.
 - `python3 tools/hero_set.py` builds the game strips and color masks from the raw ones in `art/heroes/<hero>/source/<set>/`: frame choices (`SETS`), brown brambles, stray sparks, the Mage's tip.
   `--preview DIR` shows strips and mask. The Rogue's hair and hood share their navy, so hair is what lies inside the gold trim of the hood; `tools/pub.py` uses the same rule.
 - The old Rogue strips (`art/heroes/rogue/*.png`, no hood, with ultimate rows) and the Mage's placeholder are kept but no longer loaded.
@@ -163,7 +166,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 - Scenes play in the information box, over the dimmed hand. The left speaker faces right and the right one faces left. Text types out (dots slower), a tap finishes
   the line, the next tap moves on, Skip ends the scene. Lines in all capitals are bigger and shake the portrait.
 - The Knight's name is **Miku** in dialogue; a name typed on the style screen replaces it. Health bars still say The Knight.
-- In the game: `delving` (first chamber; the first monster is always a Rat Vagrant then), `keyholder` (before the Keeper of the Key), `keyholderEnd` (after his defeat, he stays
+- In the game: `delving` (first chamber; the first monster is always a Rat Vagrant then), `keyholder` (before the Keeper of the Keys), `keyholderEnd` (after his defeat, he stays
   on the ground while talking). Each plays once per save (`meta.scenes`) and only for the Knight. "Replay story scenes" on the Weapons screen (previews only) resets them.
 - **Faces** (Lexi, 2026-12-29): third item of a line, e.g. `"gross"`, `"yell"`, `"smug"` (`knight-<face>.png`, key `miku-<face>` in `PORTRAIT`); none = normal. Recipe, 1 generation each:
   `edit_image_pixen` on the approved 96px portrait doubled to 192, output 96, "Change only her facial expression: ... Keep everything else exactly the same". Then copy only the
@@ -176,7 +179,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - Claude picked Miku's faces for these scenes from the four she has; Lexi hasn't confirmed them.
   - **Ratthew's portrait is final** (Lexi approved it 2026-12-30; 2 generations, from her sketch, usual recipe). Between the two generations, wrong colors were fixed in code on the 256 version
     (pink gums to ivory teeth, gray fur to lavender), so the 96px redraw started clean. By hand afterwards: his sideways glance, teeth, pointed cheek tuft. Pale lilac brows, as in his fight art.
-  - **Ratthew and the Keeper of the Key each have a yelling and a defeated face** (`yell`, `defeat`; Lexi approved all four 2026-12-30; 5 generations). Same recipe as Miku's faces, joined onto the
+  - **Ratthew and the Keeper of the Keys each have a yelling and a defeated face** (`yell`, `defeat`; Lexi approved all four 2026-12-30; 5 generations). Same recipe as Miku's faces, joined onto the
     approved portrait in code so crown, ear, collar and hood never move. Ratthew loses with a bitter grimace, no tear (Lexi turned down a sad, crying one). The Keeper is at peace: only his eyes and
     brows change, because PixelLab shaved a bald patch around his mouth. It also punches holes in his red hood, so never use its picture outside the face.
   - **The Choirmaster's portrait is final** (Lexi, 2026-12-31, branch `art/choirmaster-portrait`; 3 generations, plus 1 each for her `yell` and `defeat` faces). Both brows are angry (Lexi). The diamonds on her

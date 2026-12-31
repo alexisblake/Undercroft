@@ -7,7 +7,7 @@ const PORTRAIT={bg:'art/portraits/background.png',miku:'art/portraits/knight.png
   /* stand-ins cut from the fight art, until Lexi draws these portraits */
   minions:'art/portraits/rat-minions.png',saint:'art/portraits/drowned-saint.png',saint2:'art/portraits/saint-unveiled.png'};
 /* side = where the portrait stands, so two speakers look at each other. */
-const SPEAKER={miku:{n:'Miku',side:'left'},keys:{n:'Keeper of the Key',side:'right'},ratthew:{n:'Ratthew',side:'right'},minions:{n:'Rat Minions',side:'right'},
+const SPEAKER={miku:{n:'Miku',side:'left'},keys:{n:'Keeper of the Keys',side:'right'},ratthew:{n:'Ratthew',side:'right'},minions:{n:'Rat Minions',side:'right'},
   choir:{n:'The Choirmaster',side:'right'},saint:{n:'The Drowned Saint',side:'right'},saint2:{n:'The Saint Unveiled',side:'right'}};
 /* Which scene belongs to which monster: before the fight, at half its health, after its defeat. saint2 is the Saint's second phase. */
 const FIGHT_SCENES={warden:{start:'keyholder',end:'keyholderEnd'},gate:{start:'ratthew',half:'ratthewHalf',end:'ratthewEnd'},
@@ -19,7 +19,7 @@ const SCENES={
     ['miku',"FUCKING HELL LOOK AT THE SIZE OF THAT RAT!","yell"],
     ['miku',"...."],
     ['miku',"Let's just find this stupid amulet."]],
-  /* before the Keeper of the Key fight */
+  /* before the Keeper of the Keys fight */
   keyholder:[
     ['miku',"...Why the hell did I do this..."],
     ['keys',"...."],
