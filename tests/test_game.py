@@ -12,7 +12,9 @@ FAILS = []
 
 def check(ok, msg):
     print(('  ok   ' if ok else '  FAIL ') + msg)
-    if not ok: FAILS.append(msg)
+    if not ok:
+        FAILS.append(msg)
+        if os.environ.get('GITHUB_ACTIONS'): print('::error::' + msg.replace('\n', ' ')[:900])   # shows on the pull request
 
 def serve():
     class H(http.server.SimpleHTTPRequestHandler):
@@ -36,16 +38,16 @@ AUDIT = """() => {
     }
     out.push([k, a, name === 'run' + n, back]);
   }
-  for (const k in ART) if (ART[k].anims) for (const a in ART[k].anims) {
+  for (const k in ART) for (let t = 0; t < (ART[k].sets ? 4 : 1); t++) if (ART[k].anims) { run.wtier = t; for (const a in ART[k].anims) {
     box.innerHTML = stripHTML(k, '', '', a); const e = box.querySelector('.strip') || box.firstChild;
     out.push([k, a, getComputedStyle(e).animationName === 'run' + ART[k].anims[a].n, 'n/a']);
-  }
+  } }
   box.remove(); return out; }"""
 
 DIMS = """async () => {
   const L = [], bad = [];
   for (const k in EANIM) { const E = EANIM[k]; for (const a in E.anims) L.push([k, a, E.anims[a], E.w / E.h]); }
-  for (const k in ART) { const A = ART[k]; if (A.anims) for (const a in A.anims) L.push([k, a, A.anims[a], A.w / A.h]); }
+  for (const k in ART) { const A = ART[k]; for (const [f, set] of A.sets ? Object.entries(A.sets) : A.anims ? [['', A.anims]] : []) for (const a in set) L.push([k + ' ' + f, a, set[a], A.w / A.h]); }
   for (const [k, a, s, r] of L) { const im = new Image(); im.src = s.src; await im.decode().catch(() => {});
     if (Math.abs(im.naturalWidth / im.naturalHeight - s.n * r) > 0.01) bad.push(k + '/' + a); }
   return [L.length, bad]; }"""
@@ -58,8 +60,27 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('response', lambda r: missing.append(r.url) if r.status >= 400 and '/art/' in r.url else None)
         await pg.goto(url)
-        await pg.wait_for_function("typeof S!=='undefined' && S.screen==='home' && !!document.querySelector('[data-act]')", timeout=60000)
-        print('Load'); check(not errs, f'no script errors on load {errs[:2]}'); check(not missing, f'all art files found {missing[:3]}')
+        await pg.wait_for_function("typeof S!=='undefined' && S.screen==='title' && !!document.querySelector('.opening')", timeout=60000)
+        await pg.click('[data-act="begin"]'); skipped = await pg.evaluate("()=>S.landed===1&&S.screen==='title'")   # one tap skips the way down, one goes inside
+        await pg.click('[data-act="begin"]'); await pg.wait_for_function("S.screen==='home' && !!document.querySelector('.pub')", timeout=5000)
+        await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")   # the other tests start in the fight itself
+        await pg.evaluate("()=>{S.strollNext=Infinity}")   # nobody strolls by chance during the tests
+        print('Load'); check(not errs, f'no script errors on load {errs[:2]}'); check(not missing, f'all art files found {missing[:3]}'); check(skipped, 'the opening comes first; one tap skips the way down, the next one opens the pub')
+
+        print('The opening')
+        bad = []
+        for w, h in [(360, 640), (390, 844), (440, 956), (1200, 860)]:
+            await pg.set_viewport_size({'width': w, 'height': h})
+            r = await pg.evaluate("""()=>{S.screen='title';S.landed=0;render();const q=s=>document.querySelector('.opening '+s).getBoundingClientRect(),d=document.createRange();d.selectNodeContents(document.querySelector('.opening h1'));
+              const a=d.getBoundingClientRect(),top=q('.scene').top;land();const s=q('.scene'),t=q('.tap'),roof=s.top+838;return [a.left>=8&&a.right<=innerWidth-8&&a.top>0&&a.bottom<innerHeight,Math.abs(top)<1,Math.abs(s.bottom-innerHeight)<1,innerWidth>448||(s.left<=0&&s.right>=innerWidth),t.top>=0&&t.top<roof]}""")
+            if not all(r): bad.append([w, h, r])
+        check(not bad, f'title, street and "Tap to start" sit right on every screen size {bad}')
+        await pg.set_viewport_size({'width': 390, 'height': 760})
+        sizes = await pg.evaluate("""async()=>{const out=[];for(const [k,w,h] of [['pic',448,1440],['stars',1792,860],['windows',1792,230],['smoke',768,104],['sign',512,64],['grate',448,108]]){const im=new Image();im.src=OPENING[k];await im.decode();if(im.width!==w||im.height!==h)out.push(k);}return out}""")
+        await pg.evaluate("()=>{S.screen='title';S.landed=0;render()}"); await pg.wait_for_function("S.landed===1", timeout=12000)
+        await pg.click('[data-act="begin"]'); await pg.wait_for_function("S.screen==='home'", timeout=5000)
+        again = await pg.evaluate("()=>{S.screen='board';S.tab='news';render();document.querySelector('[data-act=\"home\"]').click();return S.screen}")
+        check(not sizes and again == 'home', f'the view comes down by itself, and going back to the pub does not replay it {sizes} {again}')
 
         print('Sprite strips')
         n, bad = await pg.evaluate(DIMS); check(not bad, f'{n} strips match their frame counts {bad[:5]}')
@@ -71,6 +92,202 @@ async def main():
         stuck = [f'{k}/{a}' for k, a, _, back in rows if back == 'STUCK']
         check(not dead, f'{len(rows)} animations all play {dead[:6]}')
         check(not stuck, f'one-shot animations return to idle {stuck[:6]}')
+
+        print('Knight art follows the sword')
+        looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['shield',2],['shield',3],['spear',0],['spear',1],['spear',2],['spear',3]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
+        check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'wardens-broadsword', 'truthteller', 'the-last-bastion', 'rapier', 'duelists-rapier', 'seventh-cloud', 'sky-piercer'], f'each form shows its own set {looks}')
+
+        print('Rogue and Mage base sets')
+        got = await pg.evaluate("""async()=>{const out={sets:[],bad:[]},px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width];};
+          for(const k of ['cutpurse','ashbound']){const s=ART[k].sets.base;out.sets.push(MASK_ROWS.every(a=>s[a]&&s[a].n===SET_FRAMES[a])&&Object.keys(s).length===13);
+            const [m,mw]=await px(s.idle.mask);
+            for(const an of ['idle','breathe','atk','fire','dead'])for(const [part,lo,hi] of [['hair',201,255],['skin',41,100],['outfit',21,40]]){let u;const row=MASK_ROWS.indexOf(an);
+              for(let i=0;i<300&&!(u=tint(k,{[part]:3},s[an].src,s.idle.mask,-128*row,()=>[])).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
+              const [a,w]=await px(s[an].src),[b]=await px(u);let hit=0,leak=0;
+              for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]){const q=i/4,v=m[((row*128+Math.floor(q/w))*mw+q%w)*4];v>=lo&&v<=hi?hit++:leak++;}
+              if(leak||hit<40*s[an].n)out.bad.push([k,an,part,hit,leak]);}}
+          return out;}""")
+        check(got == {'sets': [True, True], 'bad': []}, f'both have all 13 animations, and style colors stay on hair, skin and clothes {got}')
+
+        print('Weapon tiles and style screen')
+        got = await pg.evaluate("""async()=>{const out={};S.wh='runaway';S.screen='arms';render();const im=[...document.querySelectorAll('.wtile')];await Promise.all(im.map(i=>i.decode()));out.tiles=im.map(i=>i.naturalWidth);
+          S.wh='cutpurse';render();out.rogue=document.querySelectorAll('.wtile').length;out.still=[];for(const k of ['runaway','cutpurse']){S.cust=k;S.screen='custom';render();out.still.push(!!document.querySelector('.cust .anim-idle')&&!document.querySelector('.cust .anim-spin'));}
+          S.screen='home';render();return out;}""")
+        check(got == {'tiles': [64, 64, 64], 'rogue': 0, 'still': [True, True]}, f'each Knight line has its tile, and heroes stand still on the style screen {got}')
+
+        print('The pub')
+        got = await pg.evaluate("""async()=>{const out={},save=JSON.stringify(meta),wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=q=>document.querySelector(q).click(),v=()=>document.getElementById('pubview');
+          const people=()=>[...document.querySelectorAll('.pub .who:not(.master)')].map(e=>e.classList[2]+' '+e.classList[1]).sort().join();
+          S.screen='home';S.pubX=null;render();out.right=v().scrollLeft>v().scrollWidth-v().clientWidth-2;out.start=people();
+          v().scrollLeft=0;await wait(60);tap('[data-act="pick:ashbound"]');out.locked=meta.hero==='runaway'&&document.querySelector('.pubbox').textContent.includes('Renown 4')&&!!document.querySelector('.who.ashbound.shut');
+          out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');for(let i=0;i<150&&pubBusy();i++)await wait(100);out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
+          out.goes=[];for(const [q,s] of [['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
+          tap('[data-act="ask"]');tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask"]');tap('[data-act="start:cutpurse"]');out.door=S.screen==='home';tap('.pub .room');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
+          hs('runaway').level=5;out.box=[];const fits=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)out.box.push(n);};
+          for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const m of ['','ask','more']){S.ask=m==='ask';S.more=m==='more';render();fits(k+m+nm);}}S.ask=S.more=0;
+          // chosen colors: they stay on the masked pixels, and never move the picture
+          const px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width,im.height];};out.tint=[];
+          for(const k of ['runaway','ashbound'])for(const pose of ['standing','seated','walk','rise','behind','away']){const p=PUB.heroes[k][pose];if(!p)continue;let u;for(let i=0;i<300&&!(u=tint(k,{hair:3},p.src,p.mask,0,()=>[])).startsWith('data:');i++)await wait(10);
+            const [a,w,h]=await px(p.src),[b]=await px(u),[m]=await px(p.mask);let leak=0,hit=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200&&(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]))m[i]>200?hit++:leak++;if(leak||hit<1500||h!==192||w!=={standing:384,seated:192,walk:192*WALK,rise:192*RISE,behind:384,away:192*AWAY}[pose])out.tint.push([k,pose,leak,hit,w,h]);}
+          meta=JSON.parse(save);S.pubX=null;render();return out;}""")
+        check(got['right'] and got['stays'] and got['start'] == 'ashbound seated,cutpurse seated,runaway standing' and got['rogue'] == 'ashbound seated,cutpurse standing,runaway seated' and got['saved'] == 'cutpurse',
+              f'it opens at the hearth, and tapping a hero at the table swaps them {got}')
+        check(got['locked'] and all(got['goes']) and got['stay'] and got['door'] and got['run'] == 'fight cutpurse', 'the Mage is locked at first; rack, mirror, notice board and door all work')
+        check(not got['box'] and not got['tint'], f"the box never overflows, and style colors stay on hair {got['box'][:4]} {got['tint']}")
+        for w, h in [(360, 640), (390, 844), (1200, 860)]:
+            await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate("()=>{S.pubX=null;render()}")
+            hidden = await pg.evaluate("()=>[...document.querySelectorAll('.pub .spot')].filter(e=>{e.scrollIntoView({inline:'center',block:'nearest'});const r=e.getBoundingClientRect(),t=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return t!==e}).map(e=>e.getAttribute('aria-label'))")
+            check(not hidden, f'everything in the pub can be tapped at {w}x{h} {hidden}')
+        await pg.set_viewport_size({'width': 390, 'height': 760})
+
+        print('Walking in the pub')
+        got = await pg.evaluate("""()=>{const out={bad:[]},on=S.pubOn;S.screen='home';S.pubX=null;S.cast=null;render();S.pubOn=1;   // the clock is turned by hand here
+          const run=()=>{let n=0;while(pubBusy()&&n++<4000){pubMove(16);const c=S.cast.runaway;if(c.pose==='walk'&&c.x<CORNER[0]-1&&c.y>BACK+1)out.bad.push(['through the table',Math.round(c.x),Math.round(c.y)]);}return n<4000;};
+          for(let x=-40;x<820;x+=95)for(let y=150;y<720;y+=60){const p=spotFor(x,y);send('runaway',p);const c=S.cast.runaway;if(!run()||Math.hypot(c.x-p[0],c.y-p[1])>.01||c.pose!=='standing')out.bad.push(['not there',x,y,c.x,c.y,c.pose]);
+            if((Math.abs(p[0]-582)<66&&p[1]<500)||p[0]<FLOOR.l||p[0]>FLOOR.r||p[1]<FLOOR.t||p[1]>FLOOR.b)out.bad.push(['bad spot',x,y,p]);}
+          // from behind: at the wall things, and while walking mostly upward; never on the way down or sideways
+          const strips=(to)=>{const s=new Set();send('runaway',to);let n=0;while(pubBusy()&&n++<4000){s.add(pubFrame('runaway').strip);pubMove(16);}return [...s,pubFrame('runaway').strip].join();};
+          strips([430,590]);out.turns=[strips([440,460]),strips([430,590]),strips([700,590]),strips(PUBDOOR),strips([255,428]),strips([70,430]),strips([400,446])].join(' ');
+          pickHero('cutpurse');run();render();const seated=S.cast.runaway;out.sits=seated.pose==='seated'&&seated.seat===0&&S.cast.cutpurse.pose==='standing';
+          pickHero('runaway');const poses=new Set();let n=0;while(pubBusy()&&n++<4000){pubMove(16);poses.add(S.cast.runaway.pose);const F=pubFrame('runaway');if(F.strip==='rise'&&F.top+F.h>EDGE)out.bad.push(['legs through the table',F.i]);}
+          out.up=[...poses].join()==='rise,walk,standing'&&S.cast.runaway.x===HEARTH[0]&&S.cast.cutpurse.pose==='seated';
+          S.pubOn=0;S.cast=null;S.pubX=null;render();return out;}""")
+        check(not got['bad'] and got['sits'] and got['up'], f"every tap on the floor is reached around the table; heroes sit down and get up {got['bad'][:4]} {got['sits']} {got['up']}")
+        check(got['turns'] == 'away,standing walk,standing walk,standing away,behind walk,behind walk,behind walk,standing', f"heroes turn their backs walking up and at the wall {got['turns']}")
+        box = await pg.evaluate("()=>{const r=document.querySelector('.pub .room').getBoundingClientRect();return [r.left,r.top]}")
+        await pg.mouse.click(box[0] + 440, box[1] + 540); await pg.wait_for_function("S.cast.runaway.y===540&&!pubBusy()&&S.follow===0", timeout=8000)
+        await pg.evaluate("()=>document.querySelector('.pub .room').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:document.querySelector('.pub .room').getBoundingClientRect().left+60,clientY:document.querySelector('.pub .room').getBoundingClientRect().top+430}))")
+        await pg.wait_for_function("S.cast.runaway.x===60&&!pubBusy()&&S.follow===0", timeout=12000)
+        cam = await pg.evaluate("()=>document.getElementById('pubview').scrollLeft")
+        await pg.evaluate("()=>{S.cast=null;S.pubX=null;S.ask=1;render();document.querySelector('[data-act=\"start:runaway\"]').click()}"); await pg.wait_for_timeout(150)
+        way = await pg.evaluate("()=>S.screen+S.cast.runaway.pose"); await pg.mouse.click(200, 300)
+        check(cam == 0 and way == 'homewalk' and await pg.evaluate("()=>S.screen==='fight'&&!S.leaving&&!S.cast"), f'a tap moves her and the view follows; a second tap skips the way to the door {cam} {way}')
+
+        got = await pg.evaluate("""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={},R=S.cast=null;S.screen='home';S.ask=1;S.pubX=0;render();S.pubOn=1;
+          const btn=document.querySelector('[data-act^="start:"]'),turn=f=>{let n=0;const p=k=>S.cast[k].pose;while(pubBusy()&&n++<4000&&!(f&&f())){const b={};for(const k in S.cast)b[k]=p(k);pubMove(16);for(const k in S.cast)b[k]===p(k)?pubDraw(k):pubRedraw(k);}};
+          S.strollNext=0;stroll();out.up=S.stroll&&S.stroll.k==='cutpurse'&&S.cast.cutpurse.pose==='rise'&&S.cast.ashbound.pose==='seated';   // the Mage is locked
+          turn();const c=S.cast.cutpurse;out.away=c.pose==='standing'&&c.seat===0&&!!document.querySelector('.who.cutpurse.'+(looksAt(c.x,c.y)?'behind':'standing'));stroll();S.stroll.until=1;stroll();turn();
+          out.back=S.cast.cutpurse.pose==='seated'&&!!document.querySelector('.who.cutpurse.seated');stroll();out.done=!S.stroll;
+          out.box=btn.isConnected&&btn===document.querySelector('[data-act^="start:"]');
+          // picked while she is out: she goes to the hearth, and the Knight takes her chair
+          S.strollNext=0;stroll();turn(()=>S.cast.cutpurse.pose==='walk');pickHero('cutpurse');stroll();turn();const p=S.cast;
+          out.swap=!S.stroll&&p.cutpurse.x===HEARTH[0]&&p.cutpurse.seat===null&&p.runaway.pose==='seated'&&p.runaway.seat===0;
+          pickHero('runaway');S.strollNext=Infinity;S.pubOn=0;S.ask=0;S.cast=null;S.pubX=null;render();return out;}""")
+        check(all(got.values()) and len(got) == 6, f'heroes at the table stroll and come back, and the box stays untouched {got}')
+
+        print('Playtest picker')
+        got = await pg.evaluate("""()=>{const out=[];let same=true;S.wh='runaway';S.screen='arms';render();
+          for(const b of [...document.querySelectorAll('[data-act^="testw:"]')].map(x=>x.dataset.act)){S.screen='arms';render();const keep=JSON.stringify(meta);document.querySelector(`[data-act="${b}"]`).click();same=same&&JSON.stringify(meta)===keep;
+            startRun('runaway');const [id,t]=b.split(':')[1].split('.');out.push(run.weapon===id&&run.wtier===+t);}
+          S.screen='arms';render();document.querySelector('[data-act="testw:off"]').click();startRun('runaway');
+          return {n:out.length,ok:out.every(Boolean),same,off:run.weapon+run.wtier,hosts:['undercroftroguelite.netlify.app','deploy-preview-4--undercroftroguelite.netlify.app','deploy-preview-4--x.netlify.app.evil.com'].map(testHost)}}""")
+        check(got['n'] == 12 and got['ok'] and got['off'] == 'blade0', f'every weapon and form can be picked and turned off again {got}')
+        check(got['same'] and got['hosts'] == [False, True, False], 'picking leaves the save alone, and the live site has no picker')
+
+        await pg.evaluate("()=>{hs('runaway').look={hair:3};startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=f.m.max=60;f.plays=2;f.hand[0]='strike';play(0)}")
+        await pg.wait_for_timeout(300)
+        first = await pg.evaluate("()=>{const e=document.querySelector('.fig.me [data-hk]');return [e.className,e.style.backgroundImage.slice(0,9)]}")
+        await pg.evaluate("()=>{hs('runaway').look={}}")
+        check('anim-atk' in first[0] and 'data' in first[1], f'a customized Knight is recolored without cutting her first attack short {first}')
+
+        print('Custom colors')
+        hair = await pg.evaluate("""async()=>{const bad=[],px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,c.width,c.height];};
+          let n=0;const forms=[['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['shield',2],['shield',3],['spear',0],['spear',1],['spear',2],['spear',3]];
+          for(const [w,t] of forms){run.weapon=w;run.wtier=t;const set=ART.runaway.anims,[m,mw,mh]=await px(set.idle.mask);if(mh!==128*MASK_ROWS.length)bad.push('mask size '+w+t);
+            for(const an in set){let u;for(let i=0;i<300&&!(u=artURL('runaway',{hair:3},an)).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
+              const [a,W]=await px(set[an].src),[b]=await px(u),row=MASK_ROWS.indexOf(an);let leak=0,miss=0,hairN=0;
+              for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,isHair=m[((row*128+y)*mw+x)*4]>200;if(a[i+3]<200)continue;
+                const same=a[i]===b[i]&&a[i+1]===b[i+1]&&a[i+2]===b[i+2];if(isHair){hairN++;if(same||b[i]<=b[i+2])miss++;}else if(!same)leak++;}
+              // the dark rim of the figure is outline, never cloth; and no pale specks left inside the skin
+              let rim=0,speck=0;const mv=(x,y)=>m[((row*128+y)*mw+x)*4],al=(x,y)=>a[(y*W+x)*4+3];
+              for(let y=1;y<127;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4;if(a[i+3]<200||x%128<1||x%128>126)continue;const [h,s,l]=rgb2hsl(a[i],a[i+1],a[i+2]),v=mv(x,y);
+                if((v<40)&&h>=222&&h<=255&&s>.25&&l>.1&&l<.26&&[[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>al(x+p,y+q)<128))rim++;
+                if(v<64&&l>.7&&l<.95){let k=0;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)if((p||q)&&mv(x+p,y+q)===64)k++;if(k>6)speck++;}}
+              if(rim||speck>1)bad.push([w+t,an,'outline',rim,'specks',speck]);
+              n++;if(row<0||leak||miss>hairN*.01||hairN<800)bad.push([w+t,an,leak,miss,hairN]);}
+          // skin and outfit: they color their own pixels, and never the eyes or each other's
+            for(const [look,want] of [[{skin:4},v=>v>40&&v<100],[{outfit:4},v=>v<40]]){let u;for(let i=0;i<300&&!(u=artURL('runaway',look,'idle')).startsWith('data:');i++)await new Promise(r=>setTimeout(r,10));
+              const [a,W]=await px(set.idle.src),[b]=await px(u);let leak=0,hit=0,skin=0;
+              for(let y=0;y<128;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,v=m[(y*mw+x)*4];if(a[i+3]<200)continue;if(v>40&&v<100)skin++;if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])want(v)?hit++:leak++;}
+              if(leak||hit<(look.skin!=null?skin*.98:1000)||skin<900)bad.push([w+t,JSON.stringify(look),leak,hit,skin]);}}
+          run.weapon='blade';run.wtier=0;return [n,bad];}""")
+        check(hair[0] == 156 and not hair[1], f'{hair[0]} Knight strips: hair, skin and outfit colors stay on their own pixels {hair[1][:4]}')
+
+        print('Story scenes')
+        await pg.evaluate("()=>{meta.scenes={};S.screen='home';render()}")
+        await pg.click('[data-act="ask"][aria-label="Quest master"]'); await pg.click('[data-act="start:runaway"]')
+        await pg.wait_for_function("S.screen==='fight'", timeout=8000)   # she walks to the door first
+        say = "()=>{const b=document.querySelector('.tbox.talk');return b&&b.getAttribute('aria-label')}"
+        async def scene():
+            got = []
+            while (await pg.evaluate("()=>!!S.dlg")) and len(got) < 20:
+                got.append(await pg.evaluate(say))
+                await pg.click('.tbox.talk')   # the first tap finishes the line
+                if not await pg.evaluate("()=>document.querySelector('.tbox.talk').classList.contains('done')"): got.append('NOT FINISHED')
+                await pg.click('.tbox.talk')
+            return got
+        foe = await pg.evaluate("()=>run.fight.m.id"); one = await scene()
+        want = await pg.evaluate("()=>Object.fromEntries(Object.keys(SCENES).map(k=>[k,SCENES[k].map(([w,x])=>SPEAKER[w].n+': '+x)]))")
+        faces = await pg.evaluate('''async()=>{const bad=[],seen=[];for(const k in SCENES)for(const [w,x,f] of SCENES[k])if(f){seen.push(f);if(!PORTRAIT[w+'-'+f])bad.push(w+'-'+f);}
+          for(const k in PORTRAIT){const im=new Image();im.src=PORTRAIT[k];await im.decode().catch(()=>{});if(im.naturalWidth!==96||im.naturalHeight!==96)bad.push(k);}
+          const keep=S.dlg;S.dlg={id:'delving',i:1,shown:0};const yell=talkLine().face===PORTRAIT['miku-yell'];S.dlg.i=3;const calm=talkLine().face===PORTRAIT.miku;S.dlg=keep;return [seen.length,bad,yell,calm]}''')
+        check(faces[0] >= 6 and not faces[1] and faces[2] and faces[3], f'every line shows its own face {faces}')
+        check(foe == 'rats' and one == want['delving'], f'the first dungeon scene plays, against a rat {foe} {len(one)}')
+        ready = await pg.evaluate("()=>[!!document.querySelector('[data-act=end]'),document.body.classList.contains('talking'),run.fight.hand.length,JSON.parse(localStorage.getItem(SAVE_KEY)).scenes]")
+        check(ready == [True, False, 4, {'delving': 1}], f'then the fight starts, and the scene is remembered {ready}')
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'warden'})}"); two = await scene()
+        # names are measured in the game's own lettering; the stand-in font is far wider, so wait for the real one
+        font = await pg.evaluate("""async()=>{await Promise.race([document.fonts.load('17px "Jersey 15"').catch(()=>{}),new Promise(r=>setTimeout(r,15000))]);return [...document.fonts].some(f=>f.family.includes('Jersey')&&f.status==='loaded')}""")
+        if font:
+            cut = []
+            for w in [360, 390]:
+                await pg.set_viewport_size({'width': w, 'height': 760})
+                cut += await pg.evaluate("()=>{const keep=run.fight.m.n,bad=[];for(const m of Object.values(MON))for(const n of m.mini||m.boss?[m.n]:[m.n,'Elite '+m.n]){run.fight.m.n=n;render();const e=document.querySelector('.plate.foe .pn span');if(e.scrollWidth>e.clientWidth)bad.push(innerWidth+' '+n);}run.fight.m.n=keep;render();return bad}")
+            check(not cut, f'every enemy name fits its health bar, elites and narrow phones too {cut}')
+        else: print('  skip enemy name widths: the web font did not load')
+        await pg.evaluate("()=>{const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
+        await pg.wait_for_function("()=>!!S.dlg", timeout=9000)
+        fallen = await pg.evaluate("()=>[!!document.querySelector('.fig.foe .anim-dead'),!!run.fight]"); three = await scene()
+        over = await pg.evaluate("()=>[S.screen,S.dying,run.fight]")
+        check(two == want['keyholder'] and three == want['keyholderEnd'], f'the Keeper of the Key talks before and after his fight {len(two)} {len(three)}')
+        check(fallen == [True, True] and over == ['reward', 0, None], f'he stays down while he talks, then the reward comes {fallen} {over}')
+        # every other boss scene, in the order a run meets them
+        blow = "()=>{const f=run.fight;run.hp=run.max;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}"
+        talks = "()=>!!S.dlg&&!!document.querySelector('.tbox.talk')"
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'gate'})}"); r1 = await scene()
+        await pg.evaluate("()=>{const f=run.fight;f.m.hp=f.m.max/2+1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")
+        held = await pg.evaluate("()=>{const t=run.fight.turn;endTurn();return [S.lock,run.fight.turn===t,!!S.dlg]}")   # nobody acts until he has spoken
+        await pg.wait_for_function(talks, timeout=5000); r2 = await scene()
+        free = await pg.evaluate("()=>[S.lock,S.dlg,!!run.fight&&run.fight.m.hp>0]")
+        await pg.evaluate("()=>{run.chamber=PLAN.length}"); await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); r3 = await scene()
+        check([r1, r2, r3] == [want['ratthew'], want['ratthewHalf'], want['ratthewEnd']], f'Ratthew talks before, halfway through and after his fight {len(r1)} {len(r2)} {len(r3)}')
+        check(held == [1, True, False] and free == [0, None, True], f'the fight waits for his halfway speech, then goes on {held} {free}')
+        below = await pg.evaluate("()=>[run.layer,S.screen]")
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'eel'})}"); f2 = await scene()
+        check(below == [2, 'doors'] and f2 == want['floor2'], f'Floor 2 opens with its own line {below} {f2}')
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'choir'})}"); c1 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); c2 = await scene()
+        check([c1, c2] == [want['choirmaster'], want['choirmasterEnd']], f'The Choirmaster talks before and after her fight {len(c1)} {len(c2)}')
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'saint'});run.chamber=PLAN.length}"); s1 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000)
+        risen = await pg.evaluate("()=>run.fight.m.id"); s2 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); s3 = await scene()
+        floor = await pg.evaluate("()=>[run.layer,S.screen]")
+        check([s1, s2, s3] == [want['saint'], want['unveiled'], want['unveiledEnd']] and risen == 'saint2' and floor == [3, 'doors'], f'the Saint talks before her fight, unveiled, and after her defeat {len(s1)} {len(s2)} {len(s3)} {risen} {floor}')
+        # a halfway scene also comes when Burn does it at the end of a turn
+        await pg.evaluate("()=>{delete meta.scenes.ratthewHalf;enter({kind:'fight',mon:'gate'});const f=run.fight;run.hp=run.max;f.m.hp=f.m.max/2+1;f.m.burn=3;endTurn()}")
+        await pg.wait_for_function(talks, timeout=5000); check(await scene() == want['ratthewHalf'], 'the halfway speech also comes when Burn brings him there')
+        if font:
+            long = []
+            for w in [360, 390]:
+                await pg.set_viewport_size({'width': w, 'height': 640})
+                long += await pg.evaluate("()=>{const bad=[];for(const k in SCENES)SCENES[k].forEach((l,i)=>{S.dlg={id:k,i,shown:0};drawTalk();const b=document.querySelector('.tbox.talk').getBoundingClientRect(),t=document.querySelector('.talk .say>span').getBoundingClientRect();if(t.bottom>b.bottom-4)bad.push(innerWidth+' '+l[1]);});stopTalk();render();return bad}")
+            await pg.set_viewport_size({'width': 390, 'height': 760})
+            check(not long, f'every line fits the dialogue box {long}')
+        quiet = await pg.evaluate("()=>{const o=[];startRun('runaway');o.push(!!S.dlg);enter({kind:'fight',mon:'warden'});o.push(!!S.dlg);meta.scenes={};startRun('cutpurse');o.push(!!S.dlg);startRun('runaway');o.push(!!S.dlg);document.querySelector('[data-act=tskip]').click();o.push(!!S.dlg,!!meta.scenes.delving);return o}")
+        check(quiet == [False, False, False, True, False, True], f'scenes play once, only for the Knight, and can be skipped {quiet}')
+        await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")
+        check(not errs, f'no script errors in the scenes {errs[:2]}')
 
         print('Zero-cost cards')
         r = await pg.evaluate("()=>{startRun('runaway');enter({kind:'fight',mon:'rats'});const f=run.fight;f.m.hp=99;f.plays=0;"
@@ -84,19 +301,23 @@ async def main():
         after = await pg.evaluate("()=>S.dying||0")
         check('anim-atk' in mid[0] and mid[1] == 0 and after == 1, f'attack plays first, then the enemy dies {mid} -> {after}')
 
-        print('Every enemy, both heroes')
+        print('Every enemy, all three heroes')
         mons = await pg.evaluate("Object.keys(EANIM).filter(k=>k!=='saint2')")
-        for hero in ['runaway', 'cutpurse']:
+        await pg.evaluate("()=>{hs('cutpurse').level=5}")   # Renown 4 unlocks the Mage
+        for hero in ['runaway', 'cutpurse', 'ashbound']:
             for mon in mons:
                 e0 = len(errs)
                 await pg.evaluate(f"()=>{{startRun('{hero}');run.layer=MON2['{mon}']?2:1;enter({{kind:'fight',mon:'{mon}'}})}}")
+                if await pg.evaluate("()=>run.hero") != hero: check(False, f'{hero} could not start a run'); break
                 for _ in range(4):
                     await pg.evaluate("()=>{const f=run.fight;if(!f||S.dying||S.lock)return;f.m.hp=Math.max(f.m.hp,40);f.plays=2;play(0)}")
                     await pg.wait_for_timeout(60)
                     await pg.evaluate("()=>{if(!run.fight||S.dying||S.lock)return;run.hp=99;endTurn()}")
                     await pg.wait_for_timeout(60)
                 if len(errs) > e0: check(False, f'{hero} vs {mon}: {errs[e0]}')
-        check(not errs, f'{len(mons)*2} fights ran with no script errors')
+        check(not errs, f'{len(mons)*3} fights ran with no script errors')
+
+        await pg.evaluate("()=>{hs('cutpurse').level=1}")
 
         print('Drowned Saint phase 2')
         await pg.evaluate("()=>{startRun('runaway');run.layer=2;enter({kind:'fight',mon:'saint'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")

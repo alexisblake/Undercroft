@@ -7,7 +7,7 @@ const MON={
   wisp:{n:'Wandering Wisp',hp:12,i:[['a',3],['a',3],['a',7]],tier:'Deep'},
   knight:{n:'Bone Knight',hp:15,i:[['b',5],['a',6]],tier:'Deep'},
   lurker:{n:'Dungeon Goblin',hp:17,i:[['a',4],['a',8]],tier:'Deep'},
-  warden:{n:'The Key Master',hp:26,i:[['a',5],['b',6],['a',6],['a',10]],tier:'Miniboss',mini:1},
+  warden:{n:'Keeper of the Key',hp:26,i:[['a',5],['b',6],['a',6],['a',10]],tier:'Miniboss',mini:1},
   gate:{n:'Ratthew, the Rat King',hp:40,i:[['a',6],['b',8],['a',11],['a',4]],tier:'Boss',boss:1,enrage:2,summon:1,note:'At half HP he yells for help: Rat Vagrants swarm in, +2 to all his attacks.'},
 };
 const MON2={
@@ -27,20 +27,20 @@ const POOL2={e:['eel','leech','siren'],h:['ooze','crab','ghoul','eel'],m:['choir
 Object.assign(MON,MON2);
 const MON3={
   robber:{n:'Grave Robber',hp:20,i:[['a',6],['x',3],['a',7]],tier:'Ruins',note:'Steals your Embers.'},
-  rubble:{n:'Rubble Swarm',hp:22,i:[['a',3],['a',4]],hits:2,tier:'Ruins',note:'Attacks twice.'},
-  glyph:{n:'Glyph Spirit',hp:20,i:[['c',1],['a',7],['w',1]],tier:'Ruins',note:'Inscribes Cursed Glyphs into your discard.'},
+  rubble:{n:'Rat Warlock',hp:22,i:[['a',3],['a',4]],hits:2,tier:'Ruins',note:'Hurls two bolts of fire: attacks twice.'},
+  glyph:{n:'Hollow Kodama',hp:20,i:[['c',1],['a',7],['w',1]],tier:'Ruins',note:'Inscribes Cursed Glyphs into your discard.'},
   sentry:{n:'Ruin Sentry',hp:28,i:[['b',8],['a',12]],tier:'Deep Ruins',note:'Braces, then swings hard.'},
   stonehound:{n:'Stone Hound',hp:24,i:[['a',5],['a',6]],grow:1,tier:'Deep Ruins',note:'Grows: +1 Attack after every turn.'},
-  golem:{n:'The Old Golem',hp:50,i:[['b',10],['a',11],['a',8],['a',15]],keepBlk:1,mini:1,tier:'Miniboss',note:'Stoneskin: its Guard never wears off. Burn and Exposed get around it.'},
+  golem:{n:'The Dryad',hp:50,i:[['b',10],['a',11],['a',8],['a',15]],keepBlk:1,mini:1,tier:'Miniboss',note:'Barkskin: her Guard never wears off. Burn and Exposed get around it.'},
   shaman:{n:'The Ruin Shaman',hp:62,i:[['a',8],['c',1],['w',1],['h',8],['a',11]],boss:1,split:1,splitText:'calls down the storm! It now attacks twice.',tier:'Boss',note:'At half HP it calls the storm and attacks twice.'},
 };
 const MON4={
   pixies:{n:'Pixie Swarm',hp:22,i:[['a',4],['a',5]],hits:2,tier:'Fae',note:'Attacks twice.'},
-  thornsprite:{n:'Thorn Sprite',hp:24,i:[['a',7],['b',6],['a',8]],spikes:1,tier:'Fae',note:'Prickly: every hit you land costs you 1 HP.'},
+  thornsprite:{n:'Corpse Bloom',hp:24,i:[['a',7],['b',6],['a',8]],spikes:1,tier:'Fae',note:'Prickly: every hit you land costs you 1 HP.'},
   changeling:{n:'Changeling',hp:24,i:[['w',1],['a',8],['h',6]],tier:'Fae',note:'Sings you Weak and mends itself.'},
   stag:{n:'Glamour Stag',hp:32,i:[['b',8],['a',14]],tier:'Deep Fae',note:'Lowers its antlers, then charges.'},
   moonmoth:{n:'Moon Moth',hp:26,i:[['c',1],['a',9],['a',7]],tier:'Deep Fae',note:'Scatters Cursed Glyphs.'},
-  bloom:{n:'The Corpse Bloom',hp:60,i:[['a',10],['c',1],['a',13],['w',1]],regen:4,mini:1,tier:'Miniboss',note:'Regrows 4 HP at the end of every turn.'},
+  bloom:{n:'Rattrick, The Rat Fairy',hp:60,i:[['a',10],['c',1],['a',13],['w',1]],regen:4,mini:1,tier:'Miniboss',note:'Mends himself at the end of every turn, giggling.'},
   king:{n:'The Fairy King',hp:90,i:[['a',10],['m',8],['b',10],['m',8],['a',16]],boss:1,enrage:3,duel:1,tier:'Final boss',note:'A duel for the amulet. Mirror: he turns the last card you played this turn back on you. Enrages at half HP: +3 to all attacks.'},
 };
 Object.assign(MON,MON3,MON4);

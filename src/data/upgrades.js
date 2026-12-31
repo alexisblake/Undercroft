@@ -23,7 +23,7 @@ const UP={
 Object.assign(UP,{
   cleave:{dmg:32,x:'Deal 32. Retain. Ultimate: once per run.'},laststand:{blk:38,x:'Block 38. Retain. Ultimate: once per run.'},conflag:{burn:20,x:'Apply 20 Burn. Retain. Ultimate: once per run.'},hexstorm:{weak:6,exp:6,x:'Apply 6 Weak and 6 Exposed. Stun. Retain. Ultimate: once per run.'},
   quickdraw:{draw:3,x:'Draw 3. Exhaust.'},sidestep:{blk:5,x:'Block 5.'},flick:{dmg:3,x:'Deal 3.'},
-  thornburst:{tb:[6,4],x:'Deal 6, plus 4 for each Thorns you have. Stun: the enemy skips its next turn. Exhaust.'},hammerstorm:{dmg:4,x:'Deal 4 four times, then gain 2 Strength. Exhaust.'},
+  thornburst:{tb:[6,4],x:'Deal 6, plus 4 per Thorns. Stun: the enemy skips a turn. Exhaust.'},hammerstorm:{dmg:4,x:'Deal 4 four times, then gain 2 Strength. Exhaust.'},
   mend:{heal:7,blk:4,x:'Heal 7. Block 4. Consume: gone from your deck after use.'},siphon:{dmg:7,steal:3,x:'Deal 7. Lifesteal: heal for up to 3 of the damage dealt. Exhaust.'},sanctuary:{blk:11,heal:11,x:'Block 11. Heal 11. Consume: gone from your deck after use.'},
 });
 Object.keys(UP).forEach(k=>{if(CARDS[k])CARDS[k+'+']=Object.assign({},CARDS[k],UP[k],{n:CARDS[k].n+'+',up:1});});

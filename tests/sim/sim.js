@@ -12,6 +12,7 @@ win=function(){if(EVAL){EV_DEAD=1;return;}return realWin();};
 loseFight=function(){if(EVAL){EV_LOST=1;return;}return realLose();};
 render=function(){};
 save=function(){};
+sceneDue=function(){return false;};   // no story scenes: they wait for taps and change nothing in a fight
 
 /* ---------- How good a card is, for picking rewards, shop buys, upgrades and purges ---------- */
 function cval(k){

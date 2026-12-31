@@ -19,11 +19,14 @@ function startRun(id){
   const deck=[];for(const k in c)for(let i=0;i<c[k];i++)deck.push(k);
   const wp=wt===3?Wp.pass:{};
   run={hero:id,weapon:Wp.id,wtier:wt,wp,hp,max:hp,hand:H.hand+(wp.hand||0),open,healBonus:heal,deck,trinkets:[],pacts,heat:pactHeat(pacts),layer:1,cap:meta.depth,chamber:0,embers:0,spent:0,log:[],fight:null,reward:null,doors:null,shop:null};
-  meta.runs++;h.runs++;
-  enter({kind:'fight',reward:{type:'boon',p:rnd(Object.keys(PATRONS))}});
+  meta.runs++;h.runs++;meta.hero=id;
+  const intro=sceneDue('delving');
+  enter({kind:'fight',mon:intro?'rats':undefined,reward:{type:'boon',p:rnd(Object.keys(PATRONS))}});
+  if(intro)talk('delving');
 }
-function log(s){run.log.push(s);if(run.log.length>3)run.log.shift()}
+function log(s){run.log.push(s);if(run.log.length>5)run.log.shift()}
 function enter(door){
+  if(S.dlg)stopTalk();
   if(!door.th)run.chamber++;
   const tier=PLAN[Math.max(0,run.chamber-1)];
   run.reward=door.reward||null;
@@ -53,6 +56,7 @@ function enter(door){
   if(run.chamber===1&&LAYERS[run.layer].rule)log(LAYERS[run.layer].rule);
   if(m.duel)log('The Fairy King accepts your challenge. A duel for the Duke\u2019s amulet!');
   startTurn();S.screen='fight';render();
+  const sc=fightScene(id,'start')||(run.layer===2&&sceneDue('floor2')?'floor2':'');if(sc)talk(sc);
 }
 function drawN(n){
   const f=run.fight;
@@ -127,7 +131,7 @@ function play(i){
       const ms=Math.min(1300,Math.max(450,A[a].n*(HANIM_MS[a]||80)));
       S.lock=1;render();setTimeout(()=>{S.lock=0;win();},ms);return;}
     return win();}
-  render();
+  render();halfTalk();
 }
 function tide(){return (run.layer===2||hasP('tide'))&&run.fight?Math.max(0,run.fight.turn-3):0;}
 function atkVal(m,v){let d=v+m.str+tide();if(m.weak>0){d=Math.floor(d/2);if(run.wp&&run.wp.freeze)d=Math.max(0,d-run.wp.freeze);}return d;}
@@ -145,7 +149,7 @@ function endTurn(){
   if(m.stun){m.stun=0;k='none';log(m.n+' is stunned and loses its turn.');}
   if(k==='m'){const L=f.last;if(L&&L.dmg>0){k='a';v=L.dmg;log(m.n+' mirrors your last card!');}else if(L&&L.blk>0){k='b';v=L.blk;log(m.n+' mirrors your last card!');}else k='a';}
   if(k==='x'){const st=Math.min(v,run.embers);run.embers-=st;log(m.n+' steals '+st+' Embers.');k='a';v=4;}
-  if(k==='c'){for(let q=0;q<v;q++)f.disc.push('glyph');log(m.n+' inscribes a Cursed Glyph into your discard.');}
+  if(k==='c'){S.singFoe=1;for(let q=0;q<v;q++)f.disc.push('glyph');log(m.n+' inscribes a Cursed Glyph into your discard.');}
   if(k==='a'){
     const d=atkVal(m,v),n=m.hits||1;let taken=0,blocked=0,td=0;
     for(let h=0;h<n;h++){const a=Math.min(f.blk,d);f.blk-=a;blocked+=a;taken+=d-a;
@@ -175,7 +179,7 @@ function endTurn(){
   if(k==='a'){const ab=m.i.filter(q=>q[0]==='a').map(q=>q[1]);S.lungeFoe=(ab.length>1&&v>=Math.max(...ab))?2:1;}
   if(run.hp<=0){run.hp=0;return loseFight();}
   if(m.hp<=0)return win();
-  startTurn();render();
+  startTurn();render();halfTalk();
 }
 function win(){
   const mm=run.fight.m;
@@ -185,7 +189,8 @@ function win(){
   if(!(mm.phase2&&!mm.p2done)&&!S.dying&&typeof requestAnimationFrame==='function'){
     const A=ART[run.hero],hw=A.anims&&A.anims.win?A.anims.win.n*HANIM_MS.win:0,ed=EANIM[mm.id]&&EANIM[mm.id].anims.dead?(EANIM[mm.id].anims.dead.n*0.2+0.3)*1000:900;
     S.dying=1;S.heroAnim=A.anims&&A.anims.win?'win':0;render();
-    setTimeout(()=>{winNow();S.dying=0;},Math.max(2200,ed+700,hw+500));return;}
+    const done=()=>{winNow();S.dying=0;};
+    setTimeout(()=>{const sc=fightScene(mm.id,'end');if(sc)talk(sc,done);else done();},Math.max(2200,ed+700,hw+500));return;}
   winNow();
 }
 /* The hero falls: hold on the defeat animation before the end screen. */
@@ -200,7 +205,7 @@ function winNow(){
   const m=run.fight.m;
   if(m.phase2&&!m.p2done){
     const p2=m.phase2;m.p2done=1;m.id=p2.id;m.n=p2.n;m.hp=m.max=Math.round(p2.hp*hpMul(m));m.i=p2.i;m.idx=0;m.blk=0;m.str=hasP('swift')?1:0;
-    log('The Saint falls\u2026 and rises again, unveiled.');S.hitFoe=0;render();return;
+    log('The Saint falls\u2026 and rises again, unveiled.');S.hitFoe=0;render();const sc=fightScene(m.id,'start');if(sc)talk(sc);return;
   }
   const g=LAYERS[run.layer].earn[PLAN[run.chamber-1]]*(m.elite?2:1)+(hasT('coin')?1:0);run.embers+=g;S.gain=g;
   if(m.elite){run.reward={type:'elite',opts:shuffle(Object.keys(TRINKETS).filter(t=>!run.trinkets.includes(t))).slice(0,2)};if((run.ultGot||0)<ULT_MAX&&Math.random()<.35)run.reward.ult=rnd(ULTS);}
