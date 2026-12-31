@@ -144,6 +144,7 @@ function heroAnimFor(c,dealt){
   if(c.burn||c.fan||c.stoke||c.forge)return 'fire';
   if(c.weak||c.exp)return 'eye';
   if(c.thorns||c.tb||c.grow||c.hedge||c.vines||c.iron)return 'thorn';
+  if(c.sh&&run&&run.weapon==='blade')return 'guard';   // shield strikes: she drives the raised shield forward (.bash), only with the sword and shield
   if(dealt>0||c.dmg||c.fin||c.bs||c.slam!=null||c.ifa)return 'atk';
   if(c.str||c.extra||c.focus)return 'yell';
   if(c.blk)return 'guard';

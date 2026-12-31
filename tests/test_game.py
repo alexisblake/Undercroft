@@ -96,6 +96,14 @@ async def main():
         print('Knight art follows the sword')
         looks = await pg.evaluate("()=>{const o=[];for(const [w,t] of [['blade',0],['blade',1],['blade',2],['blade',3],['shield',0],['shield',1],['shield',2],['shield',3],['spear',0],['spear',1],['spear',2],['spear',3]]){run.weapon=w;run.wtier=t;o.push(weaponLook('runaway'));}run.weapon='blade';run.wtier=0;return o}")
         check(looks == ['rusted-blade', 'knights-sword', 'oathkeeper', 'dawnbreaker', 'iron-broadsword', 'wardens-broadsword', 'truthteller', 'the-last-bastion', 'rapier', 'duelists-rapier', 'seventh-cloud', 'sky-piercer'], f'each form shows its own set {looks}')
+        swap = await pg.evaluate("""()=>{const W=WEAPONS.runaway,names=(w,t)=>Object.keys(w.kits[t]).map(c=>CARDS[c].n).join(),keep=run.weapon,seen={};
+          for(const w of ['blade','shield','spear']){run.weapon=w;seen[w]=['shove','slam','shove+','slam+','bash','slash','riposte','rusty','parry'].map(c=>heroAnimFor(CARDS[c],1)).join();}run.weapon=keep;
+          return {kits:[0,1].map(i=>[0,1,2].map(t=>names(W[i],t))),pass:[W[0].pass.bulwark,W[1].pass.oath],src:[CARDS.slash.src,CARDS.riposte.src],seen}}""")
+        check(swap['kits'] == [['Hide,Shield Slam', 'Shield Shove,Shield Slam', 'Shield Shove+,Shield Slam+'], ['Rusty Swing,Parry', 'Slash,Riposte', 'Slash+,Riposte+']]
+              and swap['pass'] == [1, 4] and set(swap['src']) == {'Warden\u2019s Broadsword'}, f'the shield cards belong to the sword and shield, the cuts to the broadsword {swap["kits"]} {swap["pass"]} {swap["src"]}')
+        check(swap['seen']['blade'] == 'guard,guard,guard,guard,guard,atk,atk,atk,atk' and set(','.join([swap['seen']['shield'], swap['seen']['spear']]).split(',')) == {'atk'}, f'shield cards strike with the shield, and only when she has one {swap["seen"]}')
+        bash = await pg.evaluate("""()=>{run.weapon='blade';const f=run.fight;f.plays=9;f.m.hp=f.m.max=99;f.m.blk=0;f.hand=['shove','slash'];play(0);const a=!!document.querySelector('.fig.me .bash .anim-guard');play(0);return [a,!!document.querySelector('.fig.me .bash')]}""")
+        check(bash == [True, False], f'a shield strike steps toward the enemy, a slash does not {bash}')
 
         print('Rogue and Mage base sets')
         got = await pg.evaluate("""async()=>{const out={sets:[],bad:[]},px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width];};

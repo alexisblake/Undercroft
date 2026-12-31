@@ -175,6 +175,8 @@ button.box[disabled]{opacity:.5;cursor:default}
 @keyframes bob{50%{transform:translateY(-3px)}}
 .lunge-r{animation:lungeR .35s steps(3)}
 @keyframes lungeR{40%{transform:translate(22px,-10px)}}
+.bash{animation:bash .56s steps(1,end)}   /* a shield strike: the guard strip (7 frames of 80ms) while she steps forward and back */
+@keyframes bash{0%{transform:none}14%{transform:translateX(12px)}28%{transform:translateX(30px)}57%{transform:translateX(18px)}71%{transform:translateX(8px)}86%{transform:none}}
 .lunge-l{animation:lungeL .35s steps(3)}
 @keyframes lungeL{40%{transform:translate(-22px,10px)}}
 .shake{animation:shake .35s steps(4)}
