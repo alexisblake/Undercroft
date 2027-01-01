@@ -35,7 +35,8 @@ function rulesHTML(){
   <li>Block only lasts until the end of the enemy\u2019s turn.</li>
   <li>Win fights to earn Embers. Take the reward shown on the door you chose.</li>
   <li>Spend Embers in shops, or save them. Whatever you haven\u2019t spent when the run ends goes into your hero\u2019s bank.</li>
-  <li>Spend the bank in the pub. The quest master trains your hero: each level is a new upgrade. Godfrey, the smith, improves weapons.</li></ol></div>`;
+  <li>The door of the pub leads to the map, and from there down into the dungeon.</li>
+  <li>Spend the bank between runs. The quest master trains your hero: each level is a new upgrade. Godfrey improves weapons at his smithy, on the map.</li></ol></div>`;
 }
 function pips(){
   return `<div class="pips" aria-label="Chamber ${run.chamber} of ${PLAN.length}">${PLAN.map((t,i)=>`<b class="${t==='m'?'m':t==='B'?'B':''} ${i+1<run.chamber?'done':i+1===run.chamber?'now':''}"></b>`).join('')}</div>`;
@@ -173,7 +174,7 @@ function endV(){
   <p>${run.amulet?'The Fairy King bows and yields the Duke\u2019s amulet. You climb back up through ruin, sewer, and underbelly into daylight. The town will talk about this for years.':run.won?'The way down is open now. Next time, keep going.':'The deep keeps what it takes. You keep what you learned.'}</p></div></div>
   ${run.opened?`<p class="unlock"><b>${run.opened} has opened.</b> From now on, when this boss falls, the run keeps descending.</p>`:''}
   <p style="margin-top:14px"><b>${heroName(run.hero)} banks ${run.banked} Embers.</b>${run.spent?` (${run.spent} spent in shops.)`:''}${run.ultLeft?` Unused Ultimates converted: +${run.ultLeft*5} Embers.`:''}</p>
-  ${heatLine()}<div class="box" style="margin-top:12px">${bankLine(run.hero)}<p class="muted">Spend them in the pub: train with the quest master, or have Godfrey improve a weapon.</p></div>
+  ${heatLine()}<div class="box" style="margin-top:12px">${bankLine(run.hero)}<p class="muted">Train with the quest master in the pub, or have Godfrey improve a weapon at his smithy.</p></div>
   <p style="margin-top:20px" class="row"><button class="btn" data-act="start:${run.hero}">Run again</button><button class="btn ghost" data-act="home">Back to the pub</button></p>`;
 }
 /* Training with the quest master. */
@@ -204,7 +205,7 @@ function smithV(){
       <div class="grid">${Object.keys(w.kits[n]).map(c=>cardHTML(c)).join('')}${card?cardHTML(card):''}</div>
       <p class="muted">Weapon cards: ${deckLine(w.kits[n])}.</p>${n===3?`<p><b>${w.pass.n}:</b> ${w.pass.x}</p>`:''}${card?`<p>From now on you can find <b>${CARDS[card].n}</b> on runs with this weapon.</p>`:''}
       <p><button class="btn" data-act="forge:${w.id}" ${h.bank<cost?'disabled':''}>Improve for ${cost} Embers</button></p>${h.bank<cost?`<p class="muted">${cost-h.bank} more needed.</p>`:''}</div>`;}).join('')}</div>
-  <p style="margin-top:20px"><button class="btn" data-act="home">Back to the pub</button></p>`;
+  <p style="margin-top:20px"><button class="btn" data-act="smithy">Back</button></p>`;
 }
 function custom(){
   const k=S.cust,H=HEROES[k],h=hs(k),P=PARTS[k],L=h.look||{};
@@ -231,7 +232,7 @@ function testBox(k){
 const lockedLine=(w,i)=>`<div class="box" style="opacity:.6"><div class="row">${weaponTile(w,1,32)}<div><h3>${(w.forms[0])}</h3><span class="muted">Unlocks at hero level ${WUNLOCK[i]}. ${w.blurb}</span></div></div></div>`;
 function arms(){
   const k=S.wh,h=hs(k),cur=curWeapon(k);
-  return `<h2>Weapons: ${(heroName(k))}</h2><p class="muted">Equip one for the next run, for free. Godfrey, the smith, improves them for banked Embers.</p>${bankLine(k)}
+  return `<h2>Weapons: ${(heroName(k))}</h2><p class="muted">Equip one for the next run, for free. Godfrey improves them for banked Embers, at his smithy on the map.</p>${bankLine(k)}
   ${CAN_TEST?testBox(k):''}
   <div class="stack" style="margin-top:14px">${WEAPONS[k].map((w,i)=>{
     const open=weaponOpen(k,i),t=wform(k,w.id),kit=w.kits[t];
@@ -253,8 +254,8 @@ function renderDock(){
 /* Looping sprite animations stay in step with one shared clock, so rebuilding the screen never restarts them mid-loop. */
 function phaseLock(){const t=performance.now()/1000;document.querySelectorAll('.strip,.bgfx').forEach(e=>{if(!/bgfx|anim-(idle|breathe|spin)\b/.test(e.className))return;const d=parseFloat(getComputedStyle(e).animationDuration)||0;if(d>0)e.style.animationDelay=(-(t%d)).toFixed(3)+'s';});}
 function render(){
-  const v={title:opening,home:pub,board,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV,train:trainV,smith:smithV}[S.screen];
-  app.innerHTML=v();document.body.classList.toggle('inpub',S.screen==='home'||S.screen==='title');if(S.screen==='home')pubReady();renderDock();if(S.dlg)drawTalk();
+  const v={title:opening,home:pub,map:mapV,smithy,board,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV,train:trainV,smith:smithV}[S.screen];
+  app.innerHTML=v();document.body.classList.toggle('inpub',['home','title','map','smithy'].includes(S.screen));if(S.screen==='home')pubReady();renderDock();if(S.dlg)drawTalk();
   phaseLock();
   S.flash=0;S.hitFoe=0;S.yellFoe=0;S.guardFoe=0;S.summonFoe=0;S.singFoe=0;S.healFoe=0;S.whiteFlash=0;S.pops=[];S.lungeMe=0;S.lungeFoe=0;S.heroAnim=0;
   if(S.screen!=='fight'||S.shown!=='fight')window.scrollTo(0,0);S.shown=S.screen;

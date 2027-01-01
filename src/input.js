@@ -33,7 +33,10 @@ document.addEventListener('click',e=>{
   else if(a==='pick'){S.ask=0;S.more=0;S.locked=0;if(unlocked(arg))pickHero(arg);else S.locked=arg;render();}
   else if(a==='more'){S.more=!S.more;S.ask=0;S.locked=0;render();}
   else if(a==='ask'){S.ask=arg;S.more=0;S.locked=0;render();}
-  else if(a==='stay'){S.ask=0;render();}
+  else if(a==='leave')toMap();
+  else if(a==='map')openMap();
+  else if(a==='go')goPlace(arg);
+  else if(a==='smithy'){S.news=null;S.screen='smithy';render();}
   else if(a==='slide')pubSlide(+arg);
   else if(a==='board'){S.tab=arg||'news';S.screen='board';render();}
   else if(a==='tab'){S.tab=arg;render();}
@@ -61,7 +64,7 @@ document.addEventListener('click',e=>{
   else if(a==='buyheal')buyHeal();
   else if(a==='cust'){S.cust=arg;S.screen='custom';render();}
   else if(a==='arms'){S.wh=arg;S.screen='arms';render();}
-  else if(a==='pact'){S.ph=arg;S.screen='pact';render();}
+  else if(a==='pact'){S.ph=arg;S.from=S.screen;S.screen='pact';render();}
   else if(a==='ptog'){const h=hs(S.ph),L=(h.pacts||[]).slice(),i=L.indexOf(arg);if(i>=0)L.splice(i,1);else L.push(arg);h.pacts=L;save();render();}
   else if(a==='testw'){if(CAN_TEST){const [id,t]=arg.split('.');if(id==='off')delete testPick[S.wh];else testPick[S.wh]={id,t:+t};render();}}
   else if(a==='testscenes'){if(CAN_TEST){meta.scenes={};save();S.scenesArmed=1;render();S.scenesArmed=0;}}
