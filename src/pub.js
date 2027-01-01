@@ -1,13 +1,13 @@
 /* The pub: the home screen. One long room that slides left and right behind a phone screen (art and positions: tools/pub.py). */
 "use strict";
 const MOVERS=['knight','rogue','mage'];   // who has walk and rise strips; anyone else would jump from place to place
-const PUB={room:'art/pub/pub.png',table:'art/pub/table.png',fire:'art/pub/fire.png',master:'art/pub/people/questmaster.png',heroes:{}};
+const PUB={room:'art/pub/pub.png',table:'art/pub/table.png',fire:'art/pub/fire.png',master:'art/pub/people/questmaster.png',smith:'art/pub/people/smith.png',heroes:{}};
 for(const [k,n] of [['runaway','knight'],['cutpurse','rogue'],['ashbound','mage']]){const f=p=>({src:`art/pub/people/${n}-${p}.png`,mask:`art/pub/people/${n}-${p}-mask.png`});PUB.heroes[k]={standing:f('standing'),seated:f('seated')};if(MOVERS.includes(n))Object.assign(PUB.heroes[k],{walk:f('walk'),rise:f('rise'),behind:f('behind'),away:f('away')});}
 /* Inside each 192px canvas: the middle, the row under the feet, and the row where the table cuts a seated hero. */
 const PUBAT={runaway:[89,180,120],cutpurse:[92,179,124],ashbound:[99,183,122]},BEHINDAT={runaway:93,cutpurse:96,ashbound:96};      // BEHINDAT: the middle when seen from behind
 /* Where everyone is. S.cast: hero -> {pose: seated, rise, sink, walk or standing; seat; x, y (floor under the feet); flip (faces left); back (seen from behind); f (frame); path; then}.
    It outlives redraws, so a walk goes on while the box below changes. */
-const HEARTH=[440,446],SEATS=[[82,0],[212,1]],BACK=490,EDGE=500,CORNER=[340,488],PUBDOOR=[688,434],FLOOR={l:44,r:726,t:424,b:592},SPEED=108,STEP=60,RISE=11,WALK=12,AWAY=10;
+const HEARTH=[440,446],SEATS=[[82,0],[212,1]],BACK=490,EDGE=500,CORNER=[340,488],PUBDOOR=[688,434],SMITH=[148,424],FLOOR={l:44,r:726,t:424,b:592},SPEED=108,STEP=60,RISE=11,WALK=12,AWAY=10;
 const FRAMES={walk:WALK,rise:RISE,away:AWAY,standing:2,behind:2,seated:1};
 /* Close to the wall in front of the weapons, the notice board or the door they look at it, with their back to us. */
 const looksAt=(x,y)=>y<452&&(x<120||(x>175&&x<345)||x>640)?1:0;
@@ -39,6 +39,7 @@ function spotFor(x,y){       // the nearest place where she can stand
   x=Math.max(FLOOR.l,Math.min(FLOOR.r,x));y=Math.max(FLOOR.t,Math.min(FLOOR.b,y));
   if(x<CORNER[0]&&y>BACK){if(x>300)x=CORNER[0];else y=BACK;}
   if(Math.abs(x-582)<66&&y<500)x=x<582?516:648;       // beside the quest master, not on top of him
+  if(Math.abs(x-SMITH[0])<56&&y<476)x=SMITH[0]+(x<SMITH[0]?-56:56);     // nor on top of the smith
   return [x,y];
 }
 function send(k,to,then){
@@ -138,10 +139,12 @@ function pubWalkTo(e){       // a tap on the room
 function pubBox(k){
   const H=HEROES[k],h=hs(k);
   if(S.locked&&!unlocked(S.locked)){const L=HEROES[S.locked];return `<b>${L.n}</b><div>${L.blurb}</div><div class="muted">Unlocks at Renown ${L.renown}. You have ${renown()}.</div>`;}
-  if(S.ask)return `<b>Down to the dungeon?</b><div class="one">${heroName(k)} goes with the ${weaponName(k)}.</div><div class="row"><button class="btn" data-act="${heatOpen()?'pact':'start'}:${k}">Descend</button><button class="btn ghost" data-act="stay">Not yet</button></div>`;
-  const top=`<div class="line"><b>${heroName(k)}</b><span class="bar" role="img" aria-label="${h.xp} of ${need(h.level)} XP"><i style="width:${h.xp/need(h.level)*100}%"></i></span><span>Lv${h.level}</span></div>`;
-  if(S.more)return `${top}<div>${perkLine(k)?'Upgrades: '+perkLine(k)+'.':'No upgrades yet.'}</div><div class="muted">${h.xp}/${need(h.level)} XP. Runs ${h.runs}, wins ${h.wins}, deepest ${h.best}.${heatOpen()?` Best Heat ${h.heatBest||0}.`:''}</div>`;
-  return `${top}<div>${H.blurb}</div><div class="muted">${heroMaxHP(k)} HP. ${weaponName(k)}.</div>`;
+  const go=`<button class="btn" data-act="${heatOpen()?'pact':'start'}:${k}">Descend</button>`,wait=h.pending>0?' <b class="wait">An upgrade is waiting.</b>':'';
+  const top=`<div class="line"><b>${heroName(k)}</b><span>Lv${h.level}</span>${emb(h.bank)}</div>`;
+  if(S.ask==='master')return `${top}<div class="one">${wait||(canTrain(k)?`Next level: ${trainCost(k)} Embers.`:'Fully trained.')}</div><div class="row">${go}<button class="btn${wait?'':' ghost'}" data-act="train:${k}">Train</button></div>`;
+  if(S.ask)return `<b>Down to the dungeon?</b><div class="one">${heroName(k)} goes with the ${weaponName(k)}.</div><div class="row">${go}<button class="btn ghost" data-act="stay">Not yet</button></div>`;
+  if(S.more)return `${top}<div>${perkLine(k)?'Upgrades: '+perkLine(k)+'.':'No upgrades yet.'}</div><div class="muted">Runs ${h.runs}, wins ${h.wins}, deepest ${h.best}.${heatOpen()?` Best Heat ${h.heatBest||0}.`:''}</div>`;
+  return `${top}<div>${H.blurb}${wait}</div><div class="muted">${heroMaxHP(k)} HP. ${weaponName(k)}.</div>`;
 }
 function pub(){
   const k=picked();cast();
@@ -151,11 +154,13 @@ function pub(){
     <i class="fire" style="background-image:url(${PUB.fire})"></i>
     <img class="table" src="${PUB.table}" alt="">
     <i class="shade" style="left:544px;top:432px;z-index:437"></i><i class="who standing master" style="z-index:438;left:481px;top:259px;background-image:url(${PUB.master})"></i><i class="hint" aria-hidden="true"></i>
+    <i class="shade" style="left:${SMITH[0]-46}px;top:${SMITH[1]-6}px;width:92px;z-index:${SMITH[1]-1}"></i><i class="who smith" style="z-index:${SMITH[1]};left:${SMITH[0]-94}px;top:${SMITH[1]+1-180}px;background-image:url(${PUB.smith})"></i>
     ${spot('arms:'+k,0,146,46,160,'Weapons')}${spot('arms:'+k,91,146,34,160,'Weapons')}${spot('cust:'+k,46,172,45,100,'Style')}
     ${spot('board',178,172,164,118,'Notice board: news, rules, cards and monsters')}
-    ${spot('ask',636,172,132,224,'Door to the dungeon')}${spot('ask',536,266,92,166,'Quest master')}
+    ${spot('smith:'+k,SMITH[0]-36,262,72,138,'Godfrey, the smith')}
+    ${spot('ask:door',636,172,132,224,'Door to the dungeon')}${spot('ask:master',536,266,92,166,'Quest master')}
     ${Object.keys(HEROES).filter(x=>x!==k).map(pubHero).join('')}${pubHero(k)}
-    ${tag(4,304,'Weapons')}${tag(70,270,'Style')}${tag(260,288,'Notices')}
+    ${tag(4,304,'Weapons')}${tag(70,270,'Style')}${tag(260,288,'Notices')}${tag(SMITH[0],244,'Smith')}
   </div></div>
   <button class="slide l" data-act="slide:-1" aria-label="Look left"></button><button class="slide r" data-act="slide:1" aria-label="Look right"></button>
   <div class="tbox pubbox" role="status"><div class="lines">${pubBox(k)}</div></div></div>`;

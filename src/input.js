@@ -29,10 +29,10 @@ document.addEventListener('click',e=>{
   if(a==='start'){if(S.screen==='home')descend(arg);else startRun(arg);}
   else if(a==='walk')pubWalkTo(e);
   else if(a==='begin')begin();
-  else if(a==='home'){S.screen='home';S.ask=0;S.more=0;S.locked=0;render();}
+  else if(a==='home'){S.screen='home';S.ask=0;S.more=0;S.locked=0;S.news=null;render();}
   else if(a==='pick'){S.ask=0;S.more=0;S.locked=0;if(unlocked(arg))pickHero(arg);else S.locked=arg;render();}
   else if(a==='more'){S.more=!S.more;S.ask=0;S.locked=0;render();}
-  else if(a==='ask'){S.ask=1;S.more=0;S.locked=0;render();}
+  else if(a==='ask'){S.ask=arg;S.more=0;S.locked=0;render();}
   else if(a==='stay'){S.ask=0;render();}
   else if(a==='slide')pubSlide(+arg);
   else if(a==='board'){S.tab=arg||'news';S.screen='board';render();}
@@ -52,7 +52,11 @@ document.addEventListener('click',e=>{
   else if(a==='doors')toDoors();
   else if(a==='evrew'){const r=run.event.after;run.event.after=null;toReward(r);}
   else if(a==='door')enter(run.doors[+arg]);
-  else if(a==='perk')takePerk(arg);
+  else if(a==='train'){S.th=arg;S.news=null;S.screen='train';render();}
+  else if(a==='level')buyLevel(S.th);
+  else if(a==='perk')takePerk(S.th,arg);
+  else if(a==='smith'){S.wh=arg;S.news=null;S.screen='smith';render();}
+  else if(a==='forge')forge(S.wh,arg);
   else if(a==='buy')buy(+arg);
   else if(a==='buyheal')buyHeal();
   else if(a==='cust'){S.cust=arg;S.screen='custom';render();}

@@ -158,6 +158,7 @@ def people():
         out[f'{who}-behind'] = p
     q = np.array(Image.open(os.path.join(DIR, 'source', 'people', 'questmaster-d.png')).convert('RGBA'))
     out['questmaster'] = q[:, ::-1]                 # mirrored: he faces the heroes
+    out['smith'] = np.array(Image.open(os.path.join(DIR, 'source', 'people', 'smith.png')).convert('RGBA'))
     return out
 
 
@@ -299,8 +300,8 @@ if __name__ == '__main__':
     for n, p in people().items():
         who, pose = (n.split('-') + ['standing'])[:2]
         m = (color_mask_behind if pose == 'behind' else color_mask)(who, p) if who in SEATED else None
-        waist = 104 if n == 'knight-behind' else WAIST[who]              # her belt sits higher from behind
-        if pose in ('standing', 'behind'):                      # seated ones breathe by sinking a pixel behind the table, in CSS
+        waist = 104 if n == 'knight-behind' else WAIST.get(who)          # her belt sits higher from behind
+        if pose in ('standing', 'behind') and waist:            # seated ones breathe by sinking a pixel behind the table, in CSS; the smith stands still until his picture is approved
             p = breathe(p, waist)
             m = breathe(m[..., None], waist)[..., 0] if m is not None else None
         Image.fromarray(p).save(os.path.join(DIR, 'people', n + '.png'), optimize=True)

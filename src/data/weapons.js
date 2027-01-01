@@ -1,6 +1,6 @@
 /* Weapons: three lines per hero, four forms each, and their final passives. */
 "use strict";
-/* ---------- WEAPONS: three per hero, each evolving through four forms with mastery ---------- */
+/* ---------- WEAPONS: three per hero, four forms each, made better by the smith ---------- */
 Object.assign(CARDS,{
   rusty:{n:'Rusty Swing',t:'atk',x:'Deal 3.',dmg:3,src:'Weapon'},
   parry:{n:'Parry',t:'def',x:'Block 2. Deal 1.',blk:2,dmg:1,src:'Weapon'},
@@ -44,11 +44,12 @@ Object.assign(UP,{
 const plus=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k+'+',v]));
 const W=(id,ic,forms,blurb,k1,k2,pass)=>({id,ic,forms,blurb,kits:[k1,k2,plus(k2),plus(k2)],pass});
 /* The Knight's ids are older than her swords and never change (saves use them): 'blade' is the sword WITH the shield, the defender;
-   'shield' is the two-handed broadsword WITHOUT a shield, the attacker. Their cards and passives were swapped on 2026-12-31. */
+   'shield' is the two-handed broadsword WITHOUT a shield, the attacker. Their cards and passives were swapped on 2026-12-31,
+   and so were the names Oathkeeper and Truthteller. The art folders keep the old names. */
 const WEAPONS={
   runaway:[
-    W('blade','sword',['Rusted Blade','Knight\u2019s Sword','Oathkeeper','Dawnbreaker'],'Stack Block, then slam the enemy with it.',{plank:2,slam:1},{shove:2,slam:1},{n:'Bulwark',x:'Every card that Blocks gives 1 more Block.',bulwark:1}),
-    W('shield','shield',['Iron Broadsword','Warden\u2019s Broadsword','Truthteller','The Last Bastion'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
+    W('blade','sword',['Rusted Blade','Knight\u2019s Sword','Truthteller','Dawnbreaker'],'Stack Block, then slam the enemy with it.',{plank:2,slam:1},{shove:2,slam:1},{n:'Bulwark',x:'Every card that Blocks gives 1 more Block.',bulwark:1}),
+    W('shield','shield',['Iron Broadsword','Warden\u2019s Broadsword','Oathkeeper','The Last Bastion'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
     W('spear','target',['Rapier','Duelist\u2019s Rapier','Seventh Cloud','Sky Piercer'],'Read the enemy. Your cards punish attacks; your blade shatters guards.',{poke:2,pole:1},{thrust:2,setspear:1},{n:'Guard Break',x:'Whenever an enemy gains Guard, shatter up to 5 of it. Shattered Guard hits the enemy for that much damage.',gbreak:5,gbDmg:1}),
   ],
   cutpurse:[
@@ -64,8 +65,10 @@ const WEAPONS={
 };
 /* Painted 64px tiles, one per weapon line. Lines without one show their small pixel icon. */
 const WTILE={blade:'art/weapons/tiles/oath.png',shield:'art/weapons/tiles/bulwark.png',spear:'art/weapons/tiles/riposte.png'};
-const WTIER=[0,20,60,140], WUNLOCK=[1,3,6];
-const tierOf=xp=>WTIER.reduce((t,th,i)=>xp>=th?i:t,0);
+const WUNLOCK=[1,3,6], FORGE=[10,25,50];   // hero level that unlocks each line; Embers for form 2, 3 and 4
+/* Loot the Knight only finds while this line is equipped, at form 2 or better. Other heroes find all of it. */
+const LOCKED={bulwark:'blade',execute:'shield',adrenaline:'spear'};
+const lootOpen=k=>!LOCKED[k]||run.hero!=='runaway'||(run.weapon===LOCKED[k]&&run.wtier>0);
 /* Playtest picker: only on this computer and on Netlify previews, never on the live site. Tries any weapon at any form
    without touching the save; a reload clears it. */
 const testHost=h=>/^(localhost|127\.0\.0\.1|deploy-preview-\d+--[a-z0-9-]+\.netlify\.app)$/.test(h), CAN_TEST=testHost(location.hostname);
@@ -73,5 +76,6 @@ const testPick={};   // hero -> {id,t}
 const testFor=(k,id)=>CAN_TEST&&testPick[k]&&(!id||testPick[k].id===id)?testPick[k]:null;
 function weaponOpen(k,i){return hs(k).level>=WUNLOCK[i]||!!testFor(k,WEAPONS[k][i].id);}
 function curWeapon(k){const h=hs(k),L=WEAPONS[k],tp=testFor(k);if(tp)return L.find(x=>x.id===tp.id);let w=L.find(x=>x.id===h.weapon);if(!w||!weaponOpen(k,L.indexOf(w)))w=L[0];return w;}
-function wxp(k,id){const tp=testFor(k,id);return tp?WTIER[tp.t]:(hs(k).wxp||{})[id]||0;}
-function weaponName(k,w){w=w||curWeapon(k);return w.forms[tierOf(wxp(k,w.id))];}
+const formOf=(k,id)=>hs(k).forms[id]||0;                    // what the save has
+function wform(k,id){const tp=testFor(k,id);return tp?tp.t:formOf(k,id);}   // what is used now
+function weaponName(k,w){w=w||curWeapon(k);return w.forms[wform(k,w.id)];}
