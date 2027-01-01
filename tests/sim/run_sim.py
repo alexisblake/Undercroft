@@ -12,7 +12,7 @@ Two bots bracket a human: "smart" tries every play order each card (an expert wh
 blocks when an attack is coming and otherwise hits hardest (a casual player). --fresh: no perks, first-form weapon.
 
 Uses the real game code in headless Chromium (same setup as tests/test_game.py), with a greedy bot in sim.js.
-"Full clear" = beating the Fairy King on Floor 4. Same seed + same code = same numbers.
+"Full clear" = beating the Fae Prince on Floor 4. Same seed + same code = same numbers.
 """
 import argparse, asyncio, collections, functools, http.server, math, os, re, sys, threading, time
 from playwright.async_api import async_playwright

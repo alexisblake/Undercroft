@@ -41,7 +41,7 @@ const MON4={
   stag:{n:'Glamour Stag',hp:32,i:[['b',8],['a',14]],tier:'Deep Fae',note:'Lowers its antlers, then charges.'},
   moonmoth:{n:'Moon Moth',hp:26,i:[['c',1],['a',9],['a',7]],tier:'Deep Fae',note:'Scatters Cursed Glyphs.'},
   bloom:{n:'Rattrick, The Rat Fairy',hp:60,i:[['a',10],['c',1],['a',13],['w',1]],regen:4,mini:1,tier:'Miniboss',note:'Mends himself at the end of every turn, giggling.'},
-  king:{n:'The Fairy King',hp:90,i:[['a',10],['m',8],['b',10],['m',8],['a',16]],boss:1,enrage:3,duel:1,tier:'Final boss',note:'A duel for the amulet. Mirror: he turns the last card you played this turn back on you. Enrages at half HP: +3 to all attacks.'},
+  king:{n:'The Fae Prince',hp:90,i:[['a',10],['m',8],['b',10],['m',8],['a',16]],boss:1,enrage:3,duel:1,tier:'Final boss',note:'A duel for the amulet. Mirror: he turns the last card you played this turn back on you. Enrages at half HP: +3 to all attacks.'},
 };
 Object.assign(MON,MON3,MON4);
 /* Four-layer tuning pass: layers 2 to 4 rebalanced so the Sewers are the midpoint, not the finale. */
