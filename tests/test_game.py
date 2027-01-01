@@ -135,9 +135,9 @@ async def main():
           out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');for(let i=0;i<150&&pubBusy();i++)await wait(100);out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
           out.goes=[];for(const [q,s] of [['[data-act^="smith:"]','smith'],['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
           tap('[data-act="ask:master"]');out.goes.push(!!document.querySelector('.pubbox [data-act="start:cutpurse"]'));tap('.pubbox [data-act="train:cutpurse"]');out.goes.push(S.screen==='train'&&S.th==='cutpurse');tap('[data-act="home"]');
-          tap('[data-act="ask:door"]');out.goes.push(!document.querySelector('.pubbox [data-act^="train:"]'));tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask:door"]');tap('[data-act="start:cutpurse"]');out.door=S.screen==='home';tap('.pub .room');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
+          tap('[data-act="door"]');out.door=S.screen==='home'&&S.cast.cutpurse.pose==='walk';tap('.pub .room');out.stay=S.screen==='map';tap('[data-act="start:cutpurse"]');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
           hs('runaway').level=5;out.box=[];const fits=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)out.box.push(n);};
-          for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const wait of [0,2]){hs(k).pending=wait;hs(k).bank=9999;for(const m of ['','door','master','more']){S.ask=m==='more'?0:m;S.more=m==='more';render();fits(k+m+nm+wait);}}}S.ask=S.more=0;
+          for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const wait of [0,2]){hs(k).pending=wait;hs(k).bank=9999;for(const m of ['','master','more']){S.ask=m==='more'?0:m;S.more=m==='more';render();fits(k+m+nm+wait);}}}S.ask=S.more=0;
           // chosen colors: they stay on the masked pixels, and never move the picture
           const px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width,im.height];};out.tint=[];
           for(const k of ['runaway','ashbound'])for(const pose of ['standing','seated','walk','rise','behind','away']){const p=PUB.heroes[k][pose];if(!p)continue;let u;for(let i=0;i<300&&!(u=tint(k,{hair:3},p.src,p.mask,0,()=>[])).startsWith('data:');i++)await wait(10);
@@ -172,11 +172,11 @@ async def main():
         await pg.evaluate("()=>document.querySelector('.pub .room').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:document.querySelector('.pub .room').getBoundingClientRect().left+60,clientY:document.querySelector('.pub .room').getBoundingClientRect().top+430}))")
         await pg.wait_for_function("S.cast.runaway.x===60&&!pubBusy()&&S.follow===0", timeout=12000)
         cam = await pg.evaluate("()=>document.getElementById('pubview').scrollLeft")
-        await pg.evaluate("()=>{S.cast=null;S.pubX=null;S.ask=1;render();document.querySelector('[data-act=\"start:runaway\"]').click()}"); await pg.wait_for_timeout(150)
+        await pg.evaluate("()=>{S.cast=null;S.pubX=null;S.ask='master';render();document.querySelector('[data-act=\"start:runaway\"]').click()}"); await pg.wait_for_timeout(150)
         way = await pg.evaluate("()=>S.screen+S.cast.runaway.pose"); await pg.mouse.click(200, 300)
         check(cam == 0 and way == 'homewalk' and await pg.evaluate("()=>S.screen==='fight'&&!S.leaving&&!S.cast"), f'a tap moves her and the view follows; a second tap skips the way to the door {cam} {way}')
 
-        got = await pg.evaluate("""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={},R=S.cast=null;S.screen='home';S.ask=1;S.pubX=0;render();S.pubOn=1;
+        got = await pg.evaluate("""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={},R=S.cast=null;S.screen='home';S.ask='master';S.pubX=0;render();S.pubOn=1;
           const btn=document.querySelector('[data-act^="start:"]'),turn=f=>{let n=0;const p=k=>S.cast[k].pose;while(pubBusy()&&n++<4000&&!(f&&f())){const b={};for(const k in S.cast)b[k]=p(k);pubMove(16);for(const k in S.cast)b[k]===p(k)?pubDraw(k):pubRedraw(k);}};
           S.strollNext=0;stroll();out.up=S.stroll&&S.stroll.k==='cutpurse'&&S.cast.cutpurse.pose==='rise'&&S.cast.ashbound.pose==='seated';   // the Mage is locked
           turn();const c=S.cast.cutpurse;out.away=c.pose==='standing'&&c.seat===0&&!!document.querySelector('.who.cutpurse.'+(looksAt(c.x,c.y)?'behind':'standing'));stroll();S.stroll.until=1;stroll();turn();
@@ -187,6 +187,23 @@ async def main():
           out.swap=!S.stroll&&p.cutpurse.x===HEARTH[0]&&p.cutpurse.seat===null&&p.runaway.pose==='seated'&&p.runaway.seat===0;
           pickHero('runaway');S.strollNext=Infinity;S.pubOn=0;S.ask=0;S.cast=null;S.pubX=null;render();return out;}""")
         check(all(got.values()) and len(got) == 6, f'heroes at the table stroll and come back, and the box stays untouched {got}')
+
+        print('The map')
+        got = await pg.evaluate("""()=>{const out={},keep=JSON.stringify(meta),tap=q=>document.querySelector(q).click(),txt=()=>document.querySelector('.pubbox').textContent;
+          meta=freshMeta();S.screen='home';S.cast=null;S.ask=0;render();tap('[data-act="door"]');S.leaving();out.open=S.screen==='map'&&S.place==='undercroft'&&txt().includes('The Underbelly')&&txt().includes('Amulets won: 0')&&!txt().includes('Heat');
+          const shut=[...document.querySelectorAll('.pin')].filter(b=>b.getAttribute('aria-label')==='Locked place');out.locked=[shut.length,document.querySelectorAll('.mapv .tag').length];
+          shut[0].click();out.shut=txt().includes('not open yet')&&!document.querySelector('[data-act^="start:"]');tap('[data-act="go:undercroft"]');
+          tap('[data-act="go:smithy"]');out.smithy=S.screen==='smith'&&S.wh==='runaway';tap('[data-act="map"]');out.back=S.screen==='map';tap('.pin[data-act="go:pub"]');out.pub=S.screen==='home'&&S.cast.runaway.x===HEARTH[0];
+          meta.clears=2;meta.depth=4;hs('cutpurse').heatBest=6;openMap();out.known=txt().includes('The Fae Court')&&txt().includes('Amulets won: 2')&&txt().includes('Best Heat 6');
+          tap('[data-act="pact:runaway"]');out.pact=S.screen==='pact';tap('[data-act="map"]');out.pact=out.pact&&S.screen==='map';tap('[data-act="pact:runaway"]');tap('[data-act="start:runaway"]');out.run=S.screen==='fight';S.dlg&&endTalk();
+          const b=document.querySelector.bind(document);S.screen='map';render();const l=b('.pubbox .lines');out.fits=l.scrollHeight<=b('.pubbox').clientHeight-8&&l.scrollWidth<=b('.pubbox').clientWidth;
+          meta=JSON.parse(keep);S.screen='home';S.cast=null;S.pubX=null;render();return out;}""")
+        check(got.pop('locked') == [3, 3] and all(got.values()), f'the door opens the map, the dungeon is ready to enter, the pins lead to the pub and the smithy {got}')
+        for w, h in [(360, 640), (390, 844), (1200, 860)]:
+            await pg.set_viewport_size({'width': w, 'height': h})
+            hidden = await pg.evaluate("()=>{openMap();return [...document.querySelectorAll('.pin')].filter(e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth||r.top<0||document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)!==e||r.bottom>document.querySelector('.pubbox').getBoundingClientRect().top+8}).map(e=>e.dataset.act)}")
+            check(not hidden, f'every place on the map can be tapped at {w}x{h} {hidden}')
+        await pg.set_viewport_size({'width': 390, 'height': 760}); await pg.evaluate("()=>{S.screen='home';S.cast=null;S.pubX=null;render()}")
 
         print('The Ember bank')
         got = await pg.evaluate("""()=>{const out={},keep=JSON.stringify(meta),J=JSON.stringify,load=h=>{meta=freshMeta();applySave(JSON.parse(J({v:2,savedAt:5,heroes:{runaway:h}})));return hs('runaway');},

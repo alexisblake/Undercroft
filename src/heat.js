@@ -26,7 +26,7 @@ function pactV(){
   return `<h2>Pacts: ${(heroName(k))}</h2><p class="muted">Pacts make the run harder and raise its Heat. Each point of Heat adds 10% to the Embers you bank, and clearing the amulet at a new best Heat unlocks style colors.</p>
   <p class="px" style="font-size:20px;margin-top:12px;color:var(--pink)">Heat ${pactHeat(sel)} <span class="muted" style="font-size:16px">Best ${h.heatBest||0}</span></p>
   <div class="stack" style="margin-top:12px">${PACTS.map(p=>{const on=sel.includes(p.id);return `<button class="box trow" style="width:100%;text-align:left;${on?'background-color:var(--wine)':''}" data-act="ptog:${p.id}" aria-pressed="${on}">${icon(on?'flame':'skull',28)}<div><b>${p.n}</b><br><span class="muted">${p.x}</span></div><span class="px" style="font-size:16px">+${p.heat}</span></button>`;}).join('')}</div>
-  <p style="margin-top:18px" class="row"><button class="btn" data-act="start:${k}">Descend at Heat ${pactHeat(sel)}</button><button class="btn ghost" data-act="home">Back</button></p>`;
+  <p style="margin-top:18px" class="row"><button class="btn" data-act="start:${k}">Descend at Heat ${pactHeat(sel)}</button><button class="btn ghost" data-act="${S.from==='map'?'map':'home'}">Back</button></p>`;
 }
 
 

@@ -35,7 +35,8 @@ function rulesHTML(){
   <li>Block only lasts until the end of the enemy\u2019s turn.</li>
   <li>Win fights to earn Embers. Take the reward shown on the door you chose.</li>
   <li>Spend Embers in shops, or save them. Whatever you haven\u2019t spent when the run ends goes into your hero\u2019s bank.</li>
-  <li>Spend the bank in the pub. The quest master trains your hero: each level is a new upgrade. Godfrey, the smith, improves weapons.</li></ol></div>`;
+  <li>The door of the pub leads to the map, and from there down into the dungeon.</li>
+  <li>Spend the bank between runs. The quest master trains your hero: each level is a new upgrade. Godfrey, the smith, improves weapons.</li></ol></div>`;
 }
 function pips(){
   return `<div class="pips" aria-label="Chamber ${run.chamber} of ${PLAN.length}">${PLAN.map((t,i)=>`<b class="${t==='m'?'m':t==='B'?'B':''} ${i+1<run.chamber?'done':i+1===run.chamber?'now':''}"></b>`).join('')}</div>`;
@@ -204,7 +205,7 @@ function smithV(){
       <div class="grid">${Object.keys(w.kits[n]).map(c=>cardHTML(c)).join('')}${card?cardHTML(card):''}</div>
       <p class="muted">Weapon cards: ${deckLine(w.kits[n])}.</p>${n===3?`<p><b>${w.pass.n}:</b> ${w.pass.x}</p>`:''}${card?`<p>From now on you can find <b>${CARDS[card].n}</b> on runs with this weapon.</p>`:''}
       <p><button class="btn" data-act="forge:${w.id}" ${h.bank<cost?'disabled':''}>Improve for ${cost} Embers</button></p>${h.bank<cost?`<p class="muted">${cost-h.bank} more needed.</p>`:''}</div>`;}).join('')}</div>
-  <p style="margin-top:20px"><button class="btn" data-act="home">Back to the pub</button></p>`;
+  <p style="margin-top:20px"><button class="btn" data-act="${S.from==='map'?'map':'home'}">${S.from==='map'?'Back to the map':'Back to the pub'}</button></p>`;
 }
 function custom(){
   const k=S.cust,H=HEROES[k],h=hs(k),P=PARTS[k],L=h.look||{};
@@ -253,8 +254,8 @@ function renderDock(){
 /* Looping sprite animations stay in step with one shared clock, so rebuilding the screen never restarts them mid-loop. */
 function phaseLock(){const t=performance.now()/1000;document.querySelectorAll('.strip,.bgfx').forEach(e=>{if(!/bgfx|anim-(idle|breathe|spin)\b/.test(e.className))return;const d=parseFloat(getComputedStyle(e).animationDuration)||0;if(d>0)e.style.animationDelay=(-(t%d)).toFixed(3)+'s';});}
 function render(){
-  const v={title:opening,home:pub,board,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV,train:trainV,smith:smithV}[S.screen];
-  app.innerHTML=v();document.body.classList.toggle('inpub',S.screen==='home'||S.screen==='title');if(S.screen==='home')pubReady();renderDock();if(S.dlg)drawTalk();
+  const v={title:opening,home:pub,map:mapV,board,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV,train:trainV,smith:smithV}[S.screen];
+  app.innerHTML=v();document.body.classList.toggle('inpub',['home','title','map'].includes(S.screen));if(S.screen==='home')pubReady();renderDock();if(S.dlg)drawTalk();
   phaseLock();
   S.flash=0;S.hitFoe=0;S.yellFoe=0;S.guardFoe=0;S.summonFoe=0;S.singFoe=0;S.healFoe=0;S.whiteFlash=0;S.pops=[];S.lungeMe=0;S.lungeFoe=0;S.heroAnim=0;
   if(S.screen!=='fight'||S.shown!=='fight')window.scrollTo(0,0);S.shown=S.screen;

@@ -60,11 +60,13 @@ function pickHero(k){        // the two swap places: she goes to the hearth, the
   const was=picked(),c=cast(),i=c[k].seat;if(was===k)return;
   c[k].seat=null;meta.hero=k;save();S.follow=1;seat(was,i);send(k,HEARTH);
 }
-function descend(k){         // off to the door; the next tap skips the way
-  const go=()=>{S.leaving=null;S.cast=null;S.pubX=null;startRun(k);};S.ask=0;
-  if(!canWalk(k)||k!==picked())return go();
+/* Off to the door, then `then` happens; the next tap skips the way. */
+function leave(then){
+  const k=picked(),go=()=>{S.leaving=null;S.cast=null;S.pubX=null;then();};S.ask=S.more=S.locked=0;
+  if(!canWalk(k))return go();
   S.leaving=go;S.follow=1;send(k,PUBDOOR,()=>setTimeout(()=>{if(S.leaving===go)go();},350));render();
 }
+const descend=k=>k===picked()?leave(()=>startRun(k)):startRun(k), toMap=()=>leave(openMap);
 function pubMove(dt){
   let after=[];
   for(const k in S.cast){
@@ -142,7 +144,6 @@ function pubBox(k){
   const go=`<button class="btn" data-act="${heatOpen()?'pact':'start'}:${k}">Descend</button>`,wait=h.pending>0?' <b class="wait">An upgrade is waiting.</b>':'';
   const top=`<div class="line"><b>${heroName(k)}</b><span>Lv${h.level}</span>${emb(h.bank)}</div>`;
   if(S.ask==='master')return `${top}<div class="one">${wait||(canTrain(k)?`Next level: ${trainCost(k)} Embers.`:'Fully trained.')}</div><div class="row">${go}<button class="btn${wait?'':' ghost'}" data-act="train:${k}">Train</button></div>`;
-  if(S.ask)return `<b>Down to the dungeon?</b><div class="one">${heroName(k)} goes with the ${noThe(weaponName(k))}.</div><div class="row">${go}<button class="btn ghost" data-act="stay">Not yet</button></div>`;
   if(S.more)return `${top}<div>${perkLine(k)?'Upgrades: '+perkLine(k)+'.':'No upgrades yet.'}</div><div class="muted">Runs ${h.runs}, wins ${h.wins}, deepest ${h.best}.${heatOpen()?` Best Heat ${h.heatBest||0}.`:''}</div>`;
   return `${top}<div>${H.blurb}${wait}</div><div class="muted">${heroMaxHP(k)} HP. ${weaponName(k)}.</div>`;
 }
@@ -158,7 +159,7 @@ function pub(){
     ${spot('arms:'+k,0,146,46,160,'Weapons')}${spot('arms:'+k,91,146,34,160,'Weapons')}${spot('cust:'+k,46,172,45,100,'Style')}
     ${spot('board',178,172,164,118,'Notice board: news, rules, cards and monsters')}
     ${spot('smith:'+k,SMITH[0]-36,262,72,138,'Godfrey, the smith')}
-    ${spot('ask:door',636,172,132,224,'Door to the dungeon')}${spot('ask:master',536,266,92,166,'Quest master')}
+    ${spot('door',636,172,132,224,'Door to the map')}${spot('ask:master',536,266,92,166,'Quest master')}
     ${Object.keys(HEROES).filter(x=>x!==k).map(pubHero).join('')}${pubHero(k)}
     ${tag(4,304,'Weapons')}${tag(70,270,'Style')}${tag(260,288,'Notices')}${tag(SMITH[0],244,'Smith')}
   </div></div>
