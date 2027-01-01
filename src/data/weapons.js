@@ -64,7 +64,7 @@ const WEAPONS={
   ],
 };
 /* Painted 64px tiles, one per weapon line. Lines without one show their small pixel icon. */
-const WTILE={blade:'art/weapons/tiles/dawnbreaker.png',shield:'art/weapons/tiles/bulwark.png',spear:'art/weapons/tiles/riposte.png'};
+const WTILE={blade:'art/weapons/tiles/dawnbreaker.png',shield:'art/weapons/tiles/the-last-bastion.png',spear:'art/weapons/tiles/riposte.png'};
 const WUNLOCK=[1,3,6], FORGE=[10,25,50];   // hero level that unlocks each line; Embers for form 2, 3 and 4
 /* Loot the Knight only finds while this line is equipped, at form 2 or better. Other heroes find all of it. */
 const LOCKED={bulwark:'blade',execute:'shield',adrenaline:'spear'};

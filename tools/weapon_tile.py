@@ -4,6 +4,7 @@ python3 tools/weapon_tile.py SWORD.png TILE --hilt X,Y [--from OTHER_TILE]
 
 The sword is used at its real size, no generations. Frame and glow colors come from the tile named by --from (default: TILE itself).
 Dawnbreaker on the sword and shield line:  python3 tools/weapon_tile.py art/weapons/oath-line/dawnbreaker.png dawnbreaker --hilt 92,170 --from oath
+The Last Bastion on the broadsword line:  python3 tools/weapon_tile.py art/weapons/bulwark-line/the-last-bastion.png the-last-bastion --hilt 103,155 --at 67,58 --from bulwark
 """
 import argparse
 import os

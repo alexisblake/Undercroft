@@ -208,7 +208,7 @@ async def main():
           hs(R).bank=9999;for(let i=0;i<40;i++){tap('[data-act^="perk:"]');tap('[data-act="level"]');}out.all=[hs(R).level,hs(R).pending,perksLeft(R),tap('[data-act="level"]')];
           // the smith
           load({level:3,forms:{},bank:85,perks:{}});S.wh=R;S.screen='smith';render();const f=()=>tap('[data-act="forge:blade"]');out.shows=app.textContent.includes('Bulwark')&&app.textContent.includes('Execute')&&!document.querySelector('[data-act="forge:spear"]')&&document.querySelectorAll('.formart').length===2&&document.querySelector('.formart').offsetWidth===128;
-          out.names=WEAPONS.runaway.slice(0,2).map(w=>w.forms.slice(2).join()).join()+(WTILE.blade===ASSET_URL['art/weapons/tiles/dawnbreaker.png']);let said='';out.forge=[f(),hs(R).bank,f(),(said+=app.textContent,hs(R).bank),f(),(said+=app.textContent,hs(R).bank),f(),tap('[data-act="forge:shield"]'),J(hs(R).forms)];
+          out.names=WEAPONS.runaway.slice(0,2).map(w=>w.forms.slice(2).join()).join()+(WTILE.blade===ASSET_URL['art/weapons/tiles/dawnbreaker.png']&&WTILE.shield===ASSET_URL['art/weapons/tiles/the-last-bastion.png']);let said='';out.forge=[f(),hs(R).bank,f(),(said+=app.textContent,hs(R).bank),f(),(said+=app.textContent,hs(R).bank),f(),tap('[data-act="forge:shield"]'),J(hs(R).forms)];
           out.said=said.includes('Your Knight\u2019s Sword is now the Truthteller.')&&said.includes('Your Truthteller is now the Dawnbreaker.')&&!/the The/i.test(said);
           // banking at the end of a run
           load({level:1,forms:{},bank:3,perks:{}});startRun(R);run.embers=20;run.heat=5;run.deck=['strike'];end(false);out.end=[hs(R).bank,hs(R).level,app.textContent.includes('banks 30 Embers')&&app.textContent.includes('33'),!!document.querySelector('[data-act^="perk:"]')];
@@ -224,7 +224,7 @@ async def main():
         check(got['free'] == [True, 3, 0, 4, 2] and got['closed'] == 'nonefalse', f"a waiting upgrade is free, leaving never rerolls it, and a fully trained hero can't pay {got['free']} {got['closed']}")
         check(got['buy'] == ['ok', 9, 2, 1, 'none', 'off', 9] and got['news'] and got['renown'] == 2 and got['all'] == [13, 0, 0, 'none'], f"levels cost 6, 10, 14, and unlock weapons and Renown {got['buy']} {got['news']} {got['renown']} {got['all']}")
         check(got['shows'] and got['forge'] == ['ok', 75, 'ok', 50, 'ok', 0, 'none', 'off', '{"blade":3}'], f"the smith shows the next form and takes 10, 25, 50 {got['shows']} {got['forge']}")
-        check(got['names'] == 'The Truthteller,Dawnbreaker,The Oathkeeper,The Last Bastion' + 'true' and got['said'], f"weapon names and the Dawnbreaker icon {got['names']} {got['said']}")
+        check(got['names'] == 'The Truthteller,Dawnbreaker,The Oathkeeper,The Last Bastion' + 'true' and got['said'], f"weapon names, and the Dawnbreaker and Last Bastion icons {got['names']} {got['said']}")
         check(got['end'] == [33, 1, True, False], f"a run only banks its Embers, with the Heat bonus {got['end']}")
         check(got['loot'] == ['', 'bulwark', 'execute', 'adrenaline', '', 'bulwark', 'bulwark,execute,adrenaline', 'bulwark,execute,adrenaline'] and got['fingers'], f"locked cards follow the Knight's weapon and the form played {got['loot']} {got['fingers']}")
         got = await pg.evaluate("""()=>{const bad=[],keep=JSON.stringify(meta);for(const k in HEROES)for(const t of [0,2,3])for(const p of [0,1]){const h=hs(k);h.level=6;h.bank=9999;h.pending=p;h.opts=null;h.perks={};WEAPONS[k].forEach(w=>{h.forms[w.id]=t;});S.wh=S.th=k;

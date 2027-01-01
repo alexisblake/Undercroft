@@ -114,7 +114,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   `src/data/weapons.js`; Rogue and Mage lines still use the pixel icons. Recipe: crop a line's sword around its hilt (Oathkeeper,
   Truthteller, Sky Piercer), gold frame with studs, dithered glow in the line color (blue, green, red-orange). Pixen shades the sword
   (1 generation each) but cuts out the background, so frame and glow are added in code afterwards.
-  The sword and shield's tile shows the Dawnbreaker (Lexi, 2026-12-31): `tools/weapon_tile.py` builds a tile from the finished sword at real size, no generations. `oath*.png` is the old tile, used for its frame and glow.
+  The sword and shield's tile shows the Dawnbreaker, the broadsword's The Last Bastion (Lexi, 2026-12-31): `tools/weapon_tile.py` builds a tile from the finished sword at real size, no generations.
+  `oath*.png` and `bulwark*.png` are the old tiles, used for their frame and glow.
 - The style screen shows the hero standing in idle, not turning (decided 2026-12-27). The `spin` strips are unused for now; keep them.
 - Shout prompt: "calling out loudly, only her body and hair move". "Fierce battle cry" drew a red slash.
 - Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
@@ -225,7 +226,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips), and since 2026-12-30 for the Rogue too.
 - **Godfrey, the smith** (Lexi, 2026-12-31: a burly old man with a beard, white shirt, suspenders, dark pants). Stands between the weapon rack and the notice board (`SMITH` in `src/pub.js`), facing right.
   Still: `source/people/smith.png`, 2 generations, started from the bald base like the quest master; the take made from the quest master (`smith-other-version.png`) came out slim and realistic.
-  Approved by Lexi 2026-12-31; he breathes in code like the quest master. **Once the map is added he moves out of the pub into his own smithy** (Lexi), a place on the map.
+  Approved by Lexi 2026-12-31; he breathes in code like the quest master. **Once the map is added he moves out of the pub into his own smithy** (Lexi), a place on the map. The map's first version is drawn in code, and the smithy comes in the same pull request (Lexi, 2026-12-31).
 - **Walking (started 2026-12-29, branch `feature/pub-walking`)**: Lexi wants the three heroes to get up from the table, sit down and walk around, and the picked hero to go where you tap.
   - Tap the floor (or a bare wall) and she walks there, the view follows until a finger slides it. Picking a hero swaps the two: one gets up and goes to the hearth, the other takes the free chair.
     "Descend" sends her to the door first; any tap skips that. Weapons, style and notice board still open at once, without walking there (Claude's choice).
