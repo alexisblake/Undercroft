@@ -75,5 +75,5 @@ function takePerk(k,p){const h=hs(k);if(h.pending<1||!perkChoices(k).includes(p)
 /* The smith: each weapon line on its own, one form at a time. */
 function forge(k,id){
   const h=hs(k),w=WEAPONS[k].find(x=>x.id===id),t=formOf(k,id);if(!w||h.level<WUNLOCK[WEAPONS[k].indexOf(w)]||t>2||h.bank<FORGE[t])return;
-  h.bank-=FORGE[t];h.forms[id]=t+1;S.news=[`<b>Your ${w.forms[t]} is now the ${w.forms[t+1]}.</b>`];save();render();
+  h.bank-=FORGE[t];h.forms[id]=t+1;S.news=[`<b>Your ${noThe(w.forms[t])} is now the ${noThe(w.forms[t+1])}.</b>`];save();render();
 }

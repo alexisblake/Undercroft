@@ -200,7 +200,7 @@ function smithV(){
     if(h.level<WUNLOCK[i])return lockedLine(w,i);
     if(t===3)return `<div class="box"><div class="row">${weaponTile(w,1,32)}<div style="flex:1"><h3>${w.forms[3]}</h3><span class="muted">Final form. <b>${w.pass.n}:</b> ${w.pass.x}</span></div></div></div>`;
     const card=k==='runaway'&&t===0&&Object.keys(LOCKED).find(c=>LOCKED[c]===w.id);
-    return `<div class="box stack"><div class="row">${formArt(k,w.id,n)}<div style="flex:1"><h3>${w.forms[n]}</h3><span class="muted">Form ${n+1} of 4. You have the ${w.forms[t]}${curWeapon(k).id===w.id?', equipped':''}.</span></div></div>
+    return `<div class="box stack"><div class="row">${formArt(k,w.id,n)}<div style="flex:1"><h3>${w.forms[n]}</h3><span class="muted">Form ${n+1} of 4. You have the ${noThe(w.forms[t])}${curWeapon(k).id===w.id?', equipped':''}.</span></div></div>
       <div class="grid">${Object.keys(w.kits[n]).map(c=>cardHTML(c)).join('')}${card?cardHTML(card):''}</div>
       <p class="muted">Weapon cards: ${deckLine(w.kits[n])}.</p>${n===3?`<p><b>${w.pass.n}:</b> ${w.pass.x}</p>`:''}${card?`<p>From now on you can find <b>${CARDS[card].n}</b> on runs with this weapon.</p>`:''}
       <p><button class="btn" data-act="forge:${w.id}" ${h.bank<cost?'disabled':''}>Improve for ${cost} Embers</button></p>${h.bank<cost?`<p class="muted">${cost-h.bank} more needed.</p>`:''}</div>`;}).join('')}</div>

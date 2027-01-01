@@ -48,8 +48,8 @@ const W=(id,ic,forms,blurb,k1,k2,pass)=>({id,ic,forms,blurb,kits:[k1,k2,plus(k2)
    and so were the names Oathkeeper and Truthteller. The art folders keep the old names. */
 const WEAPONS={
   runaway:[
-    W('blade','sword',['Rusted Blade','Knight\u2019s Sword','Truthteller','Dawnbreaker'],'Stack Block, then slam the enemy with it.',{plank:2,slam:1},{shove:2,slam:1},{n:'Bulwark',x:'Every card that Blocks gives 1 more Block.',bulwark:1}),
-    W('shield','shield',['Iron Broadsword','Warden\u2019s Broadsword','Oathkeeper','The Last Bastion'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
+    W('blade','sword',['Rusted Blade','Knight\u2019s Sword','The Truthteller','Dawnbreaker'],'Stack Block, then slam the enemy with it.',{plank:2,slam:1},{shove:2,slam:1},{n:'Bulwark',x:'Every card that Blocks gives 1 more Block.',bulwark:1}),
+    W('shield','shield',['Iron Broadsword','Warden\u2019s Broadsword','The Oathkeeper','The Last Bastion'],'Balanced cuts and parries.',{rusty:2,parry:1},{slash:2,riposte:1},{n:'Oath',x:'Your first hit each fight deals +4.',oath:4}),
     W('spear','target',['Rapier','Duelist\u2019s Rapier','Seventh Cloud','Sky Piercer'],'Read the enemy. Your cards punish attacks; your blade shatters guards.',{poke:2,pole:1},{thrust:2,setspear:1},{n:'Guard Break',x:'Whenever an enemy gains Guard, shatter up to 5 of it. Shattered Guard hits the enemy for that much damage.',gbreak:5,gbDmg:1}),
   ],
   cutpurse:[
@@ -64,7 +64,7 @@ const WEAPONS={
   ],
 };
 /* Painted 64px tiles, one per weapon line. Lines without one show their small pixel icon. */
-const WTILE={blade:'art/weapons/tiles/oath.png',shield:'art/weapons/tiles/bulwark.png',spear:'art/weapons/tiles/riposte.png'};
+const WTILE={blade:'art/weapons/tiles/dawnbreaker.png',shield:'art/weapons/tiles/bulwark.png',spear:'art/weapons/tiles/riposte.png'};
 const WUNLOCK=[1,3,6], FORGE=[10,25,50];   // hero level that unlocks each line; Embers for form 2, 3 and 4
 /* Loot the Knight only finds while this line is equipped, at form 2 or better. Other heroes find all of it. */
 const LOCKED={bulwark:'blade',execute:'shield',adrenaline:'spear'};
@@ -78,4 +78,5 @@ function weaponOpen(k,i){return hs(k).level>=WUNLOCK[i]||!!testFor(k,WEAPONS[k][
 function curWeapon(k){const h=hs(k),L=WEAPONS[k],tp=testFor(k);if(tp)return L.find(x=>x.id===tp.id);let w=L.find(x=>x.id===h.weapon);if(!w||!weaponOpen(k,L.indexOf(w)))w=L[0];return w;}
 const formOf=(k,id)=>hs(k).forms[id]||0;                    // what the save has
 function wform(k,id){const tp=testFor(k,id);return tp?tp.t:formOf(k,id);}   // what is used now
+const noThe=n=>n.replace(/^The /,'');   // for "the ..." and "your ..." in a sentence
 function weaponName(k,w){w=w||curWeapon(k);return w.forms[wform(k,w.id)];}

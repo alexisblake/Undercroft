@@ -163,7 +163,7 @@ def people():
 
 
 FIREBOX = (455, 300, 515, 376)                      # the part of the room that moves
-WAIST = {'knight': 108, 'rogue': 104, 'mage': 112, 'questmaster': 104}      # the row that disappears when they breathe out
+WAIST = {'knight': 108, 'rogue': 104, 'mage': 112, 'questmaster': 104, 'smith': 126}      # the row that disappears when they breathe out
 
 
 def fire(a):
@@ -300,8 +300,8 @@ if __name__ == '__main__':
     for n, p in people().items():
         who, pose = (n.split('-') + ['standing'])[:2]
         m = (color_mask_behind if pose == 'behind' else color_mask)(who, p) if who in SEATED else None
-        waist = 104 if n == 'knight-behind' else WAIST.get(who)          # her belt sits higher from behind
-        if pose in ('standing', 'behind') and waist:            # seated ones breathe by sinking a pixel behind the table, in CSS; the smith stands still until his picture is approved
+        waist = 104 if n == 'knight-behind' else WAIST[who]              # her belt sits higher from behind
+        if pose in ('standing', 'behind'):                      # seated ones breathe by sinking a pixel behind the table, in CSS
             p = breathe(p, waist)
             m = breathe(m[..., None], waist)[..., 0] if m is not None else None
         Image.fromarray(p).save(os.path.join(DIR, 'people', n + '.png'), optimize=True)

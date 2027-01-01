@@ -72,9 +72,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 - `python3 tools/paperdoll.py` cuts the layers and builds the idle strips (8 frames). Motion is made in code: every
   layer follows the same offsets, so no per-frame generations. Play and swap gear at `/tools/paperdoll.html`.
 - Swords: Lexi's pencil sketches, cleaned to line art, then `edit_image_pixen` (1 generation each). The Oath line
-  (Rusted Blade, Knight's Sword, Oathkeeper, Dawnbreaker; last two swapped 2026-12-27; **the sword Oathkeeper is called Truthteller since 2026-12-31**, files keep the old name) is in `art/weapons/oath-line/` at 256, point up-right.
+  (Rusted Blade, Knight's Sword, Oathkeeper, Dawnbreaker; last two swapped 2026-12-27; **the sword Oathkeeper is called The Truthteller since 2026-12-31**, files keep the old name) is in `art/weapons/oath-line/` at 256, point up-right.
   `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
-- The Bulwark line (Iron Broadsword, Warden's Broadsword, Truthteller, The Last Bastion; renamed 2026-12-27; **the broadsword Truthteller is called Oathkeeper since 2026-12-31**, files keep the old name) is in
+- The Bulwark line (Iron Broadsword, Warden's Broadsword, Truthteller, The Last Bastion; renamed 2026-12-27; **the broadsword Truthteller is called The Oathkeeper since 2026-12-31**, files keep the old name) is in
   `art/weapons/bulwark-line/`, same format. Sketches were traced as symmetric shapes with flat colors, shaded with Pixen
   (4 generations), corrected by hand, then given a final Pixen pass each so the shading
   matches (decided 2026-12-27). Pixen drops thin facet lines and soft fades: darken those lines in the input first. Green marks this line (Oath is blue).
@@ -114,6 +114,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   `src/data/weapons.js`; Rogue and Mage lines still use the pixel icons. Recipe: crop a line's sword around its hilt (Oathkeeper,
   Truthteller, Sky Piercer), gold frame with studs, dithered glow in the line color (blue, green, red-orange). Pixen shades the sword
   (1 generation each) but cuts out the background, so frame and glow are added in code afterwards.
+  The sword and shield's tile shows the Dawnbreaker (Lexi, 2026-12-31): `tools/weapon_tile.py` builds a tile from the finished sword at real size, no generations. `oath*.png` is the old tile, used for its frame and glow.
 - The style screen shows the hero standing in idle, not turning (decided 2026-12-27). The `spin` strips are unused for now; keep them.
 - Shout prompt: "calling out loudly, only her body and hair move". "Fierce battle cry" drew a red slash.
 - Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
@@ -224,7 +225,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips), and since 2026-12-30 for the Rogue too.
 - **Godfrey, the smith** (Lexi, 2026-12-31: a burly old man with a beard, white shirt, suspenders, dark pants). Stands between the weapon rack and the notice board (`SMITH` in `src/pub.js`), facing right.
   Still: `source/people/smith.png`, 2 generations, started from the bald base like the quest master; the take made from the quest master (`smith-other-version.png`) came out slim and realistic.
-  He stands still until Lexi approves the picture. Then add `'smith': <waist row>` to `WAIST` in `tools/pub.py` and the class `standing` in `pub()`: breathing is made in code, no generations.
+  Approved by Lexi 2026-12-31; he breathes in code like the quest master. **Once the map is added he moves out of the pub into his own smithy** (Lexi), a place on the map.
 - **Walking (started 2026-12-29, branch `feature/pub-walking`)**: Lexi wants the three heroes to get up from the table, sit down and walk around, and the picked hero to go where you tap.
   - Tap the floor (or a bare wall) and she walks there, the view follows until a finger slides it. Picking a hero swaps the two: one gets up and goes to the hearth, the other takes the free chair.
     "Descend" sends her to the door first; any tap skips that. Weapons, style and notice board still open at once, without walking there (Claude's choice).
@@ -313,9 +314,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
     final passive Oath (first hit each fight +4). The id is only a leftover: ids never change, because saves use them.
   - `spear` = the rapiers, ending in Guard Break (shatter up to 5 enemy Guard and deal that much damage).
   - Only cards, passives and blurbs moved. Elsewhere in these notes "Oath line" and "Bulwark line" (also the art folders) still mean the ART: sword and shield, and broadsword.
-    The passives and "The Last Bastion" keep their names (Lexi, 2026-12-31). She asked for new names for Oathkeeper and Truthteller; Claude read that as swapping the two,
-    so Oathkeeper now leads to the passive Oath. In the game: `blade` form 3 = Truthteller, `shield` form 3 = Oathkeeper. The art folders (`oathkeeper`, `truthteller`), tools and older notes keep the
-    old names: folder `oathkeeper` is the sword called Truthteller, and the other way round. Lexi has not confirmed the swap yet.
+    The passives keep their names (Lexi, 2026-12-31). She switched two sword names, **only the names** (confirmed 2026-12-31): `blade`, the Dawnbreaker path, defends, and its third form is **The Truthteller**;
+    `shield`, The Last Bastion path, attacks, and its third form is **The Oathkeeper**. Art folders (`oathkeeper`, `truthteller`), tools and older notes keep the
+    old names: folder `oathkeeper` is the sword called The Truthteller, and the other way round. Use `noThe()` for names after "the" or "your".
   - Shield strikes (`sh:1` on Shield Shove, Shield Slam, Shield Bash) play `guard` with a step forward (`.bash`) while she holds the sword and shield, no
     generations; with any other weapon they play `atk`.
   - Casual bot, seed 1, before → after: maxed Heat 0 unchanged (84–87%). First clear, median run: sword and shield 15 → 12, broadsword 15 → 18, rapier 15 → 11.

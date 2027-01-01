@@ -259,7 +259,7 @@ button.box[disabled]{opacity:.5;cursor:default}
 .pub .who.seated{animation:pubsit 2.9s steps(1,end) infinite}
 .pub .who.seated.flip{transform:scaleX(-1);animation-name:pubsitflip;animation-duration:3.1s}
 @keyframes pubsit{50%{transform:translateY(1px)}}@keyframes pubsitflip{50%{transform:scaleX(-1) translateY(1px)}}
-.pub .who.master{animation-duration:3s}
+.pub .who.master{animation-duration:3s}.pub .who.smith{animation-duration:3.4s}
 .pub .shade{width:76px;height:12px;border-radius:50%;background:rgba(20,10,26,.5)}
 .pub .who.shut{filter:brightness(0) opacity(.7)}
 .pub .shade[hidden]{display:none}

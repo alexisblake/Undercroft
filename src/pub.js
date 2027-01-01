@@ -142,7 +142,7 @@ function pubBox(k){
   const go=`<button class="btn" data-act="${heatOpen()?'pact':'start'}:${k}">Descend</button>`,wait=h.pending>0?' <b class="wait">An upgrade is waiting.</b>':'';
   const top=`<div class="line"><b>${heroName(k)}</b><span>Lv${h.level}</span>${emb(h.bank)}</div>`;
   if(S.ask==='master')return `${top}<div class="one">${wait||(canTrain(k)?`Next level: ${trainCost(k)} Embers.`:'Fully trained.')}</div><div class="row">${go}<button class="btn${wait?'':' ghost'}" data-act="train:${k}">Train</button></div>`;
-  if(S.ask)return `<b>Down to the dungeon?</b><div class="one">${heroName(k)} goes with the ${weaponName(k)}.</div><div class="row">${go}<button class="btn ghost" data-act="stay">Not yet</button></div>`;
+  if(S.ask)return `<b>Down to the dungeon?</b><div class="one">${heroName(k)} goes with the ${noThe(weaponName(k))}.</div><div class="row">${go}<button class="btn ghost" data-act="stay">Not yet</button></div>`;
   if(S.more)return `${top}<div>${perkLine(k)?'Upgrades: '+perkLine(k)+'.':'No upgrades yet.'}</div><div class="muted">Runs ${h.runs}, wins ${h.wins}, deepest ${h.best}.${heatOpen()?` Best Heat ${h.heatBest||0}.`:''}</div>`;
   return `${top}<div>${H.blurb}${wait}</div><div class="muted">${heroMaxHP(k)} HP. ${weaponName(k)}.</div>`;
 }
@@ -154,7 +154,7 @@ function pub(){
     <i class="fire" style="background-image:url(${PUB.fire})"></i>
     <img class="table" src="${PUB.table}" alt="">
     <i class="shade" style="left:544px;top:432px;z-index:437"></i><i class="who standing master" style="z-index:438;left:481px;top:259px;background-image:url(${PUB.master})"></i><i class="hint" aria-hidden="true"></i>
-    <i class="shade" style="left:${SMITH[0]-46}px;top:${SMITH[1]-6}px;width:92px;z-index:${SMITH[1]-1}"></i><i class="who smith" style="z-index:${SMITH[1]};left:${SMITH[0]-94}px;top:${SMITH[1]+1-180}px;background-image:url(${PUB.smith})"></i>
+    <i class="shade" style="left:${SMITH[0]-46}px;top:${SMITH[1]-6}px;width:92px;z-index:${SMITH[1]-1}"></i><i class="who standing smith" style="z-index:${SMITH[1]};left:${SMITH[0]-94}px;top:${SMITH[1]+1-180}px;background-image:url(${PUB.smith})"></i>
     ${spot('arms:'+k,0,146,46,160,'Weapons')}${spot('arms:'+k,91,146,34,160,'Weapons')}${spot('cust:'+k,46,172,45,100,'Style')}
     ${spot('board',178,172,164,118,'Notice board: news, rules, cards and monsters')}
     ${spot('smith:'+k,SMITH[0]-36,262,72,138,'Godfrey, the smith')}
