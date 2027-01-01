@@ -156,7 +156,7 @@ function pub(){
     <i class="shade" style="left:544px;top:432px;z-index:437"></i><i class="who standing master" style="z-index:438;left:481px;top:259px;background-image:url(${PUB.master})"></i><i class="hint" aria-hidden="true"></i>
     ${spot('arms:'+k,0,146,46,160,'Weapons')}${spot('arms:'+k,91,146,34,160,'Weapons')}${spot('cust:'+k,46,172,45,100,'Style')}
     ${spot('board',178,172,164,118,'Notice board: news, rules, cards and monsters')}
-    ${spot('door',636,172,132,224,'Door to the map')}${spot('ask:master',536,266,92,166,'Quest master')}
+    ${spot('leave',636,172,132,224,'Door to the map')}${spot('ask:master',536,266,92,166,'Quest master')}
     ${Object.keys(HEROES).filter(x=>x!==k).map(pubHero).join('')}${pubHero(k)}
     ${tag(4,304,'Weapons')}${tag(70,270,'Style')}${tag(260,288,'Notices')}
   </div></div>

@@ -33,7 +33,7 @@ document.addEventListener('click',e=>{
   else if(a==='pick'){S.ask=0;S.more=0;S.locked=0;if(unlocked(arg))pickHero(arg);else S.locked=arg;render();}
   else if(a==='more'){S.more=!S.more;S.ask=0;S.locked=0;render();}
   else if(a==='ask'){S.ask=arg;S.more=0;S.locked=0;render();}
-  else if(a==='door')toMap();
+  else if(a==='leave')toMap();
   else if(a==='map')openMap();
   else if(a==='go')goPlace(arg);
   else if(a==='smithy'){S.news=null;S.screen='smithy';render();}

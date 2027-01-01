@@ -26,6 +26,8 @@ vision; Claude handles the details and executes.
   wider than Lexi's Mac, so leave spare room: enemy names over 13 letters use the smaller size (PR 10, 2026-12-29). Text checks also wait for the web font.
 - Tests: `pip install playwright && playwright install chromium`, then `python3 tests/test_game.py`.
   They also run on every push (GitHub Actions). Run them before every commit that touches `src/` or `art/`.
+- Every `data-act` name has one meaning in `src/input.js`. The pub's door once shared the name `door` with the dungeon's doors, so every door led to the map (Lexi found it, 2027-01-01).
+  The tests now check for doubles and play Floor 1 by tapping only. New flows need a test that taps, not one that calls the functions.
 - Balance sim: `python3 tests/sim/run_sim.py` (maxed Knight, all lines, 1000 runs, ~1 min). Options: `--hero`,
   `--weapons`, `--runs`, `--seed`, `--bot smart|simple`, `--fresh` (no perks, first-form weapon), `--campaign N` (saves from scratch that spend the bank) with `--split levels`. It runs the real
   game code headless, so it never drifts from the rules. Two bots bracket a human: `smart` tries every play order
