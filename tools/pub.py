@@ -158,11 +158,12 @@ def people():
         out[f'{who}-behind'] = p
     q = np.array(Image.open(os.path.join(DIR, 'source', 'people', 'questmaster-d.png')).convert('RGBA'))
     out['questmaster'] = q[:, ::-1]                 # mirrored: he faces the heroes
+    out['smith'] = np.array(Image.open(os.path.join(DIR, 'source', 'people', 'smith.png')).convert('RGBA'))
     return out
 
 
 FIREBOX = (455, 300, 515, 376)                      # the part of the room that moves
-WAIST = {'knight': 108, 'rogue': 104, 'mage': 112, 'questmaster': 104}      # the row that disappears when they breathe out
+WAIST = {'knight': 108, 'rogue': 104, 'mage': 112, 'questmaster': 104, 'smith': 126}      # the row that disappears when they breathe out
 
 
 def fire(a):

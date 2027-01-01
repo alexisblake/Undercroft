@@ -4,7 +4,7 @@
 function startRun(id){
   if(!HEROES[id]||!unlocked(id))return;
   const pacts=heatOpen()?(hs(id).pacts||[]).filter(k=>PACTS.some(p=>p.id===k)):[];
-  const H=HEROES[id],h=hs(id),Wp=curWeapon(id),wt=Math.max(0,tierOf(wxp(id,Wp.id))-(pacts.includes('bare')?1:0)),c=Object.assign({},H.deck);
+  const H=HEROES[id],h=hs(id),Wp=curWeapon(id),wt=Math.max(0,wform(id,Wp.id)-(pacts.includes('bare')?1:0)),c=Object.assign({},H.deck);
   if(pacts.includes('cursed'))c.fleas=(c.fleas||0)+2;
   for(const k in Wp.kits[wt])c[k]=(c[k]||0)+Wp.kits[wt][k];
   let hp=H.hp,heal=0,open=0;
@@ -227,7 +227,7 @@ function winNow(){
   S.screen='reward';render();
 }
 function lootPick(n,rareOnly){
-  const opts=[],w=rareOnly?LOOT.filter(k=>CARDS[k].r==='r'):LOOT.flatMap(k=>CARDS[k].r==='r'?[k]:[k,k,k]);
+  const opts=[],L=LOOT.filter(lootOpen),w=rareOnly?L.filter(k=>CARDS[k].r==='r'):L.flatMap(k=>CARDS[k].r==='r'?[k]:[k,k,k]);
   let guard=0;while(opts.length<n&&guard++<200){const k=rnd(w);if(!opts.includes(k))opts.push(k);}
   return opts;
 }

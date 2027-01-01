@@ -27,7 +27,7 @@ vision; Claude handles the details and executes.
 - Tests: `pip install playwright && playwright install chromium`, then `python3 tests/test_game.py`.
   They also run on every push (GitHub Actions). Run them before every commit that touches `src/` or `art/`.
 - Balance sim: `python3 tests/sim/run_sim.py` (maxed Knight, all lines, 1000 runs, ~1 min). Options: `--hero`,
-  `--weapons`, `--runs`, `--seed`, `--bot smart|simple`, `--fresh` (no perks, first-form weapon). It runs the real
+  `--weapons`, `--runs`, `--seed`, `--bot smart|simple`, `--fresh` (no perks, first-form weapon), `--campaign N` (saves from scratch that spend the bank) with `--split levels`. It runs the real
   game code headless, so it never drifts from the rules. Two bots bracket a human: `smart` tries every play order
   (an expert), `simple` blocks when an attack is shown, otherwise hits hardest (a casual player). Same seed = same numbers.
   Story scenes are switched off there (2026-12-31): they wait for taps, so a run would never finish.
@@ -72,9 +72,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 - `python3 tools/paperdoll.py` cuts the layers and builds the idle strips (8 frames). Motion is made in code: every
   layer follows the same offsets, so no per-frame generations. Play and swap gear at `/tools/paperdoll.html`.
 - Swords: Lexi's pencil sketches, cleaned to line art, then `edit_image_pixen` (1 generation each). The Oath line
-  (Rusted Blade, Knight's Sword, Oathkeeper, Dawnbreaker; last two swapped 2026-12-27) is in `art/weapons/oath-line/` at 256, point up-right.
+  (Rusted Blade, Knight's Sword, Oathkeeper, Dawnbreaker; last two swapped 2026-12-27; **the sword Oathkeeper is called The Truthteller since 2026-12-31**, files keep the old name) is in `art/weapons/oath-line/` at 256, point up-right.
   `tools/paperdoll.py` shrinks them to 0.24 and puts them in her back fist.
-- The Bulwark line (Iron Broadsword, Warden's Broadsword, Truthteller, The Last Bastion; renamed 2026-12-27) is in
+- The Bulwark line (Iron Broadsword, Warden's Broadsword, Truthteller, The Last Bastion; renamed 2026-12-27; **the broadsword Truthteller is called The Oathkeeper since 2026-12-31**, files keep the old name) is in
   `art/weapons/bulwark-line/`, same format. Sketches were traced as symmetric shapes with flat colors, shaded with Pixen
   (4 generations), corrected by hand, then given a final Pixen pass each so the shading
   matches (decided 2026-12-27). Pixen drops thin facet lines and soft fades: darken those lines in the input first. Green marks this line (Oath is blue).
@@ -114,6 +114,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   `src/data/weapons.js`; Rogue and Mage lines still use the pixel icons. Recipe: crop a line's sword around its hilt (Oathkeeper,
   Truthteller, Sky Piercer), gold frame with studs, dithered glow in the line color (blue, green, red-orange). Pixen shades the sword
   (1 generation each) but cuts out the background, so frame and glow are added in code afterwards.
+  The sword and shield's tile shows the Dawnbreaker, the broadsword's The Last Bastion (Lexi, 2026-12-31): `tools/weapon_tile.py` builds a tile from the finished sword at real size, no generations.
+  `oath*.png` and `bulwark*.png` are the old tiles, used for their frame and glow.
 - The style screen shows the hero standing in idle, not turning (decided 2026-12-27). The `spin` strips are unused for now; keep them.
 - Shout prompt: "calling out loudly, only her body and hair move". "Fierce battle cry" drew a red slash.
 - Plain gray blades share shades with her hair: list such a set in `IRON` in `tools/color_mask.py`.
@@ -222,6 +224,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - The box at the bottom has plain interface text only. Lexi writes what the quest master says.
   - `tools/pub.py` also makes `fire.png` (4 frames), a second frame for everyone standing (one row at the waist drops out: `WAIST`), and the `-mask.png` files. Seated heroes sink 1px in CSS.
   - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips), and since 2026-12-30 for the Rogue too.
+- **Godfrey, the smith** (Lexi, 2026-12-31: a burly old man with a beard, white shirt, suspenders, dark pants). Stands between the weapon rack and the notice board (`SMITH` in `src/pub.js`), facing right.
+  Still: `source/people/smith.png`, 2 generations, started from the bald base like the quest master; the take made from the quest master (`smith-other-version.png`) came out slim and realistic.
+  Approved by Lexi 2026-12-31; he breathes in code like the quest master. **Once the map is added he moves out of the pub into his own smithy** (Lexi), a place on the map. The map's first version is drawn in code, and the smithy comes in the same pull request (Lexi, 2026-12-31).
 - **Walking (started 2026-12-29, branch `feature/pub-walking`)**: Lexi wants the three heroes to get up from the table, sit down and walk around, and the picked hero to go where you tap.
   - Tap the floor (or a bare wall) and she walks there, the view follows until a finger slides it. Picking a hero swaps the two: one gets up and goes to the hearth, the other takes the free chair.
     "Descend" sends her to the door first; any tap skips that. Weapons, style and notice board still open at once, without walking there (Claude's choice).
@@ -310,11 +315,23 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
     final passive Oath (first hit each fight +4). The id is only a leftover: ids never change, because saves use them.
   - `spear` = the rapiers, ending in Guard Break (shatter up to 5 enemy Guard and deal that much damage).
   - Only cards, passives and blurbs moved. Elsewhere in these notes "Oath line" and "Bulwark line" (also the art folders) still mean the ART: sword and shield, and broadsword.
-    Open (Lexi): keep, swap or rename the passives, and whether "The Last Bastion" still fits an attack weapon.
+    The passives keep their names (Lexi, 2026-12-31). She switched two sword names, **only the names** (confirmed 2026-12-31): `blade`, the Dawnbreaker path, defends, and its third form is **The Truthteller**;
+    `shield`, The Last Bastion path, attacks, and its third form is **The Oathkeeper**. Art folders (`oathkeeper`, `truthteller`), tools and older notes keep the
+    old names: folder `oathkeeper` is the sword called The Truthteller, and the other way round. Use `noThe()` for names after "the" or "your".
   - Shield strikes (`sh:1` on Shield Shove, Shield Slam, Shield Bash) play `guard` with a step forward (`.bash`) while she holds the sword and shield, no
     generations; with any other weapon they play `atk`.
   - Casual bot, seed 1, before → after: maxed Heat 0 unchanged (84–87%). First clear, median run: sword and shield 15 → 12, broadsword 15 → 18, rapier 15 → 11.
-    The starting weapon is now the safer one; the broadsword unlocks at level 3, so those saves start its mastery late. Recheck with the Ember bank.
+    The starting weapon is now the safer one. Rechecked with the Ember bank, see below.
+- **The Ember bank** (2026-12-31, branch `feature/ember-bank`; replaces XP and weapon mastery). Embers left at the end of a run go into that hero's bank (`h.bank`, Heat bonus included) and are
+  spent in the pub. Nothing levels by itself. Code: end of `src/shop.js`; screens `train` and `smith` in `src/views.js`.
+  - Training, at the quest master: level costs 6, 10, 14, ... (`trainCost`), then choose 1 of up to 3 upgrades. The offer is saved (`h.opts`), so leaving neither loses nor rerolls it. Closed once all upgrades are owned.
+    The quest master offers Descend and Train; the door only leads out.
+  - **Godfrey, the smith**: each weapon line on its own, 10, 25, 50 Embers for forms 2, 3, 4 (`FORGE`, `h.forms`). The rack still equips for free.
+  - Locked cards (`LOCKED` in `src/data/weapons.js`): the Knight finds Bulwark, Execute and Adrenaline only while the sword and shield, broadsword or rapier is equipped at form 2 or better, as played (Bare Hands counts).
+    Rogue and Mage find all three; dedicated cards for their six lines come later. So the Gambler's Skull sometimes offers the Knight 2 rare cards instead of 3.
+  - Old saves are converted in `toBank` (`src/state.js`), once: a save with `forms` is done. Leftover XP and the mastery above each form's old threshold go to the bank.
+  - Casual bot, seed 1, 100 saves of 60 runs, buying whatever is cheapest: median first clear run 13 (sword and shield), 15 (broadsword), 13 (rapier); halfway 35 / 26 / 25%; maxed Heat 0 82–85%, Heat 8 14–32%.
+    Prices stayed as planned. **Buying only hero levels first** (`--split levels`) moves the first clear to run 20–21: watch how testers spend.
 - Balance targets (decided 2026-11-10), full-clear rate by progress:
   fresh hero, first runs 0–10% (first clear after roughly 8–15 runs) · halfway through upgrades 30–50% ·
   maxed, Heat 0 80–90% (losses still possible) · maxed, Heat ~8 ~30% (where the old 30% target belongs) ·
@@ -451,7 +468,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 ## Open threads
 - No hero has ultimate rows now; ultimates play attack or guard. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
 - Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
-- Balance: halfway is high for the sword and shield (~63%) and the broadsword (~55%), target 30–50%; first clear is run 11–18 by line (2026-12-31, after the card swap).
+- Balance with the Ember bank (2026-12-31): halfway is a little low for the broadsword (~26%) and the rapier (~25%), target 30–50%.
   Heat 16 is ~0% for the casual bot (target 5–10%). Rogue and Mage not re-checked since the pass.
 - Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Previews confirmed working
   on PR 3 (2026-12-27); the claude.ai artifact can be retired as the playtest link.

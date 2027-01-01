@@ -1,6 +1,6 @@
 /* The shop. */
 "use strict";
-/* ---------- SHOP: spend Embers now, or bank them as XP ---------- */
+/* ---------- SHOP: spend Embers now, or bank them for the pub ---------- */
 function makeShop(){
   const p=rnd(Object.keys(PATRONS));
   const pm=v=>hasP('tight')?Math.ceil(v*1.5):v;
@@ -44,26 +44,36 @@ function toDoors(){
   S.screen='doors';render();
 }
 function end(won){
-  const h=hs(run.hero),r0=renown(),lv0=h.level;
+  const h=hs(run.hero);
   run.ultLeft=run.deck.filter(k=>CARDS[k].ult).length;run.embers+=run.ultLeft*5;
-  run.xp=Math.round(run.embers*(1+run.heat*0.1));h.xp+=run.xp;
+  run.banked=Math.round(run.embers*(1+run.heat*0.1));h.bank+=run.banked;
   if(won&&run.layer===4&&run.heat>0){const prev=h.heatBest||0;if(run.heat>prev){h.heatBest=run.heat;run.heatRecord=prev;run.newLooks=HEAT_LOOKS.filter(L=>L.req>prev&&L.req<=run.heat).map(L=>L.n);}}
   if(won){meta.wins++;h.wins++;}
   h.best=Math.max(h.best,(run.layer-1)*8+run.chamber-(won?0:1));
-  while(h.xp>=need(h.level)){h.xp-=need(h.level);h.level++;h.pending++;}
-  run.won=won;run.levels=h.level-lv0;
-  h.wxp=Object.assign({},h.wxp||{});const Wp=WEAPONS[run.hero].find(w=>w.id===run.weapon),t0=tierOf(h.wxp[run.weapon]||0);
-  h.wxp[run.weapon]=(h.wxp[run.weapon]||0)+run.xp;const t1=tierOf(h.wxp[run.weapon]);
-  run.evolved=t1>t0?[Wp.forms[t0],Wp.forms[t1],t1===3?Wp.pass:null]:null;run.wgain=run.xp;
-  run.newWeapons=WEAPONS[run.hero].filter((w,i)=>WUNLOCK[i]>lv0&&WUNLOCK[i]<=h.level).map(w=>w.forms[0]);
-  run.unlocked=Object.values(HEROES).filter(x=>x.renown>r0&&x.renown<=renown()).map(x=>x.n);
-  S.screen='end';S.perkOpts=null;save();render();
+  run.won=won;S.screen='end';save();render();
 }
-function perkChoices(){
-  if(!S.perkOpts){const H=HEROES[run.hero],h=hs(run.hero);
-    const av=Object.keys(H.perks).filter(k=>(h.perks[k]||0)<H.perks[k].max);
-    S.perkOpts=shuffle(av).slice(0,3);}
-  return S.perkOpts;
-}
-function takePerk(k){const h=hs(run.hero);h.perks[k]=(h.perks[k]||0)+1;h.pending--;S.perkOpts=null;save();render();}
 
+/* ---------- THE BANK: Embers left over from runs, one bank per hero, spent in the pub ---------- */
+/* Training, at the quest master: pay for a level, then choose 1 of 3 upgrades. */
+const trainCost=k=>6+4*(hs(k).level-1);
+const perksOpen=k=>Object.keys(HEROES[k].perks).filter(p=>(hs(k).perks[p]||0)<HEROES[k].perks[p].max);
+const perksLeft=k=>perksOpen(k).reduce((a,p)=>a+HEROES[k].perks[p].max-(hs(k).perks[p]||0),0);
+const canTrain=k=>perksLeft(k)>hs(k).pending;          // closed once every upgrade is owned
+function buyLevel(k){
+  const h=hs(k),cost=trainCost(k),r0=renown();if(h.pending>0||!canTrain(k)||h.bank<cost)return;
+  h.bank-=cost;h.level++;h.pending++;
+  S.news=[...WEAPONS[k].filter((w,i)=>WUNLOCK[i]===h.level).map(w=>`<b>New weapon: ${w.forms[0]}.</b> Equip it at the weapon rack.`),
+    ...Object.values(HEROES).filter(x=>x.renown>r0&&x.renown<=renown()).map(x=>`<b>Renown ${renown()}. New hero: ${x.n}.</b>`)];
+  perkChoices(k);save();render();
+}
+function perkChoices(k){       // the offer stays the same until one is taken
+  const h=hs(k),open=perksOpen(k);
+  if(!h.opts||!h.opts.length||h.opts.some(p=>!open.includes(p))){h.opts=shuffle(open.slice()).slice(0,3);save();}
+  return h.opts;
+}
+function takePerk(k,p){const h=hs(k);if(h.pending<1||!perkChoices(k).includes(p))return;h.perks[p]=(h.perks[p]||0)+1;h.pending--;h.opts=null;save();render();}
+/* The smith: each weapon line on its own, one form at a time. */
+function forge(k,id){
+  const h=hs(k),w=WEAPONS[k].find(x=>x.id===id),t=formOf(k,id);if(!w||h.level<WUNLOCK[WEAPONS[k].indexOf(w)]||t>2||h.bank<FORGE[t])return;
+  h.bank-=FORGE[t];h.forms[id]=t+1;S.news=[`<b>Your ${noThe(w.forms[t])} is now the ${noThe(w.forms[t+1])}.</b>`];save();render();
+}

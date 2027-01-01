@@ -50,6 +50,7 @@ async def main():
     ap.add_argument('--heat-all', type=int, default=0, help='every Pact combination worth exactly this Heat')
     ap.add_argument('--campaign', type=int, default=0, help='N saves from scratch instead of fixed-hero runs')
     ap.add_argument('--campaign-runs', type=int, default=120)
+    ap.add_argument('--split', default='cheapest', choices=['cheapest', 'levels'], help='campaign: buy whatever is cheapest, or hero levels first')
     a = ap.parse_args()
     weapons = a.weapons.split(',') if a.weapons else WEAPON_IDS[a.hero]
 
@@ -117,7 +118,7 @@ async def campaigns(pg, a, weapons, names):
         await pg.evaluate(f'seedRng({a.seed})')
         t0, camps = time.time(), []
         for _ in range(a.campaign):
-            camps.append(await pg.evaluate(f"simCampaign('{a.hero}','{w}',{a.campaign_runs},'{a.bot}')"))
+            camps.append(await pg.evaluate(f"simCampaign('{a.hero}','{w}',{a.campaign_runs},'{a.bot}','{a.split}')"))
         firsts = sorted(next((r['i'] for r in c if r['won']), a.campaign_runs + 1) for c in camps)
         q = lambda f: firsts[min(len(firsts) - 1, int(f * len(firsts)))]
         never = sum(x > a.campaign_runs for x in firsts)

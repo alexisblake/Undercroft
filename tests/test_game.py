@@ -129,14 +129,15 @@ async def main():
 
         print('The pub')
         got = await pg.evaluate("""async()=>{const out={},save=JSON.stringify(meta),wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=q=>document.querySelector(q).click(),v=()=>document.getElementById('pubview');
-          const people=()=>[...document.querySelectorAll('.pub .who:not(.master)')].map(e=>e.classList[2]+' '+e.classList[1]).sort().join();
+          const people=()=>[...document.querySelectorAll('.pub .who[data-who]')].map(e=>e.classList[2]+' '+e.classList[1]).sort().join();
           S.screen='home';S.pubX=null;render();out.right=v().scrollLeft>v().scrollWidth-v().clientWidth-2;out.start=people();
           v().scrollLeft=0;await wait(60);tap('[data-act="pick:ashbound"]');out.locked=meta.hero==='runaway'&&document.querySelector('.pubbox').textContent.includes('Renown 4')&&!!document.querySelector('.who.ashbound.shut');
           out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');for(let i=0;i<150&&pubBusy();i++)await wait(100);out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
-          out.goes=[];for(const [q,s] of [['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
-          tap('[data-act="ask"]');tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask"]');tap('[data-act="start:cutpurse"]');out.door=S.screen==='home';tap('.pub .room');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
+          out.goes=[];for(const [q,s] of [['[data-act^="smith:"]','smith'],['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
+          tap('[data-act="ask:master"]');out.goes.push(!!document.querySelector('.pubbox [data-act="start:cutpurse"]'));tap('.pubbox [data-act="train:cutpurse"]');out.goes.push(S.screen==='train'&&S.th==='cutpurse');tap('[data-act="home"]');
+          tap('[data-act="ask:door"]');out.goes.push(!document.querySelector('.pubbox [data-act^="train:"]'));tap('[data-act="stay"]');out.stay=S.screen==='home'&&!S.ask;tap('[data-act="ask:door"]');tap('[data-act="start:cutpurse"]');out.door=S.screen==='home';tap('.pub .room');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
           hs('runaway').level=5;out.box=[];const fits=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)out.box.push(n);};
-          for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const m of ['','ask','more']){S.ask=m==='ask';S.more=m==='more';render();fits(k+m+nm);}}S.ask=S.more=0;
+          for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const wait of [0,2]){hs(k).pending=wait;hs(k).bank=9999;for(const m of ['','door','master','more']){S.ask=m==='more'?0:m;S.more=m==='more';render();fits(k+m+nm+wait);}}}S.ask=S.more=0;
           // chosen colors: they stay on the masked pixels, and never move the picture
           const px=async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);return [x.getImageData(0,0,c.width,c.height).data,im.width,im.height];};out.tint=[];
           for(const k of ['runaway','ashbound'])for(const pose of ['standing','seated','walk','rise','behind','away']){const p=PUB.heroes[k][pose];if(!p)continue;let u;for(let i=0;i<300&&!(u=tint(k,{hair:3},p.src,p.mask,0,()=>[])).startsWith('data:');i++)await wait(10);
@@ -187,6 +188,49 @@ async def main():
           pickHero('runaway');S.strollNext=Infinity;S.pubOn=0;S.ask=0;S.cast=null;S.pubX=null;render();return out;}""")
         check(all(got.values()) and len(got) == 6, f'heroes at the table stroll and come back, and the box stays untouched {got}')
 
+        print('The Ember bank')
+        got = await pg.evaluate("""()=>{const out={},keep=JSON.stringify(meta),J=JSON.stringify,load=h=>{meta=freshMeta();applySave(JSON.parse(J({v:2,savedAt:5,heroes:{runaway:h}})));return hs('runaway');},
+            tap=q=>{const b=document.querySelector(q);if(!b)return 'none';if(b.disabled)return 'off';b.click();return 'ok';},R='runaway';
+          // old saves: nothing earned is lost, and loading the converted save again changes nothing
+          const old=(h)=>{const a=load(h),s=[a.level,a.bank,a.pending,J(a.forms),J(a.perks),a.xp,a.wxp];const once=J(a),again=J(load(JSON.parse(once)));return [...s,once===again];};
+          out.fresh=old({level:1,xp:0,pending:0,runs:0,wins:0,best:0,perks:{}});
+          out.mid=old({level:5,xp:17,pending:0,runs:9,wins:0,best:12,perks:{tougher:2,medic:1,hedge:1},wxp:{blade:75,shield:19}});
+          out.maxed=old({level:22,xp:100,pending:0,runs:99,wins:30,best:32,perks:{tougher:4,sharpen:3,fortify:2,hearth:1,hedge:1,medic:1},wxp:{blade:400,shield:140,spear:59}});
+          S.th=R;S.screen='train';render();out.closed=tap('[data-act="level"]')+canTrain(R);
+          out.pend=old({level:3,xp:4,pending:1,runs:4,wins:0,best:5,perks:{tougher:1},wxp:{blade:20}});
+          // a pending upgrade is free, and the offer survives leaving and reloading
+          S.screen='train';render();const offer=()=>[...document.querySelectorAll('[data-act^="perk:"]')].map(b=>b.dataset.act).join(),a=offer();let same=true;for(let i=0;i<12;i++){tap('[data-act="home"]');applySave(JSON.parse(J(meta)));S.screen='train';render();same=same&&offer()===a;}
+          tap('[data-act^="perk:"]');let h=hs(R);out.free=[same,a.split(',').length,h.pending,h.bank,Object.values(h.perks).reduce((x,y)=>x+y,0)];
+          // levels: 6, 10, 14 ...; paying is refused without the Embers; one at a time
+          load({level:1,forms:{},bank:15,perks:{}});S.screen='train';render();out.buy=[tap('[data-act="level"]'),hs(R).bank,hs(R).level,hs(R).pending,tap('[data-act="level"]')];tap('[data-act^="perk:"]');out.buy.push(tap('[data-act="level"]'),hs(R).bank);
+          hs(R).bank=10;render();tap('[data-act="level"]');out.news=app.textContent.includes('Iron Broadsword');out.renown=renown();
+          // every level up to the last, then training closes
+          hs(R).bank=9999;for(let i=0;i<40;i++){tap('[data-act^="perk:"]');tap('[data-act="level"]');}out.all=[hs(R).level,hs(R).pending,perksLeft(R),tap('[data-act="level"]')];
+          // the smith
+          load({level:3,forms:{},bank:85,perks:{}});S.wh=R;S.screen='smith';render();const f=()=>tap('[data-act="forge:blade"]');out.shows=app.textContent.includes('Bulwark')&&app.textContent.includes('Execute')&&!document.querySelector('[data-act="forge:spear"]')&&document.querySelectorAll('.formart').length===2&&document.querySelector('.formart').offsetWidth===128;
+          out.names=WEAPONS.runaway.slice(0,2).map(w=>w.forms.slice(2).join()).join()+(WTILE.blade===ASSET_URL['art/weapons/tiles/dawnbreaker.png']&&WTILE.shield===ASSET_URL['art/weapons/tiles/the-last-bastion.png']);let said='';out.forge=[f(),hs(R).bank,f(),(said+=app.textContent,hs(R).bank),f(),(said+=app.textContent,hs(R).bank),f(),tap('[data-act="forge:shield"]'),J(hs(R).forms)];
+          out.said=said.includes('Your Knight\u2019s Sword is now the Truthteller.')&&said.includes('Your Truthteller is now the Dawnbreaker.')&&!/the The/i.test(said);
+          // banking at the end of a run
+          load({level:1,forms:{},bank:3,perks:{}});startRun(R);run.embers=20;run.heat=5;run.deck=['strike'];end(false);out.end=[hs(R).bank,hs(R).level,app.textContent.includes('banks 30 Embers')&&app.textContent.includes('33'),!!document.querySelector('[data-act^="perk:"]')];
+          // locked cards, by hero, line, form and pact
+          const pool=(k,w,t,bare)=>{meta=freshMeta();hs('cutpurse').level=6;hs(R).level=6;hs(k).weapon=w;hs(k).forms={[w]:t};if(bare){meta.clears=1;hs(k).pacts=['bare'];}startRun(k);S.dlg&&endTalk();const s=new Set();for(let i=0;i<400;i++){lootPick(3).forEach(c=>s.add(c));lootPick(3,true).forEach(c=>s.add(c));makeShop().items.forEach(x=>s.add(x.id));}return Object.keys(LOCKED).filter(c=>s.has(c)).join();};
+          out.loot=[pool(R,'blade',0),pool(R,'blade',1),pool(R,'shield',1),pool(R,'spear',3),pool(R,'blade',1,1),pool(R,'blade',2,1),pool('cutpurse','daggers',0),pool('ashbound','staff',0)];
+          meta=freshMeta();hs('cutpurse').perks.fingers=1;startRun('cutpurse');out.fingers=run.deck.includes('adrenaline');
+          meta=JSON.parse(keep);S.news=null;S.pubX=null;S.cast=null;S.screen='home';render();save();return out;}""")
+        none = [None, None, True]
+        check(got['fresh'] == [1, 0, 0, '{}', '{}'] + none and got['mid'] == [5, 17 + 15 + 19, 0, '{"blade":2,"shield":0}', '{"tougher":2,"medic":1,"hedge":1}'] + none
+              and got['maxed'][:4] == [22, 100 + 260 + 0 + 39, 0, '{"blade":3,"shield":3,"spear":1}'] and got['maxed'][-1] and got['pend'][:4] == [3, 4, 1, '{"blade":1}'],
+              f"old saves keep levels, upgrades and forms; leftovers go to the bank {[got[k] for k in ('fresh', 'mid', 'maxed', 'pend')]}")
+        check(got['free'] == [True, 3, 0, 4, 2] and got['closed'] == 'nonefalse', f"a waiting upgrade is free, leaving never rerolls it, and a fully trained hero can't pay {got['free']} {got['closed']}")
+        check(got['buy'] == ['ok', 9, 2, 1, 'none', 'off', 9] and got['news'] and got['renown'] == 2 and got['all'] == [13, 0, 0, 'none'], f"levels cost 6, 10, 14, and unlock weapons and Renown {got['buy']} {got['news']} {got['renown']} {got['all']}")
+        check(got['shows'] and got['forge'] == ['ok', 75, 'ok', 50, 'ok', 0, 'none', 'off', '{"blade":3}'], f"the smith shows the next form and takes 10, 25, 50 {got['shows']} {got['forge']}")
+        check(got['names'] == 'The Truthteller,Dawnbreaker,The Oathkeeper,The Last Bastion' + 'true' and got['said'], f"weapon names, and the Dawnbreaker and Last Bastion icons {got['names']} {got['said']}")
+        check(got['end'] == [33, 1, True, False], f"a run only banks its Embers, with the Heat bonus {got['end']}")
+        check(got['loot'] == ['', 'bulwark', 'execute', 'adrenaline', '', 'bulwark', 'bulwark,execute,adrenaline', 'bulwark,execute,adrenaline'] and got['fingers'], f"locked cards follow the Knight's weapon and the form played {got['loot']} {got['fingers']}")
+        got = await pg.evaluate("""()=>{const bad=[],keep=JSON.stringify(meta);for(const k in HEROES)for(const t of [0,2,3])for(const p of [0,1]){const h=hs(k);h.level=6;h.bank=9999;h.pending=p;h.opts=null;h.perks={};WEAPONS[k].forEach(w=>{h.forms[w.id]=t;});S.wh=S.th=k;
+          for(const s of ['smith','train','arms']){S.screen=s;render();if(document.documentElement.scrollWidth>innerWidth)bad.push([k,t,s]);}}meta=JSON.parse(keep);S.screen='home';render();return bad;}""")
+        check(not got, f'the smith, training and weapons screens fit the width {got}')
+
         print('Playtest picker')
         got = await pg.evaluate("""()=>{const out=[];let same=true;S.wh='runaway';S.screen='arms';render();
           for(const b of [...document.querySelectorAll('[data-act^="testw:"]')].map(x=>x.dataset.act)){S.screen='arms';render();const keep=JSON.stringify(meta);document.querySelector(`[data-act="${b}"]`).click();same=same&&JSON.stringify(meta)===keep;
@@ -227,7 +271,7 @@ async def main():
 
         print('Story scenes')
         await pg.evaluate("()=>{meta.scenes={};S.screen='home';render()}")
-        await pg.click('[data-act="ask"][aria-label="Quest master"]'); await pg.click('[data-act="start:runaway"]')
+        await pg.click('[data-act="ask:master"]'); await pg.click('[data-act="start:runaway"]')
         await pg.wait_for_function("S.screen==='fight'", timeout=8000)   # she walks to the door first
         say = "()=>{const b=document.querySelector('.tbox.talk');return b&&b.getAttribute('aria-label')}"
         async def scene():
@@ -313,23 +357,26 @@ async def main():
         after = await pg.evaluate("()=>S.dying||0")
         check('anim-atk' in mid[0] and mid[1] == 0 and after == 1, f'attack plays first, then the enemy dies {mid} -> {after}')
 
-        print('Every enemy, all three heroes')
+        print('Every enemy, all three heroes')      # one page per hero, side by side
         mons = await pg.evaluate("Object.keys(EANIM).filter(k=>k!=='saint2')")
-        await pg.evaluate("()=>{hs('cutpurse').level=5}")   # Renown 4 unlocks the Mage
-        for hero in ['runaway', 'cutpurse', 'ashbound']:
+        async def fights(hero):
+            pg, errs = await b.new_page(viewport={'width': 390, 'height': 760}), []
+            pg.on('pageerror', lambda e: errs.append(str(e))); await pg.goto(url)
+            await pg.wait_for_function("typeof S!=='undefined' && S.screen==='title'", timeout=60000)
+            await pg.evaluate("()=>{S.screen='home';S.strollNext=Infinity;meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]));hs('cutpurse').level=5}")   # Renown 4 unlocks the Mage
             for mon in mons:
                 e0 = len(errs)
                 await pg.evaluate(f"()=>{{startRun('{hero}');run.layer=MON2['{mon}']?2:1;enter({{kind:'fight',mon:'{mon}'}})}}")
-                if await pg.evaluate("()=>run.hero") != hero: check(False, f'{hero} could not start a run'); break
+                if await pg.evaluate("()=>run.hero+run.fight.m.id") != hero + mon: check(False, f'{hero} could not fight {mon}'); break
                 for _ in range(4):
                     await pg.evaluate("()=>{const f=run.fight;if(!f||S.dying||S.lock)return;f.m.hp=Math.max(f.m.hp,40);f.plays=2;play(0)}")
                     await pg.wait_for_timeout(60)
                     await pg.evaluate("()=>{if(!run.fight||S.dying||S.lock)return;run.hp=99;endTurn()}")
                     await pg.wait_for_timeout(60)
                 if len(errs) > e0: check(False, f'{hero} vs {mon}: {errs[e0]}')
-        check(not errs, f'{len(mons)*3} fights ran with no script errors')
-
-        await pg.evaluate("()=>{hs('cutpurse').level=1}")
+            await pg.close(); return errs
+        errs += sum(await asyncio.gather(*[fights(h) for h in ['runaway', 'cutpurse', 'ashbound']]), [])
+        check(not errs, f'{len(mons)*3} fights ran with no script errors {errs[:2]}')
 
         print('Drowned Saint phase 2')
         await pg.evaluate("()=>{startRun('runaway');run.layer=2;enter({kind:'fight',mon:'saint'});const f=run.fight;f.m.hp=1;f.m.blk=0;f.plays=2;f.hand[0]='strike';play(0)}")

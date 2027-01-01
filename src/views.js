@@ -34,7 +34,8 @@ function rulesHTML(){
   <li>Fight: the enemy shows what it will do next. Draw your hand (4 cards for most heroes), play 2, discard the rest. The enemy acts. Repeat until someone hits 0.</li>
   <li>Block only lasts until the end of the enemy\u2019s turn.</li>
   <li>Win fights to earn Embers. Take the reward shown on the door you chose.</li>
-  <li>Spend Embers in shops, or save them. Whatever you haven\u2019t spent when the run ends becomes your hero\u2019s XP.</li></ol></div>`;
+  <li>Spend Embers in shops, or save them. Whatever you haven\u2019t spent when the run ends goes into your hero\u2019s bank.</li>
+  <li>Spend the bank in the pub. The quest master trains your hero: each level is a new upgrade. Godfrey, the smith, improves weapons.</li></ol></div>`;
 }
 function pips(){
   return `<div class="pips" aria-label="Chamber ${run.chamber} of ${PLAN.length}">${PLAN.map((t,i)=>`<b class="${t==='m'?'m':t==='B'?'B':''} ${i+1<run.chamber?'done':i+1===run.chamber?'now':''}"></b>`).join('')}</div>`;
@@ -92,7 +93,7 @@ function almanac(){
       <div class="stack" style="margin-top:10px">${WEAPONS[k].map((w,i)=>`<div class="box" style="padding:8px"><div class="row">${weaponTile(w,0,24)}<b>${w.forms.join(' \u2192 ')}</b></div><span class="muted">${w.blurb} ${i?`Unlocks at hero level ${WUNLOCK[i]}.`:'Starting weapon.'} Final form: ${w.pass.n}, ${w.pass.x}</span></div>`).join('')}</div>
       <div class="grid" style="margin-top:10px">${g(Object.keys(H.deck))}</div>
       <p style="margin-top:14px" class="px"><span style="font-size:16px">Upgrade tree</span></p><div class="stack" style="margin-top:8px">${Object.values(H.perks).map(p=>`<div class="box" style="padding:8px"><b>${p.n}</b>${p.max>1?` <span class="muted">up to ${p.max}\u00D7</span>`:''}<br>${p.x}</div>`).join('')}</div></div>`).join('')+`
-      <div class="sec"><h3>Loot</h3><p class="muted">Behind card doors and in shops. Rares show up a third as often.</p><div class="grid" style="margin-top:10px">${g(LOOT)}</div></div>
+      <div class="sec"><h3>Loot</h3><p class="muted">Behind card doors and in shops. Rares show up a third as often.</p><div class="box" style="margin-top:10px"><b>Locked cards</b><br>The Knight finds these only while the weapon is equipped, in this form or a better one.${Object.entries(LOCKED).map(([c,w])=>`<br><b>${CARDS[c].n}:</b> ${WEAPONS.runaway.find(x=>x.id===w).forms[1]}`).join('')}</div><div class="grid" style="margin-top:10px">${g(LOOT)}</div></div>
       ${Object.values(PATRONS).map(pt=>`<div class="sec"><div class="row">${icon(pt.ic,32)}<h3>${(pt.n)}</h3></div><p class="muted">${pt.kw}</p><div class="grid" style="margin-top:10px">${g(pt.cards)}</div></div>`).join('')}
       ${LAYERS.slice(1).map((L,n)=>`<div class="sec"><h3>Layer ${n+1}: ${(L.n)}</h3><p class="muted">${n===0?'Always open.':meta.depth>n?'Discovered.':'Not yet reached. Beat the boss above it and the run continues down.'} ${L.rule?'Rule: '+L.rule:'No special rule.'} Embers: ${L.earn.e} shallow, ${L.earn.m} miniboss, ${L.earn.h} deep, ${L.earn.B} boss.</p>
       <div class="stack" style="margin-top:10px">${monList(L.mons())}</div></div>`).join('')}
@@ -143,7 +144,7 @@ function reward(){
 }
 function shop(){
   const s=run.shop;
-  return `${statusBar()}<div class="row">${icon('shop',40)}<div style="flex:1"><h2>Shop</h2><p class="muted">Every Ember you spend here is XP you won\u2019t bank.</p></div></div>
+  return `${statusBar()}<div class="row">${icon('shop',40)}<div style="flex:1"><h2>Shop</h2><p class="muted">Every Ember you spend here is one you won\u2019t bank.</p></div></div>
   <div class="grid priced" style="margin-top:14px">${s.items.map((it,i)=>it.sold?`<div class="card sold"><span>Sold</span></div>`:cardHTML(it.id,{btn:true,act:'buy:'+i,dis:run.embers<it.cost,price:it.cost})).join('')}</div>
   <div class="stack" style="margin-top:18px">
     <h3>Trinkets (${run.trinkets.length}/${TRINKET_SLOTS})</h3>
@@ -164,25 +165,46 @@ function doors(){
   <div class="sec box"><h3>Your deck (${run.deck.length})</h3><p class="muted" style="margin-top:6px">${deckLine(counts(run.deck))}</p></div>`;
 }
 function well(){return `${statusBar()}<div class="row">${icon('well',40)}<h2>A quiet well</h2></div>${tbox([run.log[run.log.length-1]])}<p style="margin-top:14px"><button class="btn" data-act="doors">Continue</button></p>`}
+const newsHTML=()=>(S.news||[]).map(x=>`<p class="unlock">${x}</p>`).join('');
+const bankLine=k=>`<p class="bank">${emb(hs(k).bank)} Embers in the bank</p>`;
 function endV(){
-  const H=HEROES[run.hero],h=hs(run.hero);
-  if(h.pending>0&&!perkChoices().length)h.pending=0;
-  let perk='';
-  if(h.pending>0){
-    perk=`<div class="sec"><h3>${(heroName(run.hero))} reaches Lv${h.level-h.pending+1}</h3><p class="muted">Choose an upgrade. Permanent, for this hero only.</p><div class="stack" style="margin-top:10px">${perkChoices().map(k=>`<button class="box perk" data-act="perk:${k}"><b>${H.perks[k].n}</b><br>${H.perks[k].x}</button>`).join('')}</div></div>`;
-  }
-  const Wp=WEAPONS[run.hero].find(w=>w.id===run.weapon),wt=tierOf(wxp(run.hero,run.weapon)),nx=WTIER[wt+1];
-  const wl=`<div class="box trow" style="margin-top:12px${WTILE[Wp.id]?';grid-template-columns:64px 1fr':''}">${weaponTile(Wp,1,32)}<div><b>${Wp.forms[wt]}</b> <span class="muted">+${run.wgain} mastery</span><div class="xp"><div class="bar"><i style="width:${nx?Math.min(100,(wxp(run.hero,run.weapon)-WTIER[wt])/(nx-WTIER[wt])*100):100}%"></i></div></div><span class="muted">${nx?`Evolves into ${Wp.forms[wt+1]} at ${nx} mastery (${wxp(run.hero,run.weapon)} now).`:'Final form.'}</span></div></div>
-  ${run.evolved?`<p class="unlock"><b>Your ${run.evolved[0]} evolved into the ${run.evolved[1]}!</b>${run.evolved[2]?` It gains <b>${run.evolved[2].n}</b>: ${run.evolved[2].x}`:' Its cards are stronger now.'}</p>`:''}
-  ${run.newWeapons&&run.newWeapons.length?`<p class="unlock"><b>New weapon unlocked: ${run.newWeapons.join(', ')}.</b> Equip it at the weapon rack in the pub.</p>`:''}`;
-  const un=run.unlocked&&run.unlocked.length?`<p class="unlock"><b>Renown ${renown()}. New hero unlocked: ${run.unlocked.join(', ')}.</b></p>`:'';
+  const h=hs(run.hero);
   return `<div class="box row" style="gap:14px"><div class="hero" style="display:block">${(ART[run.hero].anims?stripHTML(run.hero,'','width:120px',run.won?'win':'dead'):(run.won?portrait(run.hero):px('i_skull'))).replace('<img ','<img style="width:64px;height:64px" ')}</div><div style="flex:1"><h2>${run.amulet?'The amulet is yours':run.won?(MON[pool().B[0]].n)+' falls':'Fallen in '+(LAYERS[run.layer].n)+', chamber '+run.chamber}</h2>
   <p>${run.amulet?'The Fairy King bows and yields the Duke\u2019s amulet. You climb back up through ruin, sewer, and underbelly into daylight. The town will talk about this for years.':run.won?'The way down is open now. Next time, keep going.':'The deep keeps what it takes. You keep what you learned.'}</p></div></div>
   ${run.opened?`<p class="unlock"><b>${run.opened} has opened.</b> From now on, when this boss falls, the run keeps descending.</p>`:''}
-  <p style="margin-top:14px"><b>${heroName(run.hero)} banks ${run.xp} unspent Embers as XP.</b>${run.spent?` (${run.spent} spent in shops.)`:''}${run.ultLeft?` Unused Ultimates converted: +${run.ultLeft*5} Embers.`:''} Lv${h.level}, ${h.xp} of ${need(h.level)} to next.</p>
-  ${heatLine()}${wl}
-  ${un}${perk}
-  <p style="margin-top:20px" class="row"><button class="btn" data-act="start:${run.hero}" ${h.pending?'disabled':''}>Run again</button><button class="btn ghost" data-act="home" ${h.pending?'disabled':''}>Back to the pub</button></p>`;
+  <p style="margin-top:14px"><b>${heroName(run.hero)} banks ${run.banked} Embers.</b>${run.spent?` (${run.spent} spent in shops.)`:''}${run.ultLeft?` Unused Ultimates converted: +${run.ultLeft*5} Embers.`:''}</p>
+  ${heatLine()}<div class="box" style="margin-top:12px">${bankLine(run.hero)}<p class="muted">Spend them in the pub: train with the quest master, or have Godfrey improve a weapon.</p></div>
+  <p style="margin-top:20px" class="row"><button class="btn" data-act="start:${run.hero}">Run again</button><button class="btn ghost" data-act="home">Back to the pub</button></p>`;
+}
+/* Training with the quest master. */
+function trainV(){
+  const k=S.th,h=hs(k),H=HEROES[k],cost=trainCost(k),left=perksLeft(k),back='<p style="margin-top:20px"><button class="btn'+(h.pending?' ghost':'')+'" data-act="home">Back to the pub</button></p>';
+  if(h.pending>left)h.pending=left;
+  const top=`<h2>Training: ${heroName(k)}</h2>${bankLine(k)}${newsHTML()}`;
+  if(h.pending>0)return `${top}<div class="sec"><h3>Choose an upgrade</h3><p class="muted">Already paid for, and permanent for this hero.${h.pending>1?` ${h.pending} are waiting.`:''}</p>
+    <div class="stack" style="margin-top:10px">${perkChoices(k).map(p=>`<button class="box perk" data-act="perk:${p}"><b>${H.perks[p].n}</b>${H.perks[p].max>1?` <span class="muted">${h.perks[p]||0} of ${H.perks[p].max}</span>`:''}<br>${H.perks[p].x}</button>`).join('')}</div></div>${back}`;
+  return `${top}<div class="box stack" style="margin-top:14px"><h3>Level ${h.level}</h3>${left?`<p>The next level lets you choose 1 of up to 3 upgrades, and adds 1 Renown.</p>${WEAPONS[k].map((w,i)=>WUNLOCK[i]>h.level?`<p class="muted">Level ${WUNLOCK[i]} unlocks the ${w.forms[0]}.</p>`:'').join('')}
+    <p><button class="btn" data-act="level" ${h.bank<cost?'disabled':''}>Train for ${cost} Embers</button></p>${h.bank<cost?`<p class="muted">${cost-h.bank} more needed.</p>`:''}`:'<p>Every upgrade is learned. There is nothing left to teach.</p>'}</div>
+    <div class="sec"><h3>Upgrades</h3><p class="muted">${perkLine(k)||'None yet.'}</p></div>${back}`;
+}
+/* The hero holding one form of a weapon. Lines without their own art show the weapon's icon. */
+function formArt(k,id,t){
+  const f=((WEAPON_SETS[k]||{})[id]||[])[t],s=f&&ART[k].sets[f].idle;if(!s)return weaponTile(WEAPONS[k].find(w=>w.id===id),1,32);
+  return `<div class="strip n${s.n} anim-idle formart" style="background-size:${s.n*100}% 100%;background-image:url(${tint(k,hs(k).look,s.src,s.mask,0,()=>document.querySelectorAll('.formart'))});${heroAnimCSS('idle',s.n)}"></div>`;
+}
+function smithV(){
+  const k=S.wh,h=hs(k);
+  return `<h2>Godfrey, the smith</h2><p class="muted">He improves ${heroName(k)}\u2019s weapons, one form at a time. Equipping them at the rack is free.</p>${bankLine(k)}${newsHTML()}
+  <div class="stack" style="margin-top:14px">${WEAPONS[k].map((w,i)=>{
+    const t=formOf(k,w.id),n=t+1,cost=FORGE[t];
+    if(h.level<WUNLOCK[i])return lockedLine(w,i);
+    if(t===3)return `<div class="box"><div class="row">${weaponTile(w,1,32)}<div style="flex:1"><h3>${w.forms[3]}</h3><span class="muted">Final form. <b>${w.pass.n}:</b> ${w.pass.x}</span></div></div></div>`;
+    const card=k==='runaway'&&t===0&&Object.keys(LOCKED).find(c=>LOCKED[c]===w.id);
+    return `<div class="box stack"><div class="row">${formArt(k,w.id,n)}<div style="flex:1"><h3>${w.forms[n]}</h3><span class="muted">Form ${n+1} of 4. You have the ${noThe(w.forms[t])}${curWeapon(k).id===w.id?', equipped':''}.</span></div></div>
+      <div class="grid">${Object.keys(w.kits[n]).map(c=>cardHTML(c)).join('')}${card?cardHTML(card):''}</div>
+      <p class="muted">Weapon cards: ${deckLine(w.kits[n])}.</p>${n===3?`<p><b>${w.pass.n}:</b> ${w.pass.x}</p>`:''}${card?`<p>From now on you can find <b>${CARDS[card].n}</b> on runs with this weapon.</p>`:''}
+      <p><button class="btn" data-act="forge:${w.id}" ${h.bank<cost?'disabled':''}>Improve for ${cost} Embers</button></p>${h.bank<cost?`<p class="muted">${cost-h.bank} more needed.</p>`:''}</div>`;}).join('')}</div>
+  <p style="margin-top:20px"><button class="btn" data-act="home">Back to the pub</button></p>`;
 }
 function custom(){
   const k=S.cust,H=HEROES[k],h=hs(k),P=PARTS[k],L=h.look||{};
@@ -202,20 +224,20 @@ function eventV(){
 }
 function testBox(k){
   const p=testFor(k);
-  return `<div class="box stack" style="margin-top:14px"><h3>Playtest</h3><p class="muted">Preview only. Pick any weapon to use it now. Your unlocks stay as they are, and runs still earn mastery.</p>
+  return `<div class="box stack" style="margin-top:14px"><h3>Playtest</h3><p class="muted">Preview only. Pick any weapon to use it now. Your unlocks stay as they are, and runs still bank Embers.</p>
     ${WEAPONS[k].map(w=>`<div class="row" style="flex-wrap:wrap">${w.forms.map((f,t)=>{const on=p&&p.id===w.id&&p.t===t;return `<button class="btn ${on?'':'ghost'}" data-act="testw:${w.id}.${t}" aria-pressed="${!!on}">${(f)}</button>`;}).join('')}</div>`).join('')}
     ${p?`<p><button class="btn ghost" data-act="testw:off">Stop testing</button></p>`:''}${k==='runaway'?`<p><button class="btn ghost" data-act="testscenes">${S.scenesArmed?'Scenes will play again':'Replay story scenes'}</button></p>`:''}</div>`;
 }
+const lockedLine=(w,i)=>`<div class="box" style="opacity:.6"><div class="row">${weaponTile(w,1,32)}<div><h3>${(w.forms[0])}</h3><span class="muted">Unlocks at hero level ${WUNLOCK[i]}. ${w.blurb}</span></div></div></div>`;
 function arms(){
   const k=S.wh,h=hs(k),cur=curWeapon(k);
-  return `<h2>Weapons: ${(heroName(k))}</h2><p class="muted">Weapons earn mastery from the Embers you bank. Each evolution makes them stronger; the final form adds a passive.</p>
+  return `<h2>Weapons: ${(heroName(k))}</h2><p class="muted">Equip one for the next run, for free. Godfrey, the smith, improves them for banked Embers.</p>${bankLine(k)}
   ${CAN_TEST?testBox(k):''}
   <div class="stack" style="margin-top:14px">${WEAPONS[k].map((w,i)=>{
-    const open=weaponOpen(k,i),x=wxp(k,w.id),t=tierOf(x),nx=WTIER[t+1],kit=w.kits[t];
-    if(!open)return `<div class="box" style="opacity:.6"><div class="row">${weaponTile(w,1,32)}<div><h3>${(w.forms[0])}</h3><span class="muted">Unlocks at hero level ${WUNLOCK[i]}. ${w.blurb}</span></div></div></div>`;
+    const open=weaponOpen(k,i),t=wform(k,w.id),kit=w.kits[t];
+    if(!open)return lockedLine(w,i);
     return `<div class="box stack"><div class="row">${weaponTile(w,1,32)}<div style="flex:1"><h3>${(w.forms[t])}</h3><span class="muted">Form ${t+1} of 4. ${w.blurb}</span></div></div>
-      <div class="xp"><div class="bar"><i style="width:${nx?Math.min(100,(x-WTIER[t])/(nx-WTIER[t])*100):100}%"></i></div><span class="px" style="font-size:16px">${nx?x+'/'+nx:'Max'}</span></div>
-      <p class="muted">${nx?`Next: ${w.forms[t+1]}.`:'Final form reached.'} ${t===3?`<b>${w.pass.n}:</b> ${w.pass.x}`:`Final form adds <b>${w.pass.n}</b>: ${w.pass.x}`}</p>
+      <p class="muted">${t<3?`Next: ${w.forms[t+1]}, ${FORGE[t]} Embers at the smith.`:'Final form reached.'} ${t===3?`<b>${w.pass.n}:</b> ${w.pass.x}`:`Final form adds <b>${w.pass.n}</b>: ${w.pass.x}`}</p>
       <div class="grid">${Object.keys(kit).map(c=>cardHTML(c)).join('')}</div>
       <p class="muted">Cards: ${Object.entries(kit).map(([c,n])=>CARDS[c].n+(n>1?' \u00D7'+n:'')).join(', ')}</p>
       <p><button class="btn ${cur.id===w.id?'ghost':''}" data-act="equip:${w.id}" ${cur.id===w.id?'disabled':''}>${cur.id===w.id?'Equipped':'Equip'}</button></p></div>`;}).join('')}</div>
@@ -231,7 +253,7 @@ function renderDock(){
 /* Looping sprite animations stay in step with one shared clock, so rebuilding the screen never restarts them mid-loop. */
 function phaseLock(){const t=performance.now()/1000;document.querySelectorAll('.strip,.bgfx').forEach(e=>{if(!/bgfx|anim-(idle|breathe|spin)\b/.test(e.className))return;const d=parseFloat(getComputedStyle(e).animationDuration)||0;if(d>0)e.style.animationDelay=(-(t%d)).toFixed(3)+'s';});}
 function render(){
-  const v={title:opening,home:pub,board,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV}[S.screen];
+  const v={title:opening,home:pub,board,fight,reward,doors,well,shop,custom,arms,pact:pactV,event:eventV,end:endV,train:trainV,smith:smithV}[S.screen];
   app.innerHTML=v();document.body.classList.toggle('inpub',S.screen==='home'||S.screen==='title');if(S.screen==='home')pubReady();renderDock();if(S.dlg)drawTalk();
   phaseLock();
   S.flash=0;S.hitFoe=0;S.yellFoe=0;S.guardFoe=0;S.summonFoe=0;S.singFoe=0;S.healFoe=0;S.whiteFlash=0;S.pops=[];S.lungeMe=0;S.lungeFoe=0;S.heroAnim=0;

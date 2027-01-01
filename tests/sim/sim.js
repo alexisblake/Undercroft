@@ -215,7 +215,7 @@ function step(){
 function prepHero(hero,weapon,fresh,pacts){
   meta=freshMeta();meta.depth=4;
   const h=hs(hero),H=HEROES[hero];
-  h.level=fresh?6:20;h.weapon=weapon;h.wxp={[weapon]:fresh?0:WTIER[3]};
+  h.level=fresh?6:20;h.weapon=weapon;h.forms={[weapon]:fresh?0:3};
   if(!fresh)for(const k in H.perks)h.perks[k]=H.perks[k].max;
   if(pacts&&pacts.length){meta.clears=1;h.pacts=pacts.slice();}
 }
@@ -232,16 +232,28 @@ function playRun(hero){
 function simRun(hero,weapon,fresh,pacts){prepHero(hero,weapon,fresh,pacts);return playRun(hero);}
 function simBatch(hero,weapon,n,bot,fresh,pacts,extra){BOT=bot||'smart';EXTRA=extra||[];const out=[];for(let i=0;i<n;i++)out.push(simRun(hero,weapon,fresh,pacts));return out;}
 
-/* ---------- Campaign: one save from scratch, run after run, levelling and picking perks like a player ---------- */
+/* ---------- Campaign: one save from scratch, run after run, spending the bank in the pub after every run ---------- */
+/* Always buys the cheaper of the next hero level and the next form of the equipped weapon (a level when they cost the same).
+   SPLIT 'levels': only hero levels until they are all bought, then the weapon. */
+let SPLIT='cheapest';
+function spendBank(k){
+  const h=hs(k),H=HEROES[k];
+  for(let g=0;g<100;g++){
+    if(h.pending>0){const ch=perkChoices(k);if(!ch.length){h.pending=0;continue;}takePerk(k,bestBy(ch,p=>perkRank(H.perks[p])));continue;}
+    const w=curWeapon(k).id,t=formOf(k,w),lv=canTrain(k)?trainCost(k):Infinity,fo=t<3?FORGE[t]:Infinity,level=lv<Infinity&&(SPLIT==='levels'||lv<=fo);
+    if(h.bank<(level?lv:fo))return;
+    if(level)buyLevel(k);else forge(k,w);
+  }
+}
 const perkRank=p=>p.hp?4:p.swap?3:p.add?2:p.open?2:1;
-function simCampaign(hero,weapon,runs,bot){
-  BOT=bot||'smart';meta=freshMeta();
+function simCampaign(hero,weapon,runs,bot,split){
+  BOT=bot||'smart';SPLIT=split||'cheapest';meta=freshMeta();
   const h=hs(hero),H=HEROES[hero],total=Object.values(H.perks).reduce((a,p)=>a+p.max,0);h.weapon=weapon;
   const out=[];
   for(let i=1;i<=runs;i++){
-    const perks=Object.values(h.perks).reduce((a,n)=>a+n,0),wt=tierOf(wxp(hero,curWeapon(hero).id));
+    const perks=Object.values(h.perks).reduce((a,n)=>a+n,0),wt=formOf(hero,curWeapon(hero).id);
     const r=playRun(hero);r.i=i;r.perks=perks/total;r.tier=wt;r.level=h.level;out.push(r);
-    for(let g=0;h.pending>0&&g<50;g++){const ch=perkChoices();if(!ch.length){h.pending=0;break;}takePerk(bestBy(ch,k=>perkRank(H.perks[k])));}
+    spendBank(hero);
   }
   return out;
 }
