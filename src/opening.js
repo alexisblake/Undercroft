@@ -12,6 +12,6 @@ function land(){const o=document.querySelector('.opening');S.landed=1;if(o)o.cla
 function begin(){
   if(!S.landed)return land();
   const o=document.querySelector('.opening');if(!o||o.classList.contains('leave'))return;
-  o.classList.add('leave');setTimeout(()=>{if(S.screen==='title'){S.screen='home';render();}},350);
+  o.classList.add('leave');setTimeout(()=>{if(S.screen==='title'){S.screen='home';render();pubTalk();}},350);
 }
 document.addEventListener('animationend',e=>{if(e.animationName==='lower')land();});

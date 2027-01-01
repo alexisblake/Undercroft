@@ -29,10 +29,10 @@ document.addEventListener('click',e=>{
   if(a==='start'){if(S.screen==='home')descend(arg);else startRun(arg);}
   else if(a==='walk')pubWalkTo(e);
   else if(a==='begin')begin();
-  else if(a==='home'){S.screen='home';S.ask=0;S.more=0;S.locked=0;S.news=null;render();}
+  else if(a==='home'){S.screen='home';S.ask=0;S.more=0;S.locked=0;S.news=null;render();pubTalk();}
   else if(a==='pick'){S.ask=0;S.more=0;S.locked=0;if(unlocked(arg))pickHero(arg);else S.locked=arg;render();}
   else if(a==='more'){S.more=!S.more;S.ask=0;S.locked=0;render();}
-  else if(a==='ask'){S.ask=arg;S.more=0;S.locked=0;render();if(sceneDue('quest',picked()))talk('quest');}
+  else if(a==='ask'){S.ask=arg;S.more=0;S.locked=0;render();masterTalk();}
   else if(a==='leave'){if(sceneDue('quest',picked()))talk('quest',toMap);else toMap();}      // nobody gets past him without hearing what it is about
   else if(a==='map')openMap();
   else if(a==='go')goPlace(arg);
@@ -67,7 +67,7 @@ document.addEventListener('click',e=>{
   else if(a==='pact'){S.ph=arg;S.from=S.screen;S.screen='pact';render();}
   else if(a==='ptog'){const h=hs(S.ph),L=(h.pacts||[]).slice(),i=L.indexOf(arg);if(i>=0)L.splice(i,1);else L.push(arg);h.pacts=L;save();render();}
   else if(a==='testw'){if(CAN_TEST){const [id,t]=arg.split('.');if(id==='off')delete testPick[S.wh];else testPick[S.wh]={id,t:+t};render();}}
-  else if(a==='testscenes'){if(CAN_TEST){meta.scenes={};save();S.scenesArmed=1;render();S.scenesArmed=0;}}
+  else if(a==='testscenes'){if(CAN_TEST){meta.scenes={};meta.fell='';save();S.scenesArmed=1;render();S.scenesArmed=0;}}
   else if(a==='equip'){delete testPick[S.wh];hs(S.wh).weapon=arg;save();render();}
   else if(a==='look'){const [part,v]=arg.split('.'),h=hs(S.cust);h.look=Object.assign({},h.look||{});if(+v<0)delete h.look[part];else h.look[part]=+v;save();render();}
 

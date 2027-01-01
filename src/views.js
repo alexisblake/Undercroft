@@ -90,7 +90,7 @@ function monList(keys){return keys.map(k=>{const m=MON[k];return `<div class="bo
 /* Every card, monster, trinket and pact in the game, for the notice board. */
 function almanac(){
     const g=(ks)=>ks.map(k=>cardHTML(k)).join('');
-    return Object.entries(HEROES).map(([k,H])=>`<div class="sec"><div class="row">${heroPx(k,"").replace('<img ','<img style="width:48px;height:48px" ')}<h3>${(H.n)}</h3></div><p class="muted">${H.hp} HP, draws ${H.hand}${H.renown?`, unlocks at Renown ${H.renown}`:''}. Core deck: ${deckLine(H.deck)}, plus 3 weapon cards.</p>
+    return Object.entries(HEROES).map(([k,H])=>`<div class="sec"><div class="row">${heroPx(k,"").replace('<img ','<img style="width:48px;height:48px" ')}<h3>${(H.n)}</h3></div><p class="muted">${H.hp} HP, draws ${H.hand}${unlocked(k)?'':', joins once you have won the amulet'}. Core deck: ${deckLine(H.deck)}, plus 3 weapon cards.</p>
       <div class="stack" style="margin-top:10px">${WEAPONS[k].map((w,i)=>`<div class="box" style="padding:8px"><div class="row">${weaponTile(w,0,24)}<b>${w.forms.join(' \u2192 ')}</b></div><span class="muted">${w.blurb} ${i?`Unlocks at hero level ${WUNLOCK[i]}.`:'Starting weapon.'} Final form: ${w.pass.n}, ${w.pass.x}</span></div>`).join('')}</div>
       <div class="grid" style="margin-top:10px">${g(Object.keys(H.deck))}</div>
       <p style="margin-top:14px" class="px"><span style="font-size:16px">Upgrade tree</span></p><div class="stack" style="margin-top:8px">${Object.values(H.perks).map(p=>`<div class="box" style="padding:8px"><b>${p.n}</b>${p.max>1?` <span class="muted">up to ${p.max}\u00D7</span>`:''}<br>${p.x}</div>`).join('')}</div></div>`).join('')+`
@@ -172,6 +172,7 @@ function endV(){
   const h=hs(run.hero);
   return `<div class="box row" style="gap:14px"><div class="hero" style="display:block">${(ART[run.hero].anims?stripHTML(run.hero,'','width:120px',run.won?'win':'dead'):(run.won?portrait(run.hero):px('i_skull'))).replace('<img ','<img style="width:64px;height:64px" ')}</div><div style="flex:1"><h2>${run.amulet?'The amulet is yours':run.won?(MON[pool().B[0]].n)+' falls':'Fallen in '+(LAYERS[run.layer].n)+', chamber '+run.chamber}</h2>
   <p>${run.amulet?'The Fae Prince bows and yields the Duke\u2019s amulet. You climb back up through ruin, sewer, and underbelly into daylight. The town will talk about this for years.':run.won?'The way down is open now. Next time, keep going.':'The deep keeps what it takes. You keep what you learned.'}</p></div></div>
+  ${run.party?'<p class="unlock"><b>Your party is here.</b> The Rogue and The Mage can now be picked at the table in the pub.</p>':''}
   ${run.opened?`<p class="unlock"><b>${run.opened} has opened.</b> From now on, when this boss falls, the run keeps descending.</p>`:''}
   <p style="margin-top:14px"><b>${heroName(run.hero)} banks ${run.banked} Embers.</b>${run.spent?` (${run.spent} spent in shops.)`:''}${run.ultLeft?` Unused Ultimates converted: +${run.ultLeft*5} Embers.`:''}</p>
   ${heatLine()}<div class="box" style="margin-top:12px">${bankLine(run.hero)}<p class="muted">Train with the quest master in the pub, or have Godfrey improve a weapon at his smithy.</p></div>
@@ -184,7 +185,7 @@ function trainV(){
   const top=`<h2>Training: ${heroName(k)}</h2>${bankLine(k)}${newsHTML()}`;
   if(h.pending>0)return `${top}<div class="sec"><h3>Choose an upgrade</h3><p class="muted">Already paid for, and permanent for this hero.${h.pending>1?` ${h.pending} are waiting.`:''}</p>
     <div class="stack" style="margin-top:10px">${perkChoices(k).map(p=>`<button class="box perk" data-act="perk:${p}"><b>${H.perks[p].n}</b>${H.perks[p].max>1?` <span class="muted">${h.perks[p]||0} of ${H.perks[p].max}</span>`:''}<br>${H.perks[p].x}</button>`).join('')}</div></div>${back}`;
-  return `${top}<div class="box stack" style="margin-top:14px"><h3>Level ${h.level}</h3>${left?`<p>The next level lets you choose 1 of up to 3 upgrades, and adds 1 Renown.</p>${WEAPONS[k].map((w,i)=>WUNLOCK[i]>h.level?`<p class="muted">Level ${WUNLOCK[i]} unlocks the ${w.forms[0]}.</p>`:'').join('')}
+  return `${top}<div class="box stack" style="margin-top:14px"><h3>Level ${h.level}</h3>${left?`<p>The next level lets you choose 1 of up to 3 upgrades.</p>${WEAPONS[k].map((w,i)=>WUNLOCK[i]>h.level?`<p class="muted">Level ${WUNLOCK[i]} unlocks the ${w.forms[0]}.</p>`:'').join('')}
     <p><button class="btn" data-act="level" ${h.bank<cost?'disabled':''}>Train for ${cost} Embers</button></p>${h.bank<cost?`<p class="muted">${cost-h.bank} more needed.</p>`:''}`:'<p>Every upgrade is learned. There is nothing left to teach.</p>'}</div>
     <div class="sec"><h3>Upgrades</h3><p class="muted">${perkLine(k)||'None yet.'}</p></div>${back}`;
 }

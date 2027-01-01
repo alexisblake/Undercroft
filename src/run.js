@@ -215,7 +215,7 @@ function winNow(){
     log(LAYERS[run.layer].down);
     run.doors=[{kind:'shop',th:1},{kind:'well',th:1},{kind:'purge2',th:1}];S.screen='doors';S.threshold=1;render();return;
   }
-  if(m.boss){if(run.layer===4){meta.clears=(meta.clears||0)+1;run.amulet=1;}else if(run.layer>=meta.depth){meta.depth=run.layer+1;run.opened=LAYERS[run.layer+1].n;}return end(true);}
+  if(m.boss){if(run.layer===4){run.party=!meta.clears;meta.clears=(meta.clears||0)+1;run.amulet=1;}else if(run.layer>=meta.depth){meta.depth=run.layer+1;run.opened=LAYERS[run.layer+1].n;}return end(true);}
   if(m.mini)run.reward={type:'boon',p:rnd(Object.keys(PATRONS))};
   run.fight=null;
   const r=run.reward;

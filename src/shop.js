@@ -50,6 +50,7 @@ function end(won){
   if(won&&run.layer===4&&run.heat>0){const prev=h.heatBest||0;if(run.heat>prev){h.heatBest=run.heat;run.heatRecord=prev;run.newLooks=HEAT_LOOKS.filter(L=>L.req>prev&&L.req<=run.heat).map(L=>L.n);}}
   if(won){meta.wins++;h.wins++;}
   h.best=Math.max(h.best,(run.layer-1)*8+run.chamber-(won?0:1));
+  if(run.hero==='runaway'){if(won)meta.fell='';else fallen();}
   run.won=won;S.screen='end';save();render();
 }
 
@@ -60,10 +61,9 @@ const perksOpen=k=>Object.keys(HEROES[k].perks).filter(p=>(hs(k).perks[p]||0)<HE
 const perksLeft=k=>perksOpen(k).reduce((a,p)=>a+HEROES[k].perks[p].max-(hs(k).perks[p]||0),0);
 const canTrain=k=>perksLeft(k)>hs(k).pending;          // closed once every upgrade is owned
 function buyLevel(k){
-  const h=hs(k),cost=trainCost(k),r0=renown();if(h.pending>0||!canTrain(k)||h.bank<cost)return;
+  const h=hs(k),cost=trainCost(k);if(h.pending>0||!canTrain(k)||h.bank<cost)return;
   h.bank-=cost;h.level++;h.pending++;
-  S.news=[...WEAPONS[k].filter((w,i)=>WUNLOCK[i]===h.level).map(w=>`<b>New weapon: ${w.forms[0]}.</b> Equip it at the weapon rack.`),
-    ...Object.values(HEROES).filter(x=>x.renown>r0&&x.renown<=renown()).map(x=>`<b>Renown ${renown()}. New hero: ${x.n}.</b>`)];
+  S.news=[...WEAPONS[k].filter((w,i)=>WUNLOCK[i]===h.level).map(w=>`<b>New weapon: ${w.forms[0]}.</b> Equip it at the weapon rack.`)];
   perkChoices(k);save();render();
 }
 function perkChoices(k){       // the offer stays the same until one is taken
@@ -72,8 +72,10 @@ function perkChoices(k){       // the offer stays the same until one is taken
   return h.opts;
 }
 function takePerk(k,p){const h=hs(k);if(h.pending<1||!perkChoices(k).includes(p))return;h.perks[p]=(h.perks[p]||0)+1;h.pending--;h.opts=null;save();render();}
-/* The smith: each weapon line on its own, one form at a time. */
+/* The smith: each weapon line on its own, one form at a time. A final form makes Godfrey speak up in his smithy, then the list comes back (the Knight only, like every scene). */
 function forge(k,id){
   const h=hs(k),w=WEAPONS[k].find(x=>x.id===id),t=formOf(k,id);if(!w||h.level<WUNLOCK[WEAPONS[k].indexOf(w)]||t>2||h.bank<FORGE[t])return;
-  h.bank-=FORGE[t];h.forms[id]=t+1;S.news=[`<b>Your ${noThe(w.forms[t])} is now the ${noThe(w.forms[t+1])}.</b>`];save();render();
+  h.bank-=FORGE[t];h.forms[id]=t+1;S.news=[`<b>Your ${noThe(w.forms[t])} is now the ${noThe(w.forms[t+1])}.</b>`];save();
+  if(t===2&&k==='runaway'&&k===picked()){S.screen='smithy';render();return talk(SMITH_SCENES.final,()=>{S.screen='smith';render();});}
+  render();
 }

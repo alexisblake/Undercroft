@@ -217,7 +217,8 @@ function prepHero(hero,weapon,fresh,pacts){
   const h=hs(hero),H=HEROES[hero];
   h.level=fresh?6:20;h.weapon=weapon;h.forms={[weapon]:fresh?0:3};
   if(!fresh)for(const k in H.perks)h.perks[k]=H.perks[k].max;
-  if(pacts&&pacts.length){meta.clears=1;h.pacts=pacts.slice();}
+  if(hero!=='runaway'||(pacts&&pacts.length))meta.clears=1;      // the others join after the first clear
+  if(pacts&&pacts.length)h.pacts=pacts.slice();
 }
 let EXTRA=[]; /* cards added to the starting deck, for testing one card's strength */
 function playRun(hero){
@@ -247,7 +248,7 @@ function spendBank(k){
 }
 const perkRank=p=>p.hp?4:p.swap?3:p.add?2:p.open?2:1;
 function simCampaign(hero,weapon,runs,bot,split){
-  BOT=bot||'smart';SPLIT=split||'cheapest';meta=freshMeta();
+  BOT=bot||'smart';SPLIT=split||'cheapest';meta=freshMeta();if(hero!=='runaway')meta.clears=1;
   const h=hs(hero),H=HEROES[hero],total=Object.values(H.perks).reduce((a,p)=>a+p.max,0);h.weapon=weapon;
   const out=[];
   for(let i=1;i<=runs;i++){

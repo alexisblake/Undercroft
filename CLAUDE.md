@@ -168,7 +168,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 - `python3 tools/hero_set.py` builds the game strips and color masks from the raw ones in `art/heroes/<hero>/source/<set>/`: frame choices (`SETS`), brown brambles, stray sparks, the Mage's tip.
   `--preview DIR` shows strips and mask. The Rogue's hair and hood share their navy, so hair is what lies inside the gold trim of the hood; `tools/pub.py` uses the same rule.
 - The old Rogue strips (`art/heroes/rogue/*.png`, no hood, with ultimate rows) and the Mage's placeholder are kept but no longer loaded.
-- Tests: a locked hero can't start a run, so unlock the Mage first (`hs('cutpurse').level=5`), or the old run goes on unnoticed.
+- Tests: a locked hero can't start a run, so unlock the Rogue and the Mage first (`meta.clears=1`), or the old run goes on unnoticed.
 
 ## Dialogue (2026-12-29, branch `feature/dialogue`)
 - Lexi writes the scenes; keep her words and punctuation exactly. They live in `src/data/scenes.js` (lines, speakers, portraits); `src/dialogue.js` plays them.
@@ -181,6 +181,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   `edit_image_pixen` on the approved 96px portrait doubled to 192, output 96, "Change only her facial expression: ... Keep everything else exactly the same". Then copy only the
   changed face pixels onto the approved portrait, so hair and outline never move. Fixed by hand: inner brows down for disgust (it looked worried), a raised mouth corner for smug.
 - More scenes for repeated runs are planned; Lexi writes them.
+- **Miku has eight faces** (2027-01-01, 4 generations, no redos): normal, `gross`, `yell`, `smug`, and new `happy`, `unsure`, `laugh`, `embarrassed`. Two fixes in code: the happy one was lined up with the
+  approved portrait before joining (its redraw had shifted), and the embarrassed blush was brought a third of the way back to her skin. Claude picked where the new ones appear; Lexi hasn't confirmed them.
 - **Floors 1 and 2 are written and in the game** (2026-12-30, branch `feature/dialogue-floors-1-2`): Ratthew (before, at half health, after), first fight on Floor 2, The Choirmaster (before, after),
   the Drowned Saint (before), the Saint Unveiled (as she rises, after). Story so far: Miku looks for the Duke's amulet, Ratthew takes her for a servant of the fairies, and another rat, "not Ratthew", has the amulet: **it is Rattrick** (Lexi, 2026-12-30), the Floor 4 miniboss.
   - The halfway speech comes after the blow that brings him to half health; the fight waits (`halfTalk`). His summon still comes at the end of that turn.
@@ -205,6 +207,15 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - **Six more stand-in portraits**, cut from the finished art: The Dryad, Ruin Shaman, Rattrick, Fairy King, quest master, Godfrey. Lexi draws the real ones.
   - Only spelling and capitals were corrected (Dryad, "all I need", "Goodbye"). Claude picked Miku's faces.
   - Story: Ratthew and Rattrick are brothers. The Fae Prince made Rattrick a fairy instead of Ratthew; in exchange he steals and kills for him, and gave him the amulet.
+- **Repeat dialogue for the quest master and Godfrey** (2027-01-01, branch `feature/dialogue-pub`; Lexi's words, Claude picked Miku's faces).
+  - After a defeat (`DEATH_SCENES`, `deathScene` in `src/dialogue.js`), until Miku has won the amulet (`kingEnd`): one scene per defeat, each once per save. Who beat her counts first (Ratthew, the Saint, the Shaman, the Prince), then the floor.
+    It waits in `meta.fell` (saved) and plays by itself when she comes back to the pub; "Run again" only postpones it, and a later defeat with a scene of its own replaces it (it can come up again).
+  - If no scene is left, "Feeling better?" plays the first time she talks to him after a defeat, never by itself.
+  - The Saint's has two versions: has Miku ever seen the second form or not. Only one of them ever plays.
+  - Claude's order where Lexi's notes left room: on Floor 4 the fairy rats come first, the Shaman's talk ("after or by") at the next defeat there. Once the Prince's talk has played, the Floor 4 one is skipped
+    (he already knows Rattrick), and after either of those the Floor 3 one too.
+  - Godfrey (`SMITH_SCENES`) says one line each time she comes in from the map: always the same one before her first improvement, then one of three, never the same twice running. "Now that's a weapon!" comes right after any weapon reaches form 4.
+  - Knight only, like all scenes. Scenes of one line have no Skip button.
 - New scene: add it to `SCENES`. For a monster's fight, name it in `FIGHT_SCENES` (start, half, end), nothing else needed; anywhere else use `if(sceneDue(id))talk(id,then)`. New speaker: `PORTRAIT` + `SPEAKER`.
 
 ## The pub (home screen; started 2026-12-29, branch `feature/pub`)
@@ -231,7 +242,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
     phones lose ceiling and tall ones get darkness above.
   - Tap a hero at the table to pick them (`meta.hero`, saved); locked heroes are silhouettes. Tap the picked hero for upgrades and runs. Rack = weapons, mirror = style, both for the picked hero.
     The quest master asks first, then "Descend" starts the run (or opens the pacts once Heat is unlocked). Since 2027-01-01 the door leads to the map instead.
-  - Notice board: News (story, Renown, reset progress), Rules, Cards and monsters. Claude's choice, not decided by Lexi yet.
+  - Notice board: News (story, party, reset progress), Rules, Cards and monsters. Claude's choice, not decided by Lexi yet.
   - The box at the bottom has plain interface text only. Lexi writes what the quest master says.
   - `tools/pub.py` also makes `fire.png` (4 frames), a second frame for everyone standing (one row at the waist drops out: `WAIST`), and the `-mask.png` files. Seated heroes sink 1px in CSS.
   - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips), and since 2026-12-30 for the Rogue too.
@@ -368,7 +379,8 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   Expert bot before the card changes: first clear ~run 4, maxed Heat 0 99%, Heat 8 74–89%, Heat 16 7–27%.
   Starved still measures as ~free (the bots skip most cards).
 - Each class has one weapon style (Knight swords, Rogue daggers, Mage staves), 12 weapons = 3 lines × 4 forms.
-  Classes unlock by beating the game in different settings.
+  **The Rogue and The Mage are locked until the amulet is won once; then both join at the same time** (Lexi, 2027-01-01). Renown is gone: it only unlocked heroes. `unlocked` in `src/state.js` looks at `meta.clears`.
+  Old saves without a win lose access to them until then, but keep their levels and Embers.
 - More dungeons are planned beyond the current four floors. Balance targets are tuned against the four floors
   that exist; re-run the sims and re-check every target whenever a dungeon is added.
 - Floor rules: Floor 2 Rising Tide (+1 enemy attack from turn 4), Floor 3 Falling Stone.
