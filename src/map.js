@@ -10,7 +10,7 @@ function goPlace(id){
   if(p.kind==='pub'){S.screen='home';S.ask=S.more=S.locked=0;S.cast=null;S.pubX=null;}
   else if(p.kind==='smithy')S.screen='smithy';
   else S.place=id;
-  render();
+  render();if(S.screen==='smithy'&&sceneDue('godfrey',picked()))talk('godfrey');
 }
 function mapBox(){
   const p=PLACES.find(x=>x.id===S.place),k=picked(),back='<button class="btn ghost" data-act="go:pub">Back to the pub</button>';

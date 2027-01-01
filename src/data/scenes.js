@@ -1,18 +1,47 @@
-/* Story scenes, written by Lexi. Each line: who speaks, what they say, and the face if it isn't the normal one. Change words here; nothing else needs to change. */
+/* Story scenes, written by Lexi. Each line: who speaks, what they say, the face if it isn't the normal one, and a cue if something happens on stage as it starts.
+   {cue,ms} on its own is a moment without words. Cues: CUES in src/dialogue.js. {class} becomes knight, rogue or mage. Change words here; nothing else needs to change. */
 "use strict";
 const PORTRAIT={bg:'art/portraits/background.png',miku:'art/portraits/knight.png','miku-gross':'art/portraits/knight-gross.png','miku-yell':'art/portraits/knight-yell.png','miku-smug':'art/portraits/knight-smug.png',
   keys:'art/portraits/key-master.png','keys-yell':'art/portraits/key-master-yell.png','keys-defeat':'art/portraits/key-master-defeat.png',
   ratthew:'art/portraits/ratthew.png','ratthew-yell':'art/portraits/ratthew-yell.png','ratthew-defeat':'art/portraits/ratthew-defeat.png',
   choir:'art/portraits/choirmaster.png','choir-yell':'art/portraits/choirmaster-yell.png','choir-defeat':'art/portraits/choirmaster-defeat.png',
   /* stand-ins cut from the fight art, until Lexi draws these portraits */
-  minions:'art/portraits/rat-minions.png',saint:'art/portraits/drowned-saint.png',saint2:'art/portraits/saint-unveiled.png'};
+  minions:'art/portraits/rat-minions.png',saint:'art/portraits/drowned-saint.png',saint2:'art/portraits/saint-unveiled.png',dryad:'art/portraits/dryad.png',shaman:'art/portraits/ruin-shaman.png',
+  rattrick:'art/portraits/rattrick.png',king:'art/portraits/fairy-king.png',master:'art/portraits/quest-master.png',godfrey:'art/portraits/godfrey.png'};
+/* Pictures that only appear in scenes: tools/story_art.py */
+const STORY={loser:'art/story/loser.png',poof:'art/story/poof.png',amulet:'art/story/amulet.png',hold:'art/story/king-amulet.png'};
 /* side = where the portrait stands, so two speakers look at each other. */
 const SPEAKER={miku:{n:'Miku',side:'left'},keys:{n:'Keeper of the Keys',side:'right'},ratthew:{n:'Ratthew',side:'right'},minions:{n:'Rat Minions',side:'right'},
-  choir:{n:'The Choirmaster',side:'right'},saint:{n:'The Drowned Saint',side:'right'},saint2:{n:'The Saint Unveiled',side:'right'}};
+  choir:{n:'The Choirmaster',side:'right'},saint:{n:'The Drowned Saint',side:'right'},saint2:{n:'The Saint Unveiled',side:'right'},
+  dryad:{n:'The Dryad',side:'right'},shaman:{n:'The Ruin Shaman',side:'right'},rattrick:{n:'Rattrick',side:'right'},king:{n:'The Fairy King',side:'right'},master:{n:'Quest Master',side:'right'},godfrey:{n:'Godfrey',side:'right'}};
 /* Which scene belongs to which monster: before the fight, at half its health, after its defeat. saint2 is the Saint's second phase. */
 const FIGHT_SCENES={warden:{start:'keyholder',end:'keyholderEnd'},gate:{start:'ratthew',half:'ratthewHalf',end:'ratthewEnd'},
-  choir:{start:'choirmaster',end:'choirmasterEnd'},saint:{start:'saint'},saint2:{start:'unveiled',end:'unveiledEnd'}};
+  choir:{start:'choirmaster',end:'choirmasterEnd'},saint:{start:'saint'},saint2:{start:'unveiled',end:'unveiledEnd'},
+  golem:{start:'dryad',end:'dryadEnd'},shaman:{start:'shaman',end:'shamanEnd'},king:{start:'king',end:'kingEnd'}};
+/* The first fight on a floor. */
+const FLOOR_SCENES={2:'floor2',3:'floor3',4:'fae'};
 const SCENES={
+  /* in the pub: the first talk with the quest master, or the first time she heads for the door */
+  quest:[
+    ['master',"Miku, I just posted a new quest on the board."],
+    ['miku',"Ooh, spill the tea, sis.","smug"],
+    ['master',"I told you to stop that."],
+    ['master',"The Duke had some amulet stolen."],
+    ['miku',"That seems boring...","gross"],
+    ['master',"Well, apparently it has magical significance. They tracked something to the old undercroft."],
+    ['miku',"Really?"],
+    ['master',"Just do me a favor and take this seal. It's dangerous down there."],
+    ['miku',"What's this?"],
+    ['master',"If you're close to death, it teleports you back here so the healer can take care of you."],
+    ['miku',"Thanks dog, that's handy!","smug"]],
+  /* the first visit to the smithy */
+  godfrey:[
+    ['miku',"Howdy, Godfrey!","smug"],
+    ['godfrey',"How fares it, {class}?"],
+    ['miku',"Oh just dandy.","smug"],
+    ['godfrey',"Listen, it's time to fix the piece of junk. Bring me 10 embers. I'll fix it into a proper weapon."],
+    ['miku',"Really? Only 10 embers?"],
+    ['godfrey',"A {class} needs a proper sword."]],
   /* the first chamber of the dungeon, always against a Rat Vagrant */
   delving:[
     ['miku',"Uhg it's so gross down here....","gross"],
@@ -80,7 +109,7 @@ const SCENES={
     ['miku',"Well that doesn't seem too saintly."]],
   saint:[
     ['saint',"Leave now. You can't be here."],
-    ['miku',"Fuck off, you can't tell me what to do. Do you have a recently acquired amulet?","yell"],
+    ['miku',"Fuck off, you can't tell me what to do.","yell"],
     ['saint',"No profanity in the church. YOU. MUST. LEAVE."],
     ['miku',"I ain't leaving without the amulet, so fork it over.","smug"]],
   /* when she rises again */
@@ -95,5 +124,60 @@ const SCENES={
     ['miku',"Fine. Now where is the amulet?"],
     ['saint2',"I saw another rat with it."],
     ['miku',"Not Ratthew?","gross"],
-    ['saint2',"Not Ratthew."]]
+    ['saint2',"Not Ratthew."],
+    ['miku',"Not Ratthew..."]],
+  /* the first fight on Floor 3 */
+  floor3:[
+    ['miku',"Where am I now?"],
+    ['miku',"A city under the city?"]],
+  dryad:[
+    ['dryad',"Go no further, {class}."],
+    ['miku',"Dryads still exist?"],
+    ['dryad',"Yes, and you of the upper world are not welcome."],
+    ['miku',"Listen, all I need is an amulet."],
+    ['miku',"I think a rat took it? Or maybe a fairy?"],
+    ['dryad',"Fae business is not mine, {class}."],
+    ['dryad',"I suppose we battle then. I will not show restraint."],
+    ['miku',"I can respect that.","smug"]],
+  dryadEnd:[
+    ['miku',"...You were tougher than any I've met. May our paths never cross again."],
+    ['dryad',"Finish it."],
+    ['miku',"I'm only looking for an amulet."],
+    ['miku',"Goodbye, dryad."]],
+  shaman:[
+    ['shaman',"Impressive you have made it this far."],
+    ['shaman',"Few humans have since decades past."],
+    ['miku',"You look pretty human to me."],
+    ['shaman',"In appearance, yes."],
+    ['shaman',"But I gave that spirit up long ago."],
+    ['miku',"Listen. I just want to get the amulet."],
+    ['miku',"We don't have to fight."],
+    ['shaman',"A human that doesn't want to fight? Yet it is you in our house with a sword."],
+    ['miku',"..."]],
+  shamanEnd:[
+    ['shaman',"All is temporary."],
+    ['miku',"Can you not speak in riddles?","gross"],
+    ['shaman',"Continue through the door. One day you will understand."],
+    ['miku',"Brier protect you, shaman."]],
+  /* the first fight on Floor 4: Rattrick stands there as a shadow, shows himself, and leaves her with fireworks that spell LOSER */
+  fae:[
+    ['miku',"The realm of the fairies.","","shadow"],
+    ['miku',"What the fuck...","gross"],
+    ['miku',"Is that a...","gross"],
+    ['rattrick',"It is I, Rattrick!","","reveal"],
+    ['miku',"Give me the amulet.","yell"],
+    ['rattrick',"Suck my nuts!"],
+    {cue:'loser',ms:3200}],
+  king:[
+    ['king',"It's been a long time since I've had a human in my woods."],
+    ['king',"Over a decade?"],
+    ['miku',"The amulet. Give it to me."],
+    ['king',"This?","","hold"],
+    ['king',"You defeated them all. I will not underestimate you."],
+    ['miku',"..."]],
+  kingEnd:[
+    ['king',"Well deserved."],
+    {cue:'toss',ms:1100},
+    ['miku',"THE AMULET THANK FUCK!","yell"],
+    ['king',"See you next time, {class}."]]
 };

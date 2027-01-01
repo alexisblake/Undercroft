@@ -190,7 +190,7 @@ async def main():
 
         print('The map')
         got = await pg.evaluate("""()=>{const out={},keep=JSON.stringify(meta),tap=q=>document.querySelector(q).click(),txt=()=>document.querySelector('.pubbox').textContent;
-          meta=freshMeta();S.screen='home';S.cast=null;S.ask=0;render();tap('[data-act="leave"]');S.leaving();out.open=S.screen==='map'&&S.place==='undercroft'&&txt().includes('The Underbelly')&&txt().includes('Amulets won: 0')&&!txt().includes('Heat');
+          meta=freshMeta();meta.scenes={quest:1,godfrey:1,delving:1};S.screen='home';S.cast=null;S.ask=0;render();tap('[data-act="leave"]');S.leaving();out.open=S.screen==='map'&&S.place==='undercroft'&&txt().includes('The Underbelly')&&txt().includes('Amulets won: 0')&&!txt().includes('Heat');
           const shut=[...document.querySelectorAll('.pin')].filter(b=>b.getAttribute('aria-label')==='Locked place');out.locked=[shut.length,document.querySelectorAll('.mapv .tag').length];
           shut[0].click();out.shut=txt().includes('not open yet')&&!document.querySelector('[data-act^="start:"]');tap('[data-act="go:undercroft"]');
           tap('[data-act="go:smithy"]');out.smithy=S.screen==='smithy'&&!!document.querySelector('.who.smith');tap('.spot[data-act="smith:runaway"]');out.list=S.screen==='smith'&&S.wh==='runaway';tap('[data-act="smithy"]');out.list=out.list&&S.screen==='smithy';tap('[data-act="map"]');out.back=S.screen==='map';tap('.pin[data-act="go:pub"]');out.pub=S.screen==='home'&&S.cast.runaway.x===HEARTH[0];
@@ -294,26 +294,37 @@ async def main():
 
         print('Story scenes')
         await pg.evaluate("()=>{meta.scenes={};S.screen='home';render()}")
-        await pg.click('[data-act="ask:master"]'); await pg.click('[data-act="start:runaway"]')
-        await pg.wait_for_function("S.screen==='fight'", timeout=8000)   # she walks to the door first
         say = "()=>{const b=document.querySelector('.tbox.talk');return b&&b.getAttribute('aria-label')}"
         async def scene():
             got = []
             while (await pg.evaluate("()=>!!S.dlg")) and len(got) < 20:
+                if await pg.evaluate("()=>!Array.isArray(SCENES[S.dlg.id][S.dlg.i])"): await pg.click('.tbox.talk'); continue   # a moment without words: one tap skips it
                 got.append(await pg.evaluate(say))
                 await pg.click('.tbox.talk')   # the first tap finishes the line
                 if not await pg.evaluate("()=>document.querySelector('.tbox.talk').classList.contains('done')"): got.append('NOT FINISHED')
                 await pg.click('.tbox.talk')
             return got
+        want = await pg.evaluate("()=>Object.fromEntries(Object.keys(SCENES).map(k=>[k,SCENES[k].filter(Array.isArray).map(([w,x])=>SPEAKER[w].n+': '+x.replace('{class}','knight'))]))")
+        # the quest master speaks first: when she talks to him, or when she heads for the door
+        await pg.click('[data-act="ask:master"]'); q1 = await scene()
+        offer = await pg.evaluate("()=>[S.screen,S.ask,!!document.querySelector('[data-act=\"start:runaway\"]'),!!document.querySelector('.pubskip')]")
+        await pg.evaluate("()=>{meta.scenes={};document.querySelector('[data-act=leave]').click()}"); q2 = await scene()
+        await pg.wait_for_function("S.screen==='map'", timeout=8000)
+        check(q1 == q2 == want['quest'] and offer == ['home', 'master', True, False], f'the quest master explains the quest once, by talk or at the door {len(q1)} {len(q2)} {offer}')
+        await pg.click('[data-act="go:smithy"]'); g1 = await scene()
+        again = await pg.evaluate("()=>{openMap();goPlace('smithy');return [S.screen,!!S.dlg]}")
+        check(g1 == want['godfrey'] and 'Godfrey: How fares it, knight?' in g1 and again == ['smithy', False], f'Godfrey greets her on the first visit only {len(g1)} {again}')
+        await pg.evaluate("()=>{meta.scenes={quest:1,godfrey:1};S.screen='home';S.ask=0;render()}")
+        await pg.click('[data-act="ask:master"]'); await pg.click('[data-act="start:runaway"]')
+        await pg.wait_for_function("S.screen==='fight'", timeout=8000)   # she walks to the door first
         foe = await pg.evaluate("()=>run.fight.m.id"); one = await scene()
-        want = await pg.evaluate("()=>Object.fromEntries(Object.keys(SCENES).map(k=>[k,SCENES[k].map(([w,x])=>SPEAKER[w].n+': '+x)]))")
-        faces = await pg.evaluate('''async()=>{const bad=[],seen=[];for(const k in SCENES)for(const [w,x,f] of SCENES[k])if(f){seen.push(f);if(!PORTRAIT[w+'-'+f])bad.push(w+'-'+f);}
+        faces = await pg.evaluate('''async()=>{const bad=[],seen=[];for(const k in SCENES)for(const [w,x,f] of SCENES[k].filter(Array.isArray))if(f){seen.push(f);if(!PORTRAIT[w+'-'+f])bad.push(w+'-'+f);}
           for(const k in PORTRAIT){const im=new Image();im.src=PORTRAIT[k];await im.decode().catch(()=>{});if(im.naturalWidth!==96||im.naturalHeight!==96)bad.push(k);}
           const keep=S.dlg;S.dlg={id:'delving',i:1,shown:0};const yell=talkLine().face===PORTRAIT['miku-yell'];S.dlg.i=3;const calm=talkLine().face===PORTRAIT.miku;S.dlg=keep;return [seen.length,bad,yell,calm]}''')
         check(faces[0] >= 6 and not faces[1] and faces[2] and faces[3], f'every line shows its own face {faces}')
         check(foe == 'rats' and one == want['delving'], f'the first dungeon scene plays, against a rat {foe} {len(one)}')
         ready = await pg.evaluate("()=>[!!document.querySelector('[data-act=end]'),document.body.classList.contains('talking'),run.fight.hand.length,JSON.parse(localStorage.getItem(SAVE_KEY)).scenes]")
-        check(ready == [True, False, 4, {'delving': 1}], f'then the fight starts, and the scene is remembered {ready}')
+        check(ready == [True, False, 4, {'quest': 1, 'godfrey': 1, 'delving': 1}], f'then the fight starts, and the scene is remembered {ready}')
         await pg.evaluate("()=>{enter({kind:'fight',mon:'warden'})}"); two = await scene()
         # names are measured in the game's own lettering; the stand-in font is far wider, so wait for the real one
         font = await pg.evaluate("""async()=>{await Promise.race([document.fonts.load('17px "Jersey 15"').catch(()=>{}),new Promise(r=>setTimeout(r,15000))]);return [...document.fonts].some(f=>f.family.includes('Jersey')&&f.status==='loaded')}""")
@@ -353,6 +364,36 @@ async def main():
         await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); s3 = await scene()
         floor = await pg.evaluate("()=>[run.layer,S.screen]")
         check([s1, s2, s3] == [want['saint'], want['unveiled'], want['unveiledEnd']] and risen == 'saint2' and floor == [3, 'doors'], f'the Saint talks before her fight, unveiled, and after her defeat {len(s1)} {len(s2)} {len(s3)} {risen} {floor}')
+        # Floors 3 and 4
+        cue = "()=>{const a=document.querySelector('.arena');return [a.dataset.cue||'',!!a.querySelector('.guest'),!!a.querySelector('.guest.dark'),!!a.querySelector('.loser'),!!a.querySelector('.amulet')]}"
+        async def upto(i):            # tap on to line i
+            for _ in range(40):
+                if await pg.evaluate(f"()=>!S.dlg||S.dlg.i>={i}"): break
+                await pg.click('.tbox.talk')
+            return await pg.evaluate(cue)
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'rubble'})}"); t1 = await scene()
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'golem'})}"); t2 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); t3 = await scene()
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'shaman'});run.chamber=PLAN.length}"); t4 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); t5 = await scene()
+        down = await pg.evaluate("()=>[run.layer,S.screen]")
+        check([t1, t2, t3, t4, t5] == [want[k] for k in ['floor3', 'dryad', 'dryadEnd', 'shaman', 'shamanEnd']] and down == [4, 'doors'], f'Floor 3, The Dryad and the Ruin Shaman talk {[len(t) for t in [t1, t2, t3, t4, t5]]} {down}')
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'bloom'})}"); none = await pg.evaluate("()=>!!S.dlg")
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'pixies'})}")
+        c = [await upto(i) for i in [0, 3, 6]]
+        await pg.evaluate("()=>render()"); redraw = await pg.evaluate(cue)
+        await pg.wait_for_function("()=>!S.dlg", timeout=6000); c.append(await pg.evaluate(cue))       # goes on without a tap
+        check(not none and c == [['shadow', True, True, False, False], ['reveal', True, False, False, False], ['loser', True, False, True, False], ['', False, False, False, False]] and redraw == c[2],
+              f'Rattrick is a shadow, shows himself, and leaves with fireworks {none} {c} {redraw}')
+        await pg.evaluate("()=>{delete meta.scenes.fae;enter({kind:'fight',mon:'pixies'})}"); k0 = await scene()
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'king'});run.chamber=PLAN.length}"); held2 = await upto(3)
+        await pg.evaluate("()=>{endTalk();delete meta.scenes.king;enter({kind:'fight',mon:'king'});run.chamber=PLAN.length}"); k1 = await scene()
+        await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); thrown = await upto(1)
+        await pg.wait_for_function("()=>S.dlg&&S.dlg.i===2", timeout=3000)
+        await pg.evaluate("()=>{S.dlg.i=0;S.dlg.shown=0;drawTalk()}"); k2 = await scene()
+        won = await pg.evaluate("()=>[S.screen,run.amulet]")
+        check([k0, k1, k2] == [want['fae'], want['king'], want['kingEnd']] and held2[:2] == ['hold', True] and thrown[0] == 'toss' and thrown[4] and won == ['end', 1], f'The Fairy King shows the amulet, and throws it to her when he loses {len(k0)} {len(k1)} {len(k2)} {held2} {thrown} {won}')
+        await pg.evaluate("()=>{startRun('runaway');if(S.dlg)endTalk()}")
         # a halfway scene also comes when Burn does it at the end of a turn
         await pg.evaluate("()=>{delete meta.scenes.ratthewHalf;enter({kind:'fight',mon:'gate'});const f=run.fight;run.hp=run.max;f.m.hp=f.m.max/2+1;f.m.burn=3;endTurn()}")
         await pg.wait_for_function(talks, timeout=5000); check(await scene() == want['ratthewHalf'], 'the halfway speech also comes when Burn brings him there')
@@ -360,7 +401,8 @@ async def main():
             long = []
             for w in [360, 390]:
                 await pg.set_viewport_size({'width': w, 'height': 640})
-                long += await pg.evaluate("()=>{const bad=[];for(const k in SCENES)SCENES[k].forEach((l,i)=>{S.dlg={id:k,i,shown:0};drawTalk();const b=document.querySelector('.tbox.talk').getBoundingClientRect(),t=document.querySelector('.talk .say>span').getBoundingClientRect();if(t.bottom>b.bottom-4)bad.push(innerWidth+' '+l[1]);});stopTalk();render();return bad}")
+                long += await pg.evaluate("()=>{const bad=[];for(const k in SCENES)SCENES[k].forEach((l,i)=>{if(!Array.isArray(l))return;S.dlg={id:k,i,shown:0};drawTalk();const b=document.querySelector('.tbox.talk').getBoundingClientRect(),t=document.querySelector('.talk .say>span').getBoundingClientRect();if(t.bottom>b.bottom-4)bad.push(innerWidth+' '+l[1]);});stopTalk();render();return bad}")
+                long += await pg.evaluate("()=>{const bad=[];for(const [at,k] of [['home','quest'],['smithy','godfrey']]){S.screen=at;S.cast=null;render();SCENES[k].forEach((l,i)=>{S.dlg={id:k,i,shown:0};drawTalk();const b=document.querySelector('.tbox.talk').getBoundingClientRect(),t=document.querySelector('.talk .say>span').getBoundingClientRect();if(t.bottom>b.bottom-4)bad.push(at+innerWidth+' '+l[1]);});stopTalk();}S.screen='fight';render();return bad}")
             await pg.set_viewport_size({'width': 390, 'height': 760})
             check(not long, f'every line fits the dialogue box {long}')
         quiet = await pg.evaluate("()=>{const o=[];startRun('runaway');o.push(!!S.dlg);enter({kind:'fight',mon:'warden'});o.push(!!S.dlg);meta.scenes={};startRun('cutpurse');o.push(!!S.dlg);startRun('runaway');o.push(!!S.dlg);document.querySelector('[data-act=tskip]').click();o.push(!!S.dlg,!!meta.scenes.delving);return o}")

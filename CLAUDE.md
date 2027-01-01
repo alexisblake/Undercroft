@@ -195,7 +195,15 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
     brows change, because PixelLab shaved a bald patch around his mouth. It also punches holes in his red hood, so never use its picture outside the face.
   - **The Choirmaster's portrait is final** (Lexi, 2026-12-31, branch `art/choirmaster-portrait`; 3 generations, plus 1 each for her `yell` and `defeat` faces). Both brows are angry (Lexi). The diamonds on her
     cheeks are dark teal fish scales (Claude's reading of the sketch). The first 96px redraw made her sad: draw brows and small marks clearly into the picture before the redraw, and name the mood in the prompt.
-  - **Portraits of the Rat Minions and both Saints are stand-ins**: 96x96 cut straight from the 256 stills, no generations. Replace the files in `art/portraits/` when Lexi has drawn them.
+  - **Portraits of the Rat Minions and both Saints are stand-ins** (so are six later ones, see below): 96x96 cut straight from the 256 stills, no generations. Replace the files in `art/portraits/` when Lexi has drawn them.
+- **Floors 3 and 4, the quest master and Godfrey are written and in the game** (2026-12-31, branch `feature/dialogue-floors-3-4`, 1 generation). Every boss and miniboss now talks, except Rattrick at his own fight and after it (Lexi hasn't written those).
+  - `quest`: the first talk with the quest master, or the first time she heads for the door, so nobody misses it. `godfrey`: first visit to the smithy. Both play in the pub's own box (Skip sits above it); `sceneDue(id, picked())` outside the dungeon.
+  - `{class}` in a line becomes knight, rogue or mage.
+  - **Cues**: a fourth item in a line (`"shadow"`), or `{cue,ms}` alone for a moment without words, changes the scenery: `CUES` in `src/dialogue.js`. Rattrick stands in the monster's place as a shadow, shows himself, and leaves
+    with fireworks that spell LOSER (first fight of Floor 4). The Fairy King holds up the amulet, and throws it to her when he has lost.
+  - `python3 tools/story_art.py` draws fireworks, puff, amulet and the stand-in portraits. Only the king's raised arm is from PixelLab (`floor4/fairy-king-amulet.png`). The amulet (gold, teal stone) is Claude's design, not confirmed.
+  - **Six more stand-in portraits**, cut from the finished art: The Dryad, Ruin Shaman, Rattrick, Fairy King, quest master, Godfrey. Lexi draws the real ones.
+  - Only spelling and capitals were corrected (Dryad, "all I need", "Goodbye"). Claude picked Miku's faces. Lexi's script calls the final boss the Fae Prince; he is still The Fairy King in the game until she decides.
 - New scene: add it to `SCENES`. For a monster's fight, name it in `FIGHT_SCENES` (start, half, end), nothing else needed; anywhere else use `if(sceneDue(id))talk(id,then)`. New speaker: `PORTRAIT` + `SPEAKER`.
 
 ## The pub (home screen; started 2026-12-29, branch `feature/pub`)
@@ -477,7 +485,7 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
 
 ## Open threads
 - No hero has ultimate rows now; ultimates play attack or guard. Rogue Brier weapon idea: thorns deal damage before the enemy attacks.
-- Two kings (Rat King, Fairy King on Floor 4): consider renaming one.
+- Two kings (Rat King, Fairy King on Floor 4): consider renaming one. Lexi wrote "Fae Prince" in her Floor 4 scenes (2026-12-31): asked whether that is his new name.
 - Balance with the Ember bank (2026-12-31): halfway is a little low for the broadsword (~26%) and the rapier (~25%), target 30–50%.
   Heat 16 is ~0% for the casual bot (target 5–10%). Rogue and Mage not re-checked since the pass.
 - Hosting: Netlify (`netlify.toml`, production = main, previews per PR). Previews confirmed working

@@ -54,6 +54,17 @@ main:not(:has(.arena)) .tbox{height:auto;min-height:116px;margin:12px 0}
 .talk .more{position:absolute;right:6px;bottom:4px;border:6px solid transparent;border-top-color:var(--gold);border-bottom:0;visibility:hidden}
 .talk.right .more{right:112px}.talk.done .more{visibility:visible;animation:bob 1s steps(2) infinite}
 .talking .hand{filter:brightness(.4)}.talking .hand,.talking .bubble{pointer-events:none}.talking .bubble{visibility:hidden}
+/* On stage during a scene (CUES in src/dialogue.js). */
+.arena.staged .fig.foe:not(.guest),.arena.staged .minion,.arena.alone .plate.foe{display:none}
+.guest .figin{transition:filter .5s steps(5)}.guest.dark .figin{filter:brightness(0) drop-shadow(0 0 1px #A684E8) drop-shadow(0 0 2px #6A4CB0)}
+.guest.leaves .figin,.guest.leaves .shadow{animation:gone .1s .75s forwards}@keyframes gone{to{visibility:hidden}}
+.poof{position:absolute;left:50%;bottom:0;width:128px;height:128px;margin-left:-64px;background-size:1024px 128px;image-rendering:pixelated;visibility:hidden;animation:poof .72s .6s steps(8) 1}@keyframes poof{from{visibility:visible;background-position-x:0}to{visibility:visible;background-position-x:-1024px}}
+.loser{position:absolute;z-index:3;left:50%;top:44px;width:320px;height:130px;margin-left:-160px;background-size:7680px 130px;image-rendering:pixelated;animation:loser 2.4s .7s steps(24) both}@keyframes loser{to{background-position-x:-7680px}}
+.amulet{position:absolute;z-index:3;width:20px;height:28px;left:calc(5% + 46px);bottom:138px;image-rendering:pixelated;animation:tossx .8s linear,tossy .8s linear}
+@keyframes tossx{from{left:calc(95% - 110px)}}@keyframes tossy{0%{bottom:50px}30%{bottom:130px}60%{bottom:168px}80%{bottom:166px}100%{bottom:138px}}
+.pubskip{position:absolute;z-index:3;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 126px)}
+.talking .pub .slide,.talking .pub .hint{display:none}
+@media (prefers-reduced-motion:reduce){.loser{animation:none;background-position-x:-4480px}.poof,.amulet{animation:none}.guest .figin{transition:none}}
 @media (prefers-reduced-motion:reduce){.talk.shout .face,.talk.done .more{animation:none}}
 
 /* ---------- Cards: 104x176 pictures with text on top ---------- */
@@ -273,6 +284,7 @@ button.box[disabled]{opacity:.5;cursor:default}
 .pub .slide.l::after{border-right-color:var(--gold);border-left:0}.pub .slide.r::after{border-left-color:var(--gold);border-right:0}
 .pub.atl .slide.l,.pub.atr .slide.r{display:none}
 .pub .pubbox{position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:calc(100% - 12px);max-width:560px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);height:112px!important;min-height:0!important;margin:0!important}
+.pub .pubbox.talk{height:116px!important}.pub .pubbox.talk .say b{font-size:20px}
 .pub .pubbox .lines div{color:var(--ink)}.pub .pubbox .lines div.muted{color:var(--muted)}
 .pub .pubbox .line{display:flex;justify-content:space-between;gap:8px}.pub .pubbox b{font-size:21px}
 .pub .pubbox .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

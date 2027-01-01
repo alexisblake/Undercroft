@@ -56,7 +56,7 @@ function enter(door){
   if(run.chamber===1&&LAYERS[run.layer].rule)log(LAYERS[run.layer].rule);
   if(m.duel)log('The Fairy King accepts your challenge. A duel for the Duke\u2019s amulet!');
   startTurn();S.screen='fight';render();
-  const sc=fightScene(id,'start')||(run.layer===2&&sceneDue('floor2')?'floor2':'');if(sc)talk(sc);
+  const fl=FLOOR_SCENES[run.layer],sc=fightScene(id,'start')||(fl&&id!=='bloom'&&sceneDue(fl)?fl:'');if(sc)talk(sc);      // not against Rattrick himself: he is the one who talks
 }
 function drawN(n){
   const f=run.fight;
