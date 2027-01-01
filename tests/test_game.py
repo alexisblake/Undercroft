@@ -378,13 +378,19 @@ async def main():
         await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); t5 = await scene()
         down = await pg.evaluate("()=>[run.layer,S.screen]")
         check([t1, t2, t3, t4, t5] == [want[k] for k in ['floor3', 'dryad', 'dryadEnd', 'shaman', 'shamanEnd']] and down == [4, 'doors'], f'Floor 3, The Dryad and the Ruin Shaman talk {[len(t) for t in [t1, t2, t3, t4, t5]]} {down}')
-        await pg.evaluate("()=>{enter({kind:'fight',mon:'bloom'})}"); none = await pg.evaluate("()=>!!S.dlg")
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'bloom'})}"); b1 = await scene(); none = await pg.evaluate("()=>!!S.dlg||!!meta.scenes.fae")
         await pg.evaluate("()=>{enter({kind:'fight',mon:'pixies'})}")
         c = [await upto(i) for i in [0, 3, 6]]
         await pg.evaluate("()=>render()"); redraw = await pg.evaluate(cue)
         await pg.wait_for_function("()=>!S.dlg", timeout=6000); c.append(await pg.evaluate(cue))       # goes on without a tap
         check(not none and c == [['shadow', True, True, False, False], ['reveal', True, False, False, False], ['loser', True, False, True, False], ['', False, False, False, False]] and redraw == c[2],
               f'Rattrick is a shadow, shows himself, and leaves with fireworks {none} {c} {redraw}')
+        await pg.evaluate("()=>{enter({kind:'fight',mon:'bloom'})}"); await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000)
+        lies = await pg.evaluate("()=>!!document.querySelector('.fig.foe .anim-dead')"); up = await upto(4)
+        await pg.wait_for_function("()=>S.dlg&&S.dlg.i===5", timeout=6000)
+        gone = await pg.evaluate("()=>getComputedStyle(document.querySelector('.fig.foe .figin')).visibility")
+        await pg.evaluate("()=>{S.dlg.i=0;S.dlg.shown=0;drawTalk()}"); b2 = await scene(); after = await pg.evaluate("()=>S.screen")
+        check([b1, b2] == [want['rattrick'], want['rattrickEnd']] and lies and up[0] == 'again' and up[3] and gone == 'hidden' and after == 'reward', f'Rattrick talks before his fight, and vanishes from the ground after it {len(b1)} {len(b2)} {lies} {up} {gone} {after}')
         await pg.evaluate("()=>{delete meta.scenes.fae;enter({kind:'fight',mon:'pixies'})}"); k0 = await scene()
         await pg.evaluate("()=>{enter({kind:'fight',mon:'king'});run.chamber=PLAN.length}"); held2 = await upto(3)
         await pg.evaluate("()=>{endTalk();delete meta.scenes.king;enter({kind:'fight',mon:'king'});run.chamber=PLAN.length}"); k1 = await scene()
@@ -392,7 +398,7 @@ async def main():
         await pg.wait_for_function("()=>S.dlg&&S.dlg.i===2", timeout=3000)
         await pg.evaluate("()=>{S.dlg.i=0;S.dlg.shown=0;drawTalk()}"); k2 = await scene()
         won = await pg.evaluate("()=>[S.screen,run.amulet]")
-        check([k0, k1, k2] == [want['fae'], want['king'], want['kingEnd']] and held2[:2] == ['hold', True] and thrown[0] == 'toss' and thrown[4] and won == ['end', 1], f'The Fairy King shows the amulet, and throws it to her when he loses {len(k0)} {len(k1)} {len(k2)} {held2} {thrown} {won}')
+        check([k0, k1, k2] == [want['fae'], want['king'], want['kingEnd']] and held2[:2] == ['hold', True] and thrown[0] == 'toss' and thrown[4] and won == ['end', 1], f'The Fae Prince shows the amulet, and throws it to her when he loses {len(k0)} {len(k1)} {len(k2)} {held2} {thrown} {won}')
         await pg.evaluate("()=>{startRun('runaway');if(S.dlg)endTalk()}")
         # a halfway scene also comes when Burn does it at the end of a turn
         await pg.evaluate("()=>{delete meta.scenes.ratthewHalf;enter({kind:'fight',mon:'gate'});const f=run.fight;run.hp=run.max;f.m.hp=f.m.max/2+1;f.m.burn=3;endTurn()}")

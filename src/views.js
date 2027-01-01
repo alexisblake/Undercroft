@@ -171,7 +171,7 @@ const bankLine=k=>`<p class="bank">${emb(hs(k).bank)} Embers in the bank</p>`;
 function endV(){
   const h=hs(run.hero);
   return `<div class="box row" style="gap:14px"><div class="hero" style="display:block">${(ART[run.hero].anims?stripHTML(run.hero,'','width:120px',run.won?'win':'dead'):(run.won?portrait(run.hero):px('i_skull'))).replace('<img ','<img style="width:64px;height:64px" ')}</div><div style="flex:1"><h2>${run.amulet?'The amulet is yours':run.won?(MON[pool().B[0]].n)+' falls':'Fallen in '+(LAYERS[run.layer].n)+', chamber '+run.chamber}</h2>
-  <p>${run.amulet?'The Fairy King bows and yields the Duke\u2019s amulet. You climb back up through ruin, sewer, and underbelly into daylight. The town will talk about this for years.':run.won?'The way down is open now. Next time, keep going.':'The deep keeps what it takes. You keep what you learned.'}</p></div></div>
+  <p>${run.amulet?'The Fae Prince bows and yields the Duke\u2019s amulet. You climb back up through ruin, sewer, and underbelly into daylight. The town will talk about this for years.':run.won?'The way down is open now. Next time, keep going.':'The deep keeps what it takes. You keep what you learned.'}</p></div></div>
   ${run.opened?`<p class="unlock"><b>${run.opened} has opened.</b> From now on, when this boss falls, the run keeps descending.</p>`:''}
   <p style="margin-top:14px"><b>${heroName(run.hero)} banks ${run.banked} Embers.</b>${run.spent?` (${run.spent} spent in shops.)`:''}${run.ultLeft?` Unused Ultimates converted: +${run.ultLeft*5} Embers.`:''}</p>
   ${heatLine()}<div class="box" style="margin-top:12px">${bankLine(run.hero)}<p class="muted">Train with the quest master in the pub, or have Godfrey improve a weapon at his smithy.</p></div>

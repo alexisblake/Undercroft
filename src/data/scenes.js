@@ -13,11 +13,11 @@ const STORY={loser:'art/story/loser.png',poof:'art/story/poof.png',amulet:'art/s
 /* side = where the portrait stands, so two speakers look at each other. */
 const SPEAKER={miku:{n:'Miku',side:'left'},keys:{n:'Keeper of the Keys',side:'right'},ratthew:{n:'Ratthew',side:'right'},minions:{n:'Rat Minions',side:'right'},
   choir:{n:'The Choirmaster',side:'right'},saint:{n:'The Drowned Saint',side:'right'},saint2:{n:'The Saint Unveiled',side:'right'},
-  dryad:{n:'The Dryad',side:'right'},shaman:{n:'The Ruin Shaman',side:'right'},rattrick:{n:'Rattrick',side:'right'},king:{n:'The Fairy King',side:'right'},master:{n:'Quest Master',side:'right'},godfrey:{n:'Godfrey',side:'right'}};
+  dryad:{n:'The Dryad',side:'right'},shaman:{n:'The Ruin Shaman',side:'right'},rattrick:{n:'Rattrick',side:'right'},king:{n:'The Fae Prince',side:'right'},master:{n:'Quest Master',side:'right'},godfrey:{n:'Godfrey',side:'right'}};
 /* Which scene belongs to which monster: before the fight, at half its health, after its defeat. saint2 is the Saint's second phase. */
 const FIGHT_SCENES={warden:{start:'keyholder',end:'keyholderEnd'},gate:{start:'ratthew',half:'ratthewHalf',end:'ratthewEnd'},
   choir:{start:'choirmaster',end:'choirmasterEnd'},saint:{start:'saint'},saint2:{start:'unveiled',end:'unveiledEnd'},
-  golem:{start:'dryad',end:'dryadEnd'},shaman:{start:'shaman',end:'shamanEnd'},king:{start:'king',end:'kingEnd'}};
+  golem:{start:'dryad',end:'dryadEnd'},shaman:{start:'shaman',end:'shamanEnd'},bloom:{start:'rattrick',end:'rattrickEnd'},king:{start:'king',end:'kingEnd'}};
 /* The first fight on a floor. */
 const FLOOR_SCENES={2:'floor2',3:'floor3',4:'fae'};
 const SCENES={
@@ -168,6 +168,24 @@ const SCENES={
     ['miku',"Give me the amulet.","yell"],
     ['rattrick',"Suck my nuts!"],
     {cue:'loser',ms:3200}],
+  rattrick:[
+    ['rattrick',"You put up a good fight!"],
+    ['miku',"Give. Me. The. Amulet.","yell"],
+    ['rattrick',"I don't have it!"],
+    ['miku',"What?"],
+    ['rattrick',"I gave it to my sweet, sweet baby boy of a prince."],
+    ['miku',"....What.","gross"],
+    ['rattrick',"He made me a fairy instead of my fugly brother Ratthew!"],
+    ['rattrick',"In exchange, I agreed to steal shit for him!"],
+    ['rattrick',"And kill!"]],
+  /* he lies on the ground; then the fireworks, and he is gone */
+  rattrickEnd:[
+    ['rattrick',"Beaten? Me?"],
+    ['miku',"Along with your brother.","smug"],
+    ['rattrick',"Only temporary."],
+    ['rattrick',"SUCK IT!"],
+    {cue:'again',ms:3200},
+    ['miku',"I fucking hate it here.","gross"]],
   king:[
     ['king',"It's been a long time since I've had a human in my woods."],
     ['king',"Over a decade?"],

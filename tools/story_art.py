@@ -3,7 +3,7 @@
   art/story/loser.png      Rattrick's fireworks spelling LOSER, 24 frames of 320x130
   art/story/poof.png       the puff he disappears in, 8 frames of 128x128
   art/story/amulet.png     the Duke's amulet, 20x28
-  art/story/king-amulet.png  the Fairy King holding it up, 183x171 like his strips
+  art/story/king-amulet.png  the Fae Prince holding it up, 183x171 like his strips
   art/portraits/*.png      stand-in portraits cut from the finished art, 96x96, until Lexi draws them
 """
 import math, os, random, sys

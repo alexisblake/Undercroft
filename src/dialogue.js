@@ -53,15 +53,18 @@ function guest(a,id,art){
   a.querySelector('.fig.foe').insertAdjacentHTML('afterend',`<div class="fig foe guest" style="width:${eanimWidth(id)}px;bottom:calc(6% - ${E.drop||0}px)"><i class="shadow" style="left:${Math.round(E.pad+(E.w-E.pad)*.12)}px;bottom:${E.feet-4}px"></i><div class="figin">${art||eanimHTML(id,'idle')}</div></div>`);
   return a.querySelector('.guest');
 }
+function fireworks(a,who){        // he is gone in a puff, and the sky says LOSER
+  a.classList.add('alone');who.classList.add('leaves');who.insertAdjacentHTML('beforeend',`<i class="poof" style="background-image:url(${STORY.poof})"></i>`);
+  a.insertAdjacentHTML('beforeend',`<i class="loser" role="img" aria-label="Fireworks spell LOSER" style="background-image:url(${STORY.loser})"></i>`);
+}
 const CUES={
   shadow(a){a.classList.add('alone');guest(a,'bloom').classList.add('dark');},
   reveal(a){a.classList.add('alone');guest(a,'bloom').classList.remove('dark');},
   loser(a){
-    a.classList.add('alone');const g=guest(a,'bloom');g.querySelector('.figin').innerHTML=eanimHTML('bloom','smash');g.classList.remove('dark');g.classList.add('leaves');
-    g.insertAdjacentHTML('beforeend',`<i class="poof" style="background-image:url(${STORY.poof})"></i>`);
-    a.insertAdjacentHTML('beforeend',`<i class="loser" role="img" aria-label="Fireworks spell LOSER" style="background-image:url(${STORY.loser})"></i>`);
+    a.classList.add('alone');const g=guest(a,'bloom');g.querySelector('.figin').innerHTML=eanimHTML('bloom','smash');g.classList.remove('dark');fireworks(a,g);
   },
-  hold(a){guest(a,'king',`<img src="${STORY.hold}" width="${EANIM.king.w}" height="${EANIM.king.h}" alt="The Fairy King holds up the amulet" style="display:block;image-rendering:pixelated">`);},
+  again(a){fireworks(a,a.querySelector('.fig.foe'));},       // after his defeat: from where he fell
+  hold(a){guest(a,'king',`<img src="${STORY.hold}" width="${EANIM.king.w}" height="${EANIM.king.h}" alt="The Fae Prince holds up the amulet" style="display:block;image-rendering:pixelated">`);},
   toss(a){a.insertAdjacentHTML('beforeend',`<i class="amulet" role="img" aria-label="The Duke\u2019s amulet" style="background-image:url(${STORY.amulet})"></i>`);}
 };
 function setStage(){
