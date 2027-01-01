@@ -39,7 +39,7 @@ Order matters: a file may only use, at load time, things defined in files above 
 - `src/art.js` hero art, recolors, animation timing (`HANIM_MS`), card→animation mapping (`heroAnimFor`)
 - `src/sprites/enemies.js` `EANIM`: every enemy with real art · `src/sprites/legacy-enemies.js` old placeholders
 - `src/data/scenes.js` story text · `src/dialogue.js` plays it in the information box
-- `src/run.js` fight logic and run flow · `src/views.js` screens · `src/pub.js` the pub (home screen) and notice board · `src/map.js` the map, its places in `src/data/places.js` · `src/opening.js` the opening · `src/input.js` clicks and animation hand-offs
+- `src/run.js` fight logic and run flow · `src/views.js` screens · `src/pub.js` the pub (home screen) and notice board · `src/map.js` the map, its places in `src/data/places.js` · `src/smithy.js` Godfrey's smithy · `src/opening.js` the opening · `src/input.js` clicks and animation hand-offs
 - `src/boot.js` loads every art file into memory before the game starts (prevents flicker); then starts the game
 - `css/style.css` all styles, including `@keyframes runN` used by an N-frame strip
 
@@ -224,9 +224,9 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - The box at the bottom has plain interface text only. Lexi writes what the quest master says.
   - `tools/pub.py` also makes `fire.png` (4 frames), a second frame for everyone standing (one row at the waist drops out: `WAIST`), and the `-mask.png` files. Seated heroes sink 1px in CSS.
   - Style colors work in the pub for the Knight and the Mage (`tint` in `src/art.js`, shared with the fight strips), and since 2026-12-30 for the Rogue too.
-- **Godfrey, the smith** (Lexi, 2026-12-31: a burly old man with a beard, white shirt, suspenders, dark pants). Stands between the weapon rack and the notice board (`SMITH` in `src/pub.js`), facing right.
+- **Godfrey, the smith** (Lexi, 2026-12-31: a burly old man with a beard, white shirt, suspenders, dark pants). Faces right.
   Still: `source/people/smith.png`, 2 generations, started from the bald base like the quest master; the take made from the quest master (`smith-other-version.png`) came out slim and realistic.
-  Approved by Lexi 2026-12-31; he breathes in code like the quest master. **Once the map is added he moves out of the pub into his own smithy** (Lexi), a place on the map. The map's first version is drawn in code, and the smithy comes in the same pull request (Lexi, 2026-12-31).
+  Approved by Lexi 2026-12-31; he breathes in code like the quest master. Since 2027-01-01 he stands in his own smithy on the map (Lexi), no longer in the pub.
 - **Walking (started 2026-12-29, branch `feature/pub-walking`)**: Lexi wants the three heroes to get up from the table, sit down and walk around, and the picked hero to go where you tap.
   - Tap the floor (or a bare wall) and she walks there, the view follows until a finger slides it. Picking a hero swaps the two: one gets up and goes to the hearth, the other takes the free chair.
     "Descend" sends her to the door first; any tap skips that. Weapons, style and notice board still open at once, without walking there (Claude's choice).
@@ -257,11 +257,12 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
     The blank board that came with the street picture was removed and its iron bar made 14px longer.
 - **The map** (2027-01-01, branch `feature/map`): the pub's door leads there, she still walks to it first. `S.screen==='map'`.
   - The current dungeon is already selected, so door and then "Descend" starts a run in two taps (pacts open from here once Heat is unlocked). Its box shows the deepest floor, amulets won and the best Heat of any hero.
-    The pub and smithy pins open at once. Three locked pins are dark, without names or dates. "The Undercroft" as the dungeon's name on the map is Claude's choice, not confirmed by Lexi.
+    The pub and smithy pins open at once. Three locked pins are dark, without names or dates. The dungeon is called "The Undercroft" on the map for now (Lexi, 2027-01-01).
   - To add a dungeon, add a line to `PLACES`. Floors and saves are not split by dungeon yet; do that when the second one exists.
   - `python3 tools/map.py` draws `map.png` (448x720) and the pins in code, no generations. It reads the pin positions from `places.js` for the roads: run it again after moving one.
-    First version; Lexi may draw her own later.
-  - The smithy: still in `art/smithy/source/smithy-raw.png` (448x448, 2 generations, first try), shown to Lexi 2027-01-01, **not built in until she approves it**. Until then its pin opens the upgrade list, and Godfrey stays in the pub.
+    Lexi likes this first version as a start (2027-01-01).
+  - **The smithy** (approved by Lexi 2027-01-01; 2 generations, first try): `src/smithy.js`, `S.screen==='smithy'`, `python3 tools/smithy.py`. The room is one 448x448 picture (`art/smithy/source/`), because that is the largest size that
+    costs 2 generations; ceiling, floor below, forge fire and lantern light are made in code. Godfrey left the pub for it. Tapping him or "Improve weapons" opens his list. The weapon rack stays in the pub (Claude's proposal).
 - Open: the pub's name.
 - **Room still made 2026-12-29** (25 generations; Lexi likes the one long room). `python3 tools/pub.py` builds `pub.png` and `table.png` in `art/pub/` from `source/`.
   - **Anything that must line up has to be generated in one picture.** `create_image_pixen` makes at most 262,144 pixels and 768 a side, so the whole wall is one 768x340 picture

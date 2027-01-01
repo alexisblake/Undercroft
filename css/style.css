@@ -279,14 +279,21 @@ button.box[disabled]{opacity:.5;cursor:default}
 .pub .pubbox .line{align-items:center;margin-bottom:3px}.pub .pubbox .line b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pub .pubbox .wait{font-size:inherit;color:var(--gold)}.pub .pubbox .row{margin-top:4px;flex-wrap:nowrap}.pub .pubbox .btn{padding:4px 14px}
 @media (min-width:768px) and (min-height:760px){.pub .view{bottom:calc(50% - 360px)}.pub .pubbox{bottom:calc(50% - 354px)}}
 /* The map: a 448x720 picture at its real size, hung on the bottom edge like the pub. */
-.mapv{background:#16132F}.mapv .sheet{position:absolute;left:50%;bottom:env(safe-area-inset-bottom,0px);width:448px;height:720px;margin-left:-224px;image-rendering:pixelated}
+.mapv{background:#16132F}.sheet{position:absolute;left:50%;bottom:env(safe-area-inset-bottom,0px);width:448px;height:720px;margin-left:-224px;image-rendering:pixelated}
 .mapv .sheet::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#16132F,transparent 48px)}
 .mapv .pin{position:absolute;width:72px;height:72px;padding:0;border-radius:50%;background:center/60px 60px no-repeat;image-rendering:pixelated}
 .mapv .pin.on::after{content:"";position:absolute;left:28px;top:-8px;border:8px solid transparent;border-top-color:var(--gold);border-bottom:0;filter:drop-shadow(0 2px 0 var(--line));animation:bob 1s steps(2) infinite}
 .mapv .tag{position:absolute;transform:translateX(-50%)!important}
-@media (min-width:449px){.mapv .sheet{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px calc(100% - 40px),transparent)}}
-@media (min-width:768px) and (min-height:760px){.mapv .sheet{bottom:calc(50% - 360px)}}
-@media (prefers-reduced-motion:reduce){.mapv .pin.on::after{animation:none}}
+/* Godfrey's smithy. */
+.smithy .sheet{isolation:isolate;background-repeat:no-repeat}.smithy .sheet>*{position:absolute}
+.smithy .sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:60px;background:linear-gradient(#0A0616,transparent)}
+.smithy .forge{left:66px;top:348px;width:70px;height:80px;background-size:280px 80px;animation:forge .72s steps(4) infinite}@keyframes forge{to{background-position-x:-280px}}
+.smithy .lamp{left:152px;top:256px;width:148px;height:120px;background-size:592px 120px;animation:lamp 2.4s steps(4) infinite}@keyframes lamp{to{background-position-x:-592px}}
+.smithy .shade{left:178px;top:534px;width:92px}.smithy .who{left:130px;top:361px}
+.smithy .hint{left:216px;top:360px}.smithy .spot{left:172px;top:374px;width:106px;height:170px}
+@media (min-width:449px){.sheet{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px calc(100% - 40px),transparent)}}
+@media (min-width:768px) and (min-height:760px){.sheet{bottom:calc(50% - 360px)}}
+@media (prefers-reduced-motion:reduce){.mapv .pin.on::after,.smithy .forge,.smithy .lamp{animation:none}}
 @media (prefers-reduced-motion:reduce){.pub .fire,.pub .who.standing,.pub .who.behind,.pub .who.seated,.pub .hint{animation:none}}
 
 /* ---------- The opening: a 448x1440 picture at its real size; its bottom edge is the street ---------- */

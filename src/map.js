@@ -8,7 +8,7 @@ function openMap(){S.screen='map';S.place=LIVE;S.news=null;render();}
 function goPlace(id){
   const p=PLACES.find(x=>x.id===id);if(!p)return;
   if(p.kind==='pub'){S.screen='home';S.ask=S.more=S.locked=0;S.cast=null;S.pubX=null;}
-  else if(p.kind==='smithy'){S.wh=picked();S.from='map';S.news=null;S.screen='smith';}
+  else if(p.kind==='smithy')S.screen='smithy';
   else S.place=id;
   render();
 }

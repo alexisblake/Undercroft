@@ -133,7 +133,7 @@ async def main():
           S.screen='home';S.pubX=null;render();out.right=v().scrollLeft>v().scrollWidth-v().clientWidth-2;out.start=people();
           v().scrollLeft=0;await wait(60);tap('[data-act="pick:ashbound"]');out.locked=meta.hero==='runaway'&&document.querySelector('.pubbox').textContent.includes('Renown 4')&&!!document.querySelector('.who.ashbound.shut');
           out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');for(let i=0;i<150&&pubBusy();i++)await wait(100);out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
-          out.goes=[];for(const [q,s] of [['[data-act^="smith:"]','smith'],['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
+          out.goes=[];for(const [q,s] of [['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
           tap('[data-act="ask:master"]');out.goes.push(!!document.querySelector('.pubbox [data-act="start:cutpurse"]'));tap('.pubbox [data-act="train:cutpurse"]');out.goes.push(S.screen==='train'&&S.th==='cutpurse');tap('[data-act="home"]');
           tap('[data-act="door"]');out.door=S.screen==='home'&&S.cast.cutpurse.pose==='walk';tap('.pub .room');out.stay=S.screen==='map';tap('[data-act="start:cutpurse"]');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
           hs('runaway').level=5;out.box=[];const fits=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)out.box.push(n);};
@@ -193,16 +193,22 @@ async def main():
           meta=freshMeta();S.screen='home';S.cast=null;S.ask=0;render();tap('[data-act="door"]');S.leaving();out.open=S.screen==='map'&&S.place==='undercroft'&&txt().includes('The Underbelly')&&txt().includes('Amulets won: 0')&&!txt().includes('Heat');
           const shut=[...document.querySelectorAll('.pin')].filter(b=>b.getAttribute('aria-label')==='Locked place');out.locked=[shut.length,document.querySelectorAll('.mapv .tag').length];
           shut[0].click();out.shut=txt().includes('not open yet')&&!document.querySelector('[data-act^="start:"]');tap('[data-act="go:undercroft"]');
-          tap('[data-act="go:smithy"]');out.smithy=S.screen==='smith'&&S.wh==='runaway';tap('[data-act="map"]');out.back=S.screen==='map';tap('.pin[data-act="go:pub"]');out.pub=S.screen==='home'&&S.cast.runaway.x===HEARTH[0];
+          tap('[data-act="go:smithy"]');out.smithy=S.screen==='smithy'&&!!document.querySelector('.who.smith');tap('.spot[data-act="smith:runaway"]');out.list=S.screen==='smith'&&S.wh==='runaway';tap('[data-act="smithy"]');out.list=out.list&&S.screen==='smithy';tap('[data-act="map"]');out.back=S.screen==='map';tap('.pin[data-act="go:pub"]');out.pub=S.screen==='home'&&S.cast.runaway.x===HEARTH[0];
           meta.clears=2;meta.depth=4;hs('cutpurse').heatBest=6;openMap();out.known=txt().includes('The Fae Court')&&txt().includes('Amulets won: 2')&&txt().includes('Best Heat 6');
           tap('[data-act="pact:runaway"]');out.pact=S.screen==='pact';tap('[data-act="map"]');out.pact=out.pact&&S.screen==='map';tap('[data-act="pact:runaway"]');tap('[data-act="start:runaway"]');out.run=S.screen==='fight';S.dlg&&endTalk();
-          const b=document.querySelector.bind(document);S.screen='map';render();const l=b('.pubbox .lines');out.fits=l.scrollHeight<=b('.pubbox').clientHeight-8&&l.scrollWidth<=b('.pubbox').clientWidth;
+          const b=document.querySelector.bind(document);S.screen='map';render();const l=b('.pubbox .lines');out.fits=l.scrollHeight<=b('.pubbox').clientHeight-8&&l.scrollWidth<=b('.pubbox').clientWidth;hs('runaway').name='Wwwwwwwwwwwwww';hs('runaway').bank=9999;S.screen='smithy';render();const q=b('.pubbox .lines');out.fits=out.fits&&q.scrollHeight<=b('.pubbox').clientHeight-8&&q.scrollWidth<=b('.pubbox').clientWidth;
           meta=JSON.parse(keep);S.screen='home';S.cast=null;S.pubX=null;render();return out;}""")
         check(got.pop('locked') == [3, 3] and all(got.values()), f'the door opens the map, the dungeon is ready to enter, the pins lead to the pub and the smithy {got}')
         for w, h in [(360, 640), (390, 844), (1200, 860)]:
             await pg.set_viewport_size({'width': w, 'height': h})
             hidden = await pg.evaluate("()=>{openMap();return [...document.querySelectorAll('.pin')].filter(e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth||r.top<0||document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)!==e||r.bottom>document.querySelector('.pubbox').getBoundingClientRect().top+8}).map(e=>e.dataset.act)}")
             check(not hidden, f'every place on the map can be tapped at {w}x{h} {hidden}')
+            ok = await pg.evaluate("()=>{S.screen='smithy';render();const e=document.querySelector('.smithy .spot'),r=e.getBoundingClientRect(),x=document.querySelector('.smithy .who').getBoundingClientRect();return [r.top>=0&&document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)===e,x.top+180<=document.querySelector('.pubbox').getBoundingClientRect().top]}")
+            over = await pg.evaluate("""()=>{const keep=JSON.stringify(meta),bad=[],look=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)bad.push(n)};
+              for(const nm of ['','Wwwwwwwwwwwwww']){hs(picked()).name=nm;hs(picked()).bank=9999;S.screen='smithy';render();look('smithy'+nm);for(const c of [0,12]){meta.clears=c;meta.depth=c?4:1;openMap();look('map'+c+nm);S.place='locked1';render();look('locked'+nm)}}
+              meta=JSON.parse(keep);return bad}""")
+            check(not over, f'the map and smithy boxes hold their text at {w}x{h} {over}')
+            check(ok == [True, True], f'Godfrey stands free in his smithy and can be tapped at {w}x{h} {ok}')
         await pg.set_viewport_size({'width': 390, 'height': 760}); await pg.evaluate("()=>{S.screen='home';S.cast=null;S.pubX=null;render()}")
 
         print('The Ember bank')

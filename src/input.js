@@ -36,6 +36,7 @@ document.addEventListener('click',e=>{
   else if(a==='door')toMap();
   else if(a==='map')openMap();
   else if(a==='go')goPlace(arg);
+  else if(a==='smithy'){S.news=null;S.screen='smithy';render();}
   else if(a==='slide')pubSlide(+arg);
   else if(a==='board'){S.tab=arg||'news';S.screen='board';render();}
   else if(a==='tab'){S.tab=arg;render();}
@@ -57,7 +58,7 @@ document.addEventListener('click',e=>{
   else if(a==='train'){S.th=arg;S.news=null;S.screen='train';render();}
   else if(a==='level')buyLevel(S.th);
   else if(a==='perk')takePerk(S.th,arg);
-  else if(a==='smith'){S.wh=arg;S.from='home';S.news=null;S.screen='smith';render();}
+  else if(a==='smith'){S.wh=arg;S.news=null;S.screen='smith';render();}
   else if(a==='forge')forge(S.wh,arg);
   else if(a==='buy')buy(+arg);
   else if(a==='buyheal')buyHeal();

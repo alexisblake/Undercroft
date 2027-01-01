@@ -1,13 +1,13 @@
 /* The pub: the home screen. One long room that slides left and right behind a phone screen (art and positions: tools/pub.py). */
 "use strict";
 const MOVERS=['knight','rogue','mage'];   // who has walk and rise strips; anyone else would jump from place to place
-const PUB={room:'art/pub/pub.png',table:'art/pub/table.png',fire:'art/pub/fire.png',master:'art/pub/people/questmaster.png',smith:'art/pub/people/smith.png',heroes:{}};
+const PUB={room:'art/pub/pub.png',table:'art/pub/table.png',fire:'art/pub/fire.png',master:'art/pub/people/questmaster.png',heroes:{}};
 for(const [k,n] of [['runaway','knight'],['cutpurse','rogue'],['ashbound','mage']]){const f=p=>({src:`art/pub/people/${n}-${p}.png`,mask:`art/pub/people/${n}-${p}-mask.png`});PUB.heroes[k]={standing:f('standing'),seated:f('seated')};if(MOVERS.includes(n))Object.assign(PUB.heroes[k],{walk:f('walk'),rise:f('rise'),behind:f('behind'),away:f('away')});}
 /* Inside each 192px canvas: the middle, the row under the feet, and the row where the table cuts a seated hero. */
 const PUBAT={runaway:[89,180,120],cutpurse:[92,179,124],ashbound:[99,183,122]},BEHINDAT={runaway:93,cutpurse:96,ashbound:96};      // BEHINDAT: the middle when seen from behind
 /* Where everyone is. S.cast: hero -> {pose: seated, rise, sink, walk or standing; seat; x, y (floor under the feet); flip (faces left); back (seen from behind); f (frame); path; then}.
    It outlives redraws, so a walk goes on while the box below changes. */
-const HEARTH=[440,446],SEATS=[[82,0],[212,1]],BACK=490,EDGE=500,CORNER=[340,488],PUBDOOR=[688,434],SMITH=[148,424],FLOOR={l:44,r:726,t:424,b:592},SPEED=108,STEP=60,RISE=11,WALK=12,AWAY=10;
+const HEARTH=[440,446],SEATS=[[82,0],[212,1]],BACK=490,EDGE=500,CORNER=[340,488],PUBDOOR=[688,434],FLOOR={l:44,r:726,t:424,b:592},SPEED=108,STEP=60,RISE=11,WALK=12,AWAY=10;
 const FRAMES={walk:WALK,rise:RISE,away:AWAY,standing:2,behind:2,seated:1};
 /* Close to the wall in front of the weapons, the notice board or the door they look at it, with their back to us. */
 const looksAt=(x,y)=>y<452&&(x<120||(x>175&&x<345)||x>640)?1:0;
@@ -39,7 +39,6 @@ function spotFor(x,y){       // the nearest place where she can stand
   x=Math.max(FLOOR.l,Math.min(FLOOR.r,x));y=Math.max(FLOOR.t,Math.min(FLOOR.b,y));
   if(x<CORNER[0]&&y>BACK){if(x>300)x=CORNER[0];else y=BACK;}
   if(Math.abs(x-582)<66&&y<500)x=x<582?516:648;       // beside the quest master, not on top of him
-  if(Math.abs(x-SMITH[0])<56&&y<476)x=SMITH[0]+(x<SMITH[0]?-56:56);     // nor on top of the smith
   return [x,y];
 }
 function send(k,to,then){
@@ -155,13 +154,11 @@ function pub(){
     <i class="fire" style="background-image:url(${PUB.fire})"></i>
     <img class="table" src="${PUB.table}" alt="">
     <i class="shade" style="left:544px;top:432px;z-index:437"></i><i class="who standing master" style="z-index:438;left:481px;top:259px;background-image:url(${PUB.master})"></i><i class="hint" aria-hidden="true"></i>
-    <i class="shade" style="left:${SMITH[0]-46}px;top:${SMITH[1]-6}px;width:92px;z-index:${SMITH[1]-1}"></i><i class="who standing smith" style="z-index:${SMITH[1]};left:${SMITH[0]-94}px;top:${SMITH[1]+1-180}px;background-image:url(${PUB.smith})"></i>
     ${spot('arms:'+k,0,146,46,160,'Weapons')}${spot('arms:'+k,91,146,34,160,'Weapons')}${spot('cust:'+k,46,172,45,100,'Style')}
     ${spot('board',178,172,164,118,'Notice board: news, rules, cards and monsters')}
-    ${spot('smith:'+k,SMITH[0]-36,262,72,138,'Godfrey, the smith')}
     ${spot('door',636,172,132,224,'Door to the map')}${spot('ask:master',536,266,92,166,'Quest master')}
     ${Object.keys(HEROES).filter(x=>x!==k).map(pubHero).join('')}${pubHero(k)}
-    ${tag(4,304,'Weapons')}${tag(70,270,'Style')}${tag(260,288,'Notices')}${tag(SMITH[0],244,'Smith')}
+    ${tag(4,304,'Weapons')}${tag(70,270,'Style')}${tag(260,288,'Notices')}
   </div></div>
   <button class="slide l" data-act="slide:-1" aria-label="Look left"></button><button class="slide r" data-act="slide:1" aria-label="Look right"></button>
   <div class="tbox pubbox" role="status"><div class="lines">${pubBox(k)}</div></div></div>`;

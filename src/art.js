@@ -77,7 +77,7 @@ for(const f of Object.values(WEAPON_SETS.runaway).flat())ART.runaway.sets[f]=set
 ART.cutpurse.sets.base=setArt('art/heroes/rogue/chipped-shivs');ART.ashbound.sets.base=setArt('art/heroes/mage/charred-stick');
 /* The set to show: the weapon a run started with, or the equipped one on the menu screens. */
 function weaponLook(k){
-  const inRun=run&&run.hero===k&&!['home','map','board','custom','arms','smith','train','pact'].includes(S.screen),id=inRun?run.weapon:curWeapon(k).id;
+  const inRun=run&&run.hero===k&&!['home','map','smithy','board','custom','arms','smith','train','pact'].includes(S.screen),id=inRun?run.weapon:curWeapon(k).id;
   return ((WEAPON_SETS[k]||{})[id]||[])[inRun?run.wtier:wform(k,id)]||'base';
 }
 /* Which pixels are hair and skin, per set (made by tools/color_mask.py, for the Rogue and the Mage by tools/hero_set.py): one row per animation.
