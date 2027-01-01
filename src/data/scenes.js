@@ -20,6 +20,10 @@ const FIGHT_SCENES={warden:{start:'keyholder',end:'keyholderEnd'},gate:{start:'r
   golem:{start:'dryad',end:'dryadEnd'},shaman:{start:'shaman',end:'shamanEnd'},bloom:{start:'rattrick',end:'rattrickEnd'},king:{start:'king',end:'kingEnd'}};
 /* The first fight on a floor. */
 const FLOOR_SCENES={2:'floor2',3:'floor3',4:'fae'};
+/* Back in the pub after a defeat, until the amulet is hers: who beat her counts first, then the floor. Which one is due: deathScene in src/dialogue.js. */
+const DEATH_SCENES={by:{gate:'diedRatthew',saint:'diedSaint',saint2:'diedUnveiled',shaman:'diedShaman',king:'diedPrince'},on:{1:'died1',2:'died2',3:'died3',4:'died4'}};
+/* What Godfrey says when she comes in after the first visit: before her first improvement, and after it (one of these, never the same twice in a row). */
+const SMITH_SCENES={before:'smithReady',after:['smithWell','smithHot','smithHolding'],final:'smithFinal'};
 const SCENES={
   /* in the pub: the first talk with the quest master, or the first time she heads for the door */
   quest:[
@@ -42,6 +46,77 @@ const SCENES={
     ['godfrey',"Listen, it's time to fix the piece of junk. Bring me 10 embers. I'll fix it into a proper weapon."],
     ['miku',"Really? Only 10 embers?"],
     ['godfrey',"A {class} needs a proper sword."]],
+  /* later visits to the smithy */
+  smithReady:[
+    ['godfrey',"You ready to shine that sword up, {class}?"]],
+  smithWell:[
+    ['godfrey',"Well met, {class}. I'm at your service."]],
+  smithHot:[
+    ['godfrey',"The forge is hot today."]],
+  smithHolding:[
+    ['godfrey',"Still holding up, {class}?"]],
+  /* right after a weapon reaches its final form */
+  smithFinal:[
+    ['godfrey',"Now that's a weapon!"]],
+  /* back in the pub after a defeat. This one comes back every time there is no other, the rest play once. */
+  again:[
+    ['master',"Feeling better? Good luck, {class}. Be careful down there."]],
+  died1:[
+    ['master',"Not so easy being a hero is it?"],
+    ['miku',"Stuff it.","gross"]],
+  diedRatthew:[
+    ['master',"I see you met the big cheese."],
+    ['miku',"Ratthew?"],
+    ['master',"Yeah he's one tough rat."],
+    ['miku',"WHY DIDN'T YOU TELL ME?!","yell"],
+    ['master',"This is your adventure, not mine! I've been in the Undercroft, but I can't spoil the fun!"],
+    ['miku',"...","gross"]],
+  died2:[
+    ['master',"Have you dried your boots yet?"],
+    ['miku',"I think I found a crab in one!","gross"]],
+  /* by the Drowned Saint: the first if Miku has never seen the second form, the other if she has. Only one of them ever plays. */
+  diedSaint:[
+    ['master',"Not religious?"],
+    ['miku',"...you're such an ass.","gross"],
+    ['master',"Did you see the second form?"],
+    ['miku',"SECOND FORM?!","yell"]],
+  diedUnveiled:[
+    ['master',"Not religious?"],
+    ['miku',"...you're such an ass.","gross"],
+    ['master',"Did you see the second form?"],
+    ['miku',"It scared the shit out of me!","yell"],
+    ['master',"Keep at it!"]],
+  died3:[
+    ['miku',"There's a city beneath the city?"],
+    ['master',"Aye, it's Old Verndale. There is heavy magic down there."],
+    ['master',"It was a settlement of a time long past. Back when humans co-existed with other magic folk."],
+    ['miku',"Like giant rats?","smug"],
+    ['master',"Hahahaha!"]],
+  diedShaman:[
+    ['miku',"Quest Master..."],
+    ['master',"Yes, Miku?"],
+    ['miku',"Should we be doing this?"],
+    ['master',"It's not our place to ask."],
+    ['miku',"..."],
+    ['master',"Look, Miku. You have a quest to achieve. There are reasons the undercroft is sealed."],
+    ['master',"Maybe you will learn, maybe you won't. But your job is to retrieve the amulet."],
+    ['miku',"...Alright..."]],
+  died4:[
+    ['miku',"OLD VERNDALE WAS BUILT ABOVE FAIRY REALM?!","yell"],
+    ['master',"I see you're nearing the end!"],
+    ['miku',"AND THERE ARE FAIRY RATS?!","yell"],
+    ['master',"Oh, that's a new one. Weird!"],
+    ['miku',"I'm so done with this.","gross"]],
+  diedPrince:[
+    ['miku',"He's strong."],
+    ['master',"Incredibly."],
+    ['master',"I do question how he retrieved the amulet though. The fae should be contained to the undercroft."],
+    ['miku',"Oh, it was Rattrick."],
+    ['master',"Who?"],
+    ['miku',"Ratthew's brother."],
+    ['master',"The twink?"],
+    ['miku',"Uh, yeah? I think?","gross"],
+    ['master',"The rats and the fairies. Interesting."]],
   /* the first chamber of the dungeon, always against a Rat Vagrant */
   delving:[
     ['miku',"Uhg it's so gross down here....","gross"],

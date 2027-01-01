@@ -193,7 +193,7 @@ async def main():
           meta=freshMeta();meta.scenes={quest:1,godfrey:1,delving:1};S.screen='home';S.cast=null;S.ask=0;render();tap('[data-act="leave"]');S.leaving();out.open=S.screen==='map'&&S.place==='undercroft'&&txt().includes('The Underbelly')&&txt().includes('Amulets won: 0')&&!txt().includes('Heat');
           const shut=[...document.querySelectorAll('.pin')].filter(b=>b.getAttribute('aria-label')==='Locked place');out.locked=[shut.length,document.querySelectorAll('.mapv .tag').length];
           shut[0].click();out.shut=txt().includes('not open yet')&&!document.querySelector('[data-act^="start:"]');tap('[data-act="go:undercroft"]');
-          tap('[data-act="go:smithy"]');out.smithy=S.screen==='smithy'&&!!document.querySelector('.who.smith');tap('.spot[data-act="smith:runaway"]');out.list=S.screen==='smith'&&S.wh==='runaway';tap('[data-act="smithy"]');out.list=out.list&&S.screen==='smithy';tap('[data-act="map"]');out.back=S.screen==='map';tap('.pin[data-act="go:pub"]');out.pub=S.screen==='home'&&S.cast.runaway.x===HEARTH[0];
+          tap('[data-act="go:smithy"]');if(S.dlg)endTalk();out.smithy=S.screen==='smithy'&&!!document.querySelector('.who.smith');tap('.spot[data-act="smith:runaway"]');out.list=S.screen==='smith'&&S.wh==='runaway';tap('[data-act="smithy"]');out.list=out.list&&S.screen==='smithy';tap('[data-act="map"]');out.back=S.screen==='map';tap('.pin[data-act="go:pub"]');out.pub=S.screen==='home'&&S.cast.runaway.x===HEARTH[0];
           meta.clears=2;meta.depth=4;hs('cutpurse').heatBest=6;openMap();out.known=txt().includes('The Fae Court')&&txt().includes('Amulets won: 2')&&txt().includes('Best Heat 6');
           tap('[data-act="pact:runaway"]');out.pact=S.screen==='pact';tap('[data-act="map"]');out.pact=out.pact&&S.screen==='map';tap('[data-act="pact:runaway"]');tap('[data-act="start:runaway"]');out.run=S.screen==='fight';S.dlg&&endTalk();
           const b=document.querySelector.bind(document);S.screen='map';render();const l=b('.pubbox .lines');out.fits=l.scrollHeight<=b('.pubbox').clientHeight-8&&l.scrollWidth<=b('.pubbox').clientWidth;hs('runaway').name='Wwwwwwwwwwwwww';hs('runaway').bank=9999;S.screen='smithy';render();const q=b('.pubbox .lines');out.fits=out.fits&&q.scrollHeight<=b('.pubbox').clientHeight-8&&q.scrollWidth<=b('.pubbox').clientWidth;
@@ -231,7 +231,7 @@ async def main():
           hs(R).bank=9999;for(let i=0;i<40;i++){tap('[data-act^="perk:"]');tap('[data-act="level"]');}out.all=[hs(R).level,hs(R).pending,perksLeft(R),tap('[data-act="level"]')];
           // the smith
           load({level:3,forms:{},bank:85,perks:{}});S.wh=R;S.screen='smith';render();const f=()=>tap('[data-act="forge:blade"]');out.shows=app.textContent.includes('Bulwark')&&app.textContent.includes('Execute')&&!document.querySelector('[data-act="forge:spear"]')&&document.querySelectorAll('.formart').length===2&&document.querySelector('.formart').offsetWidth===128;
-          out.names=WEAPONS.runaway.slice(0,2).map(w=>w.forms.slice(2).join()).join()+(WTILE.blade===ASSET_URL['art/weapons/tiles/dawnbreaker.png']&&WTILE.shield===ASSET_URL['art/weapons/tiles/the-last-bastion.png']);let said='';out.forge=[f(),hs(R).bank,f(),(said+=app.textContent,hs(R).bank),f(),(said+=app.textContent,hs(R).bank),f(),tap('[data-act="forge:shield"]'),J(hs(R).forms)];
+          out.names=WEAPONS.runaway.slice(0,2).map(w=>w.forms.slice(2).join()).join()+(WTILE.blade===ASSET_URL['art/weapons/tiles/dawnbreaker.png']&&WTILE.shield===ASSET_URL['art/weapons/tiles/the-last-bastion.png']);let said='';out.forge=[f(),hs(R).bank,f(),(said+=app.textContent,hs(R).bank),f(),(S.dlg&&endTalk(),said+=app.textContent,hs(R).bank),f(),tap('[data-act="forge:shield"]'),J(hs(R).forms)];
           out.said=said.includes('Your Knight\u2019s Sword is now the Truthteller.')&&said.includes('Your Truthteller is now the Dawnbreaker.')&&!/the The/i.test(said);
           // banking at the end of a run
           load({level:1,forms:{},bank:3,perks:{}});startRun(R);run.embers=20;run.heat=5;run.deck=['strike'];end(false);out.end=[hs(R).bank,hs(R).level,app.textContent.includes('banks 30 Embers')&&app.textContent.includes('33'),!!document.querySelector('[data-act^="perk:"]')];
@@ -312,8 +312,8 @@ async def main():
         await pg.wait_for_function("S.screen==='map'", timeout=8000)
         check(q1 == q2 == want['quest'] and offer == ['home', 'master', True, False], f'the quest master explains the quest once, by talk or at the door {len(q1)} {len(q2)} {offer}')
         await pg.click('[data-act="go:smithy"]'); g1 = await scene()
-        again = await pg.evaluate("()=>{openMap();goPlace('smithy');return [S.screen,!!S.dlg]}")
-        check(g1 == want['godfrey'] and 'Godfrey: How fares it, knight?' in g1 and again == ['smithy', False], f'Godfrey greets her on the first visit only {len(g1)} {again}')
+        again = await pg.evaluate("()=>{openMap();goPlace('smithy');const o=[S.screen,S.dlg&&S.dlg.id];stopTalk();render();return o}")
+        check(g1 == want['godfrey'] and 'Godfrey: How fares it, knight?' in g1 and again == ['smithy', 'smithReady'], f'Godfrey explains himself on the first visit only {len(g1)} {again}')
         await pg.evaluate("()=>{meta.scenes={quest:1,godfrey:1};S.screen='home';S.ask=0;render()}")
         await pg.click('[data-act="ask:master"]'); await pg.click('[data-act="start:runaway"]')
         await pg.wait_for_function("S.screen==='fight'", timeout=8000)   # she walks to the door first
@@ -408,11 +408,38 @@ async def main():
             for w in [360, 390]:
                 await pg.set_viewport_size({'width': w, 'height': 640})
                 long += await pg.evaluate("()=>{const bad=[];for(const k in SCENES)SCENES[k].forEach((l,i)=>{if(!Array.isArray(l))return;S.dlg={id:k,i,shown:0};drawTalk();const b=document.querySelector('.tbox.talk').getBoundingClientRect(),t=document.querySelector('.talk .say>span').getBoundingClientRect();if(t.bottom>b.bottom-4)bad.push(innerWidth+' '+l[1]);});stopTalk();render();return bad}")
-                long += await pg.evaluate("()=>{const bad=[];for(const [at,k] of [['home','quest'],['smithy','godfrey']]){S.screen=at;S.cast=null;render();SCENES[k].forEach((l,i)=>{S.dlg={id:k,i,shown:0};drawTalk();const b=document.querySelector('.tbox.talk').getBoundingClientRect(),t=document.querySelector('.talk .say>span').getBoundingClientRect();if(t.bottom>b.bottom-4)bad.push(at+innerWidth+' '+l[1]);});stopTalk();}S.screen='fight';render();return bad}")
+                long += await pg.evaluate("()=>{const bad=[];for(const [at,k] of Object.keys(SCENES).filter(k=>/^(quest|again|died|godfrey|smith)/.test(k)).map(k=>[/^(godfrey|smith)/.test(k)?'smithy':'home',k])){S.screen=at;S.cast=null;render();SCENES[k].forEach((l,i)=>{S.dlg={id:k,i,shown:0};drawTalk();const b=document.querySelector('.tbox.talk').getBoundingClientRect(),t=document.querySelector('.talk .say>span').getBoundingClientRect();if(t.bottom>b.bottom-4)bad.push(at+innerWidth+' '+l[1]);});stopTalk();}S.screen='fight';render();return bad}")
             await pg.set_viewport_size({'width': 390, 'height': 760})
             check(not long, f'every line fits the dialogue box {long}')
         quiet = await pg.evaluate("()=>{const o=[];startRun('runaway');o.push(!!S.dlg);enter({kind:'fight',mon:'warden'});o.push(!!S.dlg);meta.scenes={};startRun('cutpurse');o.push(!!S.dlg);startRun('runaway');o.push(!!S.dlg);document.querySelector('[data-act=tskip]').click();o.push(!!S.dlg,!!meta.scenes.delving);return o}")
         check(quiet == [False, False, False, True, False, True], f'scenes play once, only for the Knight, and can be skipped {quiet}')
+        # the quest master after a defeat
+        got = await pg.evaluate('''()=>{const keep=JSON.stringify(meta),o={};
+          const die=(layer,mon,seen)=>{meta.scenes=Object.fromEntries(['quest','delving',...(seen||[])].map(k=>[k,1]));meta.fell='';run={hero:'runaway',layer,fight:{m:{id:mon}}};fallen();return meta.fell;};
+          o.first=[die(1,'rats'),die(1,'gate'),die(2,'eel'),die(2,'saint'),die(2,'saint2'),die(3,'rubble'),die(3,'shaman'),die(4,'pixies'),die(4,'king')];
+          o.sawIt=die(2,'saint',['unveiled']);o.saintOnce=die(2,'saint2',['died2','diedSaint']);o.after=die(4,'pixies',['died4']);o.late=die(3,'rubble',['died4']);o.prince=die(4,'pixies',['diedPrince','diedShaman']);
+          o.again=die(1,'gate',['died1','diedRatthew']);o.over=die(1,'rats',['kingEnd']);
+          die(1,'gate');meta.scenes.died1=1;run.fight.m.id='rats';fallen();o.waits=meta.fell;
+          applySave(JSON.parse(JSON.stringify(meta)));o.saved=meta.fell;
+          run={hero:'cutpurse',layer:1,chamber:1,heat:0,embers:0,deck:[],fight:{m:{id:'rats'}}};meta.fell='';S.screen='home';end(false);o.rogue=meta.fell;
+          meta=JSON.parse(keep);return o;}''')
+        check(got == {'first': ['died1', 'diedRatthew', 'died2', 'diedSaint', 'diedUnveiled', 'died3', 'diedShaman', 'died4', 'diedPrince'], 'sawIt': 'diedUnveiled', 'saintOnce': 'again', 'after': 'diedShaman', 'late': 'again',
+              'prince': 'again', 'again': 'again', 'over': '', 'waits': 'diedRatthew', 'saved': 'diedRatthew', 'rogue': ''}, f'every defeat has its own scene, once, until the amulet is won {got}')
+        await pg.evaluate("()=>{meta.scenes={quest:1,delving:1};meta.fell='';meta.hero='runaway';S.cast=null;S.ask=0;startRun('runaway');run.hp=0;loseFight()}")
+        await pg.wait_for_function("S.screen==='end'", timeout=9000)
+        await pg.click('[data-act="home"]'); d1 = await scene(); still = await pg.evaluate("()=>[S.screen,meta.fell]")
+        await pg.evaluate("()=>{startRun('runaway');run.hp=0;loseFight()}"); await pg.wait_for_function("S.screen==='end'", timeout=9000)
+        await pg.click('[data-act="home"]'); silent = await pg.evaluate("()=>!S.dlg")
+        await pg.click('[data-act="ask:master"]'); d2 = await scene(); offer = await pg.evaluate("()=>!!document.querySelector('[data-act=\"start:runaway\"],[data-act=\"pact:runaway\"]')")
+        await pg.evaluate("()=>{S.ask=0;render()}"); await pg.click('[data-act="ask:master"]'); once = await pg.evaluate("()=>!S.dlg")
+        check(d1 == want['died1'] and still == ['home', ''] and silent and d2 == want['again'] and 'Good luck, knight.' in d2[0] and offer and once, f'back in the pub he speaks up, later only when she talks to him, once per defeat {d1} {still} {silent} {d2} {offer} {once}')
+        # Godfrey
+        got = await pg.evaluate('''()=>{const keep=JSON.stringify(meta),o={},h=hs('runaway'),come=()=>{openMap();goPlace('smithy');const id=S.dlg&&S.dlg.id;if(S.dlg)endTalk();return id;};meta.scenes={godfrey:1};h.forms={};h.bank=99;h.level=9;S.smithLine='';
+          o.before=[come(),come()];S.wh='runaway';S.screen='smith';forge('runaway','blade');o.quiet=[S.screen,S.dlg];const l=[];for(let i=0;i<30;i++)l.push(come());
+          o.first=l[0];o.all=[...new Set(l)].sort();o.twice=l.some((x,i)=>i&&x===l[i-1]);h.forms.blade=2;S.screen='smith';forge('runaway','blade');o.final=[S.screen,S.dlg&&S.dlg.id];endTalk();o.back=[S.screen,app.textContent.includes('is now the Dawnbreaker')];
+          hs('cutpurse').level=9;meta.hero='cutpurse';o.rogue=come();meta=JSON.parse(keep);S.screen='fight';startRun('runaway');if(S.dlg)endTalk();return o;}''')
+        check(got == {'before': ['smithReady'] * 2, 'quiet': ['smith', None], 'first': 'smithWell', 'all': ['smithHolding', 'smithHot', 'smithWell'], 'twice': False, 'final': ['smithy', 'smithFinal'], 'back': ['smith', True], 'rogue': None},
+              f'Godfrey greets her before and after her first improvement, and admires a final form {got}')
         await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")
         check(not errs, f'no script errors in the scenes {errs[:2]}')
 

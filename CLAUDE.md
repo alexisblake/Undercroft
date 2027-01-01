@@ -205,6 +205,15 @@ Heroes: runaway=The Knight, cutpurse=The Rogue, ashbound=The Mage. Art folders u
   - **Six more stand-in portraits**, cut from the finished art: The Dryad, Ruin Shaman, Rattrick, Fairy King, quest master, Godfrey. Lexi draws the real ones.
   - Only spelling and capitals were corrected (Dryad, "all I need", "Goodbye"). Claude picked Miku's faces.
   - Story: Ratthew and Rattrick are brothers. The Fae Prince made Rattrick a fairy instead of Ratthew; in exchange he steals and kills for him, and gave him the amulet.
+- **Repeat dialogue for the quest master and Godfrey** (2027-01-01, branch `feature/dialogue-pub`; Lexi's words, Claude picked Miku's faces).
+  - After a defeat (`DEATH_SCENES`, `deathScene` in `src/dialogue.js`), until Miku has won the amulet (`kingEnd`): one scene per defeat, each once per save. Who beat her counts first (Ratthew, the Saint, the Shaman, the Prince), then the floor.
+    It waits in `meta.fell` (saved) and plays by itself when she comes back to the pub; "Run again" only postpones it, and a later defeat with a scene of its own replaces it (it can come up again).
+  - If no scene is left, "Feeling better?" plays the first time she talks to him after a defeat, never by itself.
+  - The Saint's has two versions: has Miku ever seen the second form or not. Only one of them ever plays.
+  - Claude's order where Lexi's notes left room: on Floor 4 the fairy rats come first, the Shaman's talk ("after or by") at the next defeat there. Once the Prince's talk has played, the Floor 4 one is skipped
+    (he already knows Rattrick), and after either of those the Floor 3 one too.
+  - Godfrey (`SMITH_SCENES`) says one line each time she comes in from the map: always the same one before her first improvement, then one of three, never the same twice running. "Now that's a weapon!" comes right after any weapon reaches form 4.
+  - Knight only, like all scenes. Scenes of one line have no Skip button.
 - New scene: add it to `SCENES`. For a monster's fight, name it in `FIGHT_SCENES` (start, half, end), nothing else needed; anywhere else use `if(sceneDue(id))talk(id,then)`. New speaker: `PORTRAIT` + `SPEAKER`.
 
 ## The pub (home screen; started 2026-12-29, branch `feature/pub`)

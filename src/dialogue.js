@@ -10,6 +10,28 @@ function halfTalk(){
   const f=run.fight,m=f.m;if(m.hp<=0||m.hp>m.max/2||!fightScene(m.id,'half'))return;
   S.lock=1;setTimeout(()=>{S.lock=0;if(run.fight===f&&S.screen==='fight'&&!S.dlg)talk(fightScene(m.id,'half'));},1200);
 }
+/* After a defeat: the scene the quest master has for it, 'again' (his everyday line) if none is left, or nothing once the story has ended. */
+function deathScene(layer,mon){
+  if(!sceneDue('kingEnd'))return '';
+  const seen=meta.scenes||{},due=id=>id&&sceneDue(id),late=seen.died4||seen.diedPrince;let by=DEATH_SCENES.by[mon],on=DEATH_SCENES.on[layer];
+  if(by==='diedSaint'||by==='diedUnveiled')by=seen.diedSaint||seen.diedUnveiled?'':seen.unveiled?'diedUnveiled':by;
+  if(due(by))return by;
+  if(on==='died3'&&late||on==='died4'&&seen.diedPrince)on='';      // by then they have already talked about what comes later
+  return due(on)?on:layer===4&&due('diedShaman')?'diedShaman':'again';
+}
+/* Saved as meta.fell until he has said it. His everyday line never pushes out a scene still waiting. */
+function fallen(){const id=deathScene(run.layer,run.fight&&run.fight.m.id);if(id!=='again'||!meta.fell)meta.fell=id;}
+/* She comes into the pub: he speaks up by himself if he has a scene. His everyday line waits until she talks to him. */
+function pubTalk(){if(S.screen==='home'&&!S.dlg&&picked()==='runaway'&&meta.fell&&meta.fell!=='again')talk(meta.fell);}
+/* What the quest master says first when she talks to him. */
+function masterTalk(){if(sceneDue('quest',picked()))talk('quest');else if(picked()==='runaway'&&meta.fell)talk(meta.fell);}
+/* She comes into the smithy. */
+function smithTalk(){
+  const k=picked();if(k!=='runaway')return;
+  if(sceneDue('godfrey',k))return talk('godfrey');
+  if(!Object.values(hs(k).forms).some(t=>t>0))return talk(SMITH_SCENES.before);
+  S.smithLine=S.smithLine?rnd(SMITH_SCENES.after.filter(x=>x!==S.smithLine)):SMITH_SCENES.after[0];talk(S.smithLine);
+}
 function talk(id,then){S.dlg={id,i:0,shown:0,then};document.body.classList.add('talking');renderDock();drawTalk();typeOn();}
 /* During a moment without words the last line stays in the box. */
 function talkLine(){
@@ -22,7 +44,7 @@ function drawTalk(){
   b.className=`tbox talk ${pub?'pubbox ':''}${SPEAKER[L.who].side}${L.shout?' shout':''}`;b.dataset.act='talk';b.setAttribute('aria-label',L.name+': '+L.x);
   b.innerHTML=`<span class="face" style="background-image:url(${L.face}),url(${PORTRAIT.bg})"></span><span class="say" aria-hidden="true"><b>${esc(L.name)}</b><span><span class="said"></span><span class="unsaid"></span></span></span><i class="more" aria-hidden="true"></i>`;
   old.replaceWith(b);b.focus({preventScroll:true});showTalk();setStage();
-  if(pub&&!document.querySelector('.pubskip'))b.insertAdjacentHTML('beforebegin','<button class="btn ghost pubskip" data-act="tskip">Skip</button>');
+  if(pub&&SCENES[S.dlg.id].length>1&&!document.querySelector('.pubskip'))b.insertAdjacentHTML('beforebegin','<button class="btn ghost pubskip" data-act="tskip">Skip</button>');
 }
 /* The rest of the line is already there, only invisible, so words never jump to the next row while typing. */
 function showTalk(){
@@ -73,7 +95,7 @@ function setStage(){
 }
 function endTalk(){
   const d=S.dlg;stopTalk();
-  meta.scenes=Object.assign({},meta.scenes,{[d.id]:1});save();
+  meta.scenes=Object.assign({},meta.scenes,{[d.id]:1});if(meta.fell===d.id)meta.fell='';save();
   if(d.then)d.then();else render();
 }
 function stopTalk(){clearTimeout(talkTimer);S.dlg=null;document.body.classList.remove('talking');}
