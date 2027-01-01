@@ -2,6 +2,7 @@
    {cue,ms} on its own is a moment without words. Cues: CUES in src/dialogue.js. {class} becomes knight, rogue or mage. Change words here; nothing else needs to change. */
 "use strict";
 const PORTRAIT={bg:'art/portraits/background.png',miku:'art/portraits/knight.png','miku-gross':'art/portraits/knight-gross.png','miku-yell':'art/portraits/knight-yell.png','miku-smug':'art/portraits/knight-smug.png',
+  'miku-happy':'art/portraits/knight-happy.png','miku-unsure':'art/portraits/knight-unsure.png','miku-laugh':'art/portraits/knight-laugh.png','miku-embarrassed':'art/portraits/knight-embarrassed.png',
   keys:'art/portraits/key-master.png','keys-yell':'art/portraits/key-master-yell.png','keys-defeat':'art/portraits/key-master-defeat.png',
   ratthew:'art/portraits/ratthew.png','ratthew-yell':'art/portraits/ratthew-yell.png','ratthew-defeat':'art/portraits/ratthew-defeat.png',
   choir:'art/portraits/choirmaster.png','choir-yell':'art/portraits/choirmaster-yell.png','choir-defeat':'art/portraits/choirmaster-defeat.png',
@@ -37,10 +38,10 @@ const SCENES={
     ['master',"Just do me a favor and take this seal. It's dangerous down there."],
     ['miku',"What's this?"],
     ['master',"If you're close to death, it teleports you back here so the healer can take care of you."],
-    ['miku',"Thanks dog, that's handy!","smug"]],
+    ['miku',"Thanks dog, that's handy!","happy"]],
   /* the first visit to the smithy */
   godfrey:[
-    ['miku',"Howdy, Godfrey!","smug"],
+    ['miku',"Howdy, Godfrey!","happy"],
     ['godfrey',"How fares it, {class}?"],
     ['miku',"Oh just dandy.","smug"],
     ['godfrey',"Listen, it's time to fix the piece of junk. Bring me 10 embers. I'll fix it into a proper weapon."],
@@ -70,10 +71,10 @@ const SCENES={
     ['master',"Yeah he's one tough rat."],
     ['miku',"WHY DIDN'T YOU TELL ME?!","yell"],
     ['master',"This is your adventure, not mine! I've been in the Undercroft, but I can't spoil the fun!"],
-    ['miku',"...","gross"]],
+    ['miku',"...","embarrassed"]],
   died2:[
     ['master',"Have you dried your boots yet?"],
-    ['miku',"I think I found a crab in one!","gross"]],
+    ['miku',"I think I found a crab in one!","laugh"]],
   /* by the Drowned Saint: the first if Miku has never seen the second form, the other if she has. Only one of them ever plays. */
   diedSaint:[
     ['master',"Not religious?"],
@@ -84,7 +85,7 @@ const SCENES={
     ['master',"Not religious?"],
     ['miku',"...you're such an ass.","gross"],
     ['master',"Did you see the second form?"],
-    ['miku',"It scared the shit out of me!","yell"],
+    ['miku',"It scared the shit out of me!","embarrassed"],
     ['master',"Keep at it!"]],
   died3:[
     ['miku',"There's a city beneath the city?"],
@@ -93,14 +94,14 @@ const SCENES={
     ['miku',"Like giant rats?","smug"],
     ['master',"Hahahaha!"]],
   diedShaman:[
-    ['miku',"Quest Master..."],
+    ['miku',"Quest Master...","unsure"],
     ['master',"Yes, Miku?"],
-    ['miku',"Should we be doing this?"],
+    ['miku',"Should we be doing this?","unsure"],
     ['master',"It's not our place to ask."],
     ['miku',"..."],
     ['master',"Look, Miku. You have a quest to achieve. There are reasons the undercroft is sealed."],
     ['master',"Maybe you will learn, maybe you won't. But your job is to retrieve the amulet."],
-    ['miku',"...Alright..."]],
+    ['miku',"...Alright...","unsure"]],
   died4:[
     ['miku',"OLD VERNDALE WAS BUILT ABOVE FAIRY REALM?!","yell"],
     ['master',"I see you're nearing the end!"],
@@ -115,7 +116,7 @@ const SCENES={
     ['master',"Who?"],
     ['miku',"Ratthew's brother."],
     ['master',"The twink?"],
-    ['miku',"Uh, yeah? I think?","gross"],
+    ['miku',"Uh, yeah? I think?","unsure"],
     ['master',"The rats and the fairies. Interesting."]],
   /* the first chamber of the dungeon, always against a Rat Vagrant */
   delving:[
@@ -125,7 +126,7 @@ const SCENES={
     ['miku',"Let's just find this stupid amulet."]],
   /* before the Keeper of the Keys fight */
   keyholder:[
-    ['miku',"...Why the hell did I do this..."],
+    ['miku',"...Why the hell did I do this...","unsure"],
     ['keys',"...."],
     ['miku',"...."],
     ['keys',"Kill me."],
@@ -145,7 +146,7 @@ const SCENES={
     ['ratthew',"WHO GOES THERE?","yell"],
     ['miku',"GAH WHAT THE FUCK?","yell"],
     ['ratthew',"Silence, peasant!"],
-    ['miku',"Uhhh...are you Ratthew?"],
+    ['miku',"Uhhh...are you Ratthew?","unsure"],
     ['ratthew',"You are in the presence of KING Ratthew, first of his name, destroyer of cheddar."],
     ['minions',"LONG SHALL HE REIGN."],
     ['miku',"Suuuure.","smug"],
@@ -160,7 +161,7 @@ const SCENES={
   /* once he is down to half his health */
   ratthewHalf:[
     ['ratthew',"You are strong, peasant. But it is time to feel my rat-th!","yell"],
-    ['miku',"Calm down, you are only the first boss of the dungeon!","smug"]],
+    ['miku',"Calm down, you are only the first boss of the dungeon!","laugh"]],
   ratthewEnd:[
     ['ratthew',"Damnit. To be beaten by a lowly peasant like you.","defeat"],
     ['miku',"Where is the amulet?"],
@@ -168,7 +169,7 @@ const SCENES={
     ['miku',"Yes it will be, now move out of my way.","smug"]],
   /* the first fight on Floor 2 */
   floor2:[
-    ['miku',"Well, at least it's not as gross as the sewer?"]],
+    ['miku',"Well, at least it's not as gross as the sewer?","unsure"]],
   choirmaster:[
     ['miku',"Is that music?"],
     ['miku',"It sounds awful!","gross"],
@@ -181,7 +182,7 @@ const SCENES={
     ['choir',"My last song...","defeat"],
     ['miku',"Probably a good thing?","smug"],
     ['choir',"The amulet you seek is further down. Watch out for the Saint. She does not forgive.","defeat"],
-    ['miku',"Well that doesn't seem too saintly."]],
+    ['miku',"Well that doesn't seem too saintly.","unsure"]],
   saint:[
     ['saint',"Leave now. You can't be here."],
     ['miku',"Fuck off, you can't tell me what to do.","yell"],
@@ -194,7 +195,7 @@ const SCENES={
   unveiledEnd:[
     ['saint2',"I underestimated you. To beat Ratthew. To defeat me."],
     ['saint2',"It's been a long while since I've had a formidable opponent."],
-    ['miku',"Aww, don't blow smoke up my ass.","smug"],
+    ['miku',"Aww, don't blow smoke up my ass.","embarrassed"],
     ['saint2',"LANGUAGE!"],
     ['miku',"Fine. Now where is the amulet?"],
     ['saint2',"I saw another rat with it."],
@@ -203,14 +204,14 @@ const SCENES={
     ['miku',"Not Ratthew..."]],
   /* the first fight on Floor 3 */
   floor3:[
-    ['miku',"Where am I now?"],
+    ['miku',"Where am I now?","unsure"],
     ['miku',"A city under the city?"]],
   dryad:[
     ['dryad',"Go no further, {class}."],
     ['miku',"Dryads still exist?"],
     ['dryad',"Yes, and you of the upper world are not welcome."],
     ['miku',"Listen, all I need is an amulet."],
-    ['miku',"I think a rat took it? Or maybe a fairy?"],
+    ['miku',"I think a rat took it? Or maybe a fairy?","unsure"],
     ['dryad',"Fae business is not mine, {class}."],
     ['dryad',"I suppose we battle then. I will not show restraint."],
     ['miku',"I can respect that.","smug"]],
@@ -271,6 +272,6 @@ const SCENES={
   kingEnd:[
     ['king',"Well deserved."],
     {cue:'toss',ms:1100},
-    ['miku',"THE AMULET THANK FUCK!","yell"],
+    ['miku',"THE AMULET THANK FUCK!","happy"],
     ['king',"See you next time, {class}."]]
 };

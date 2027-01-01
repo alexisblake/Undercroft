@@ -139,7 +139,7 @@ function pubWalkTo(e){       // a tap on the room
 }
 function pubBox(k){
   const H=HEROES[k],h=hs(k);
-  if(S.locked&&!unlocked(S.locked)){const L=HEROES[S.locked];return `<b>${L.n}</b><div>${L.blurb}</div><div class="muted">Unlocks at Renown ${L.renown}. You have ${renown()}.</div>`;}
+  if(S.locked&&!unlocked(S.locked)){const L=HEROES[S.locked];return `<b>${L.n}</b><div>${L.blurb}</div><div class="muted">Joins you once you have won the amulet.</div>`;}
   const go=`<button class="btn" data-act="${heatOpen()?'pact':'start'}:${k}">Descend</button>`,wait=h.pending>0?' <b class="wait">An upgrade is waiting.</b>':'';
   const top=`<div class="line"><b>${heroName(k)}</b><span>Lv${h.level}</span>${emb(h.bank)}</div>`;
   if(S.ask==='master')return `${top}<div class="one">${wait||(canTrain(k)?`Next level: ${trainCost(k)} Embers.`:'Fully trained.')}</div><div class="row">${go}<button class="btn${wait?'':' ghost'}" data-act="train:${k}">Train</button></div>`;
@@ -171,9 +171,9 @@ function pubReady(){
 function pubSlide(d){S.follow=0;const v=document.getElementById('pubview');v.scrollTo({left:d<0?0:v.scrollWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
 /* The notice board: story and progress, the rules, and everything there is to find. */
 function board(){
-  const T=S.tab,rn=renown();
+  const T=S.tab;
   const news=()=>`<div class="story"><p class="px" style="color:var(--pink)">The Duke\u2019s Amulet</p><p>You\u2019re a traveler, passing through a town with a problem. The Duke\u2019s amulet has been stolen and carried down beneath the streets: through the underbelly, the sewers, and the ruins of the old city, all the way to the court of the Fae Prince. Only a duel will win it back.</p><p class="muted">Deepest discovered: ${LAYERS[Math.min(4,meta.depth)].n}.${meta.clears?' Amulet recovered '+meta.clears+(meta.clears>1?' times.':' time.'):''}</p></div>
-    <div class="box" style="margin-top:12px"><h3>Renown ${rn}</h3><p class="muted">Every level any hero gains adds 1 Renown. Renown unlocks new heroes.</p>${Object.keys(HEROES).filter(k=>!unlocked(k)).map(k=>`<p>${HEROES[k].n} unlocks at Renown ${HEROES[k].renown}.</p>`).join('')}</div>
+    <div class="box" style="margin-top:12px"><h3>Your party</h3><p class="muted">${unlocked('cutpurse')?'The Rogue and The Mage are with you. Tap a hero at the table to switch.':'Win the amulet once as The Knight, and The Rogue and The Mage join you.'}</p></div>
     <p class="muted" style="margin-top:18px">${S.saveMode==='cloud'?'Progress saves to your Claude account after each run.':'Progress saves in this browser after each run.'} A run abandoned midway is lost.</p>
     <p><button class="btn ghost" data-act="reset">${S.resetArm?'Tap again to erase':'Reset progress'}</button></p>`;
   return `<div class="row" style="justify-content:space-between"><h2>Notice board</h2><button class="btn" data-act="home">Back</button></div>

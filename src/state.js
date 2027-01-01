@@ -8,8 +8,7 @@ const heroState=()=>({level:1,bank:0,pending:0,opts:null,forms:{},runs:0,wins:0,
 function freshMeta(){const m={v:2,runs:0,wins:0,savedAt:0,depth:1,clears:0,scenes:{},fell:'',hero:'runaway',heroes:{}};Object.keys(HEROES).forEach(k=>m.heroes[k]=heroState());return m;}
 let meta=freshMeta();
 const hs=id=>meta.heroes[id]||(meta.heroes[id]=heroState());
-const renown=()=>Object.keys(HEROES).reduce((a,k)=>a+hs(k).level-1,0);
-const unlocked=id=>renown()>=HEROES[id].renown;
+const unlocked=id=>id==='runaway'||(meta.clears||0)>0;      // the first amulet brings the whole party
 const picked=()=>HEROES[meta.hero]&&unlocked(meta.hero)?meta.hero:'runaway';   // who stands by the hearth in the pub
 let S={screen:'home',tab:'play'}, run=null;
 

@@ -128,14 +128,14 @@ async def main():
         check(got == {'tiles': [64, 64, 64], 'rogue': 0, 'still': [True, True]}, f'each Knight line has its tile, and heroes stand still on the style screen {got}')
 
         print('The pub')
-        got = await pg.evaluate("""async()=>{const out={},save=JSON.stringify(meta),wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=q=>document.querySelector(q).click(),v=()=>document.getElementById('pubview');
+        got = await pg.evaluate("""async()=>{const out={},save=JSON.stringify(meta),wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=q=>document.querySelector(q).click(),v=()=>document.getElementById('pubview');meta.clears=0;meta.hero='runaway';hs('runaway').level=30;S.cast=null;
           const people=()=>[...document.querySelectorAll('.pub .who[data-who]')].map(e=>e.classList[2]+' '+e.classList[1]).sort().join();
           S.screen='home';S.pubX=null;render();out.right=v().scrollLeft>v().scrollWidth-v().clientWidth-2;out.start=people();
-          v().scrollLeft=0;await wait(60);tap('[data-act="pick:ashbound"]');out.locked=meta.hero==='runaway'&&document.querySelector('.pubbox').textContent.includes('Renown 4')&&!!document.querySelector('.who.ashbound.shut');
+          v().scrollLeft=0;await wait(60);tap('[data-act="pick:ashbound"]');out.locked=meta.hero==='runaway'&&document.querySelector('.pubbox').textContent.includes('won the amulet')&&!!document.querySelector('.who.ashbound.shut')&&!!document.querySelector('.who.cutpurse.shut');tap('[data-act="pick:cutpurse"]');out.locked=out.locked&&meta.hero==='runaway';startRun('cutpurse');out.locked=out.locked&&S.screen==='home';hs('runaway').level=1;meta.clears=1;S.locked=0;render();out.locked=out.locked&&!document.querySelector('.who.shut');v().scrollLeft=0;await wait(60);
           out.stays=v().scrollLeft===0;tap('[data-act="pick:cutpurse"]');for(let i=0;i<150&&pubBusy();i++)await wait(100);out.rogue=people();out.saved=JSON.parse(localStorage.getItem(SAVE_KEY)).hero;
           out.goes=[];for(const [q,s] of [['[data-act^="arms:"]','arms'],['[data-act^="cust:"]','custom'],['[data-act="board"]','board']]){tap(q);out.goes.push(S.screen===s&&(s==='board'||(S.wh==='cutpurse')));if(s==='board')for(const t of ['rules','cards','news']){tap(`[data-act="tab:${t}"]`);out.goes.push(app.textContent.length>300);}tap('[data-act="home"]');}
-          tap('[data-act="ask:master"]');out.goes.push(!!document.querySelector('.pubbox [data-act="start:cutpurse"]'));tap('.pubbox [data-act="train:cutpurse"]');out.goes.push(S.screen==='train'&&S.th==='cutpurse');tap('[data-act="home"]');
-          tap('[data-act="leave"]');out.door=S.screen==='home'&&S.cast.cutpurse.pose==='walk';tap('.pub .room');out.stay=S.screen==='map';tap('[data-act="start:cutpurse"]');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
+          tap('[data-act="ask:master"]');out.goes.push(!!document.querySelector('.pubbox [data-act="pact:cutpurse"]'));tap('.pubbox [data-act="train:cutpurse"]');out.goes.push(S.screen==='train'&&S.th==='cutpurse');tap('[data-act="home"]');
+          tap('[data-act="leave"]');out.door=S.screen==='home'&&S.cast.cutpurse.pose==='walk';tap('.pub .room');out.stay=S.screen==='map';tap('[data-act="pact:cutpurse"]');tap('[data-act="start:cutpurse"]');out.run=S.screen+' '+run.hero;S.screen='home';S.ask=0;
           hs('runaway').level=5;out.box=[];const fits=n=>{const b=document.querySelector('.pubbox'),l=b.querySelector('.lines');if(l.scrollHeight>b.clientHeight-8||l.scrollWidth>b.clientWidth)out.box.push(n);};
           for(const k in HEROES)for(const nm of ['','Wwwwwwwwwwwwww']){hs(k).name=nm;meta.hero=k;for(const wait of [0,2]){hs(k).pending=wait;hs(k).bank=9999;for(const m of ['','master','more']){S.ask=m==='more'?0:m;S.more=m==='more';render();fits(k+m+nm+wait);}}}S.ask=S.more=0;
           // chosen colors: they stay on the masked pixels, and never move the picture
@@ -145,7 +145,7 @@ async def main():
           meta=JSON.parse(save);S.pubX=null;render();return out;}""")
         check(got['right'] and got['stays'] and got['start'] == 'ashbound seated,cutpurse seated,runaway standing' and got['rogue'] == 'ashbound seated,cutpurse standing,runaway seated' and got['saved'] == 'cutpurse',
               f'it opens at the hearth, and tapping a hero at the table swaps them {got}')
-        check(got['locked'] and all(got['goes']) and got['stay'] and got['door'] and got['run'] == 'fight cutpurse', 'the Mage is locked at first; rack, mirror, notice board and door all work')
+        check(got['locked'] and all(got['goes']) and got['stay'] and got['door'] and got['run'] == 'fight cutpurse', 'Rogue and Mage are locked until the first win, whatever the levels; rack, mirror, notice board and door all work')
         check(not got['box'] and not got['tint'], f"the box never overflows, and style colors stay on hair {got['box'][:4]} {got['tint']}")
         for w, h in [(360, 640), (390, 844), (1200, 860)]:
             await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate("()=>{S.pubX=null;render()}")
@@ -154,7 +154,7 @@ async def main():
         await pg.set_viewport_size({'width': 390, 'height': 760})
 
         print('Walking in the pub')
-        got = await pg.evaluate("""()=>{const out={bad:[]},on=S.pubOn;S.screen='home';S.pubX=null;S.cast=null;render();S.pubOn=1;   // the clock is turned by hand here
+        got = await pg.evaluate("""()=>{const out={bad:[]},on=S.pubOn;meta.clears=1;S.screen='home';S.pubX=null;S.cast=null;render();S.pubOn=1;   // the clock is turned by hand here
           const run=()=>{let n=0;while(pubBusy()&&n++<4000){pubMove(16);const c=S.cast.runaway;if(c.pose==='walk'&&c.x<CORNER[0]-1&&c.y>BACK+1)out.bad.push(['through the table',Math.round(c.x),Math.round(c.y)]);}return n<4000;};
           for(let x=-40;x<820;x+=95)for(let y=150;y<720;y+=60){const p=spotFor(x,y);send('runaway',p);const c=S.cast.runaway;if(!run()||Math.hypot(c.x-p[0],c.y-p[1])>.01||c.pose!=='standing')out.bad.push(['not there',x,y,c.x,c.y,c.pose]);
             if((Math.abs(p[0]-582)<66&&p[1]<500)||p[0]<FLOOR.l||p[0]>FLOOR.r||p[1]<FLOOR.t||p[1]>FLOOR.b)out.bad.push(['bad spot',x,y,p]);}
@@ -172,21 +172,22 @@ async def main():
         await pg.evaluate("()=>document.querySelector('.pub .room').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:document.querySelector('.pub .room').getBoundingClientRect().left+60,clientY:document.querySelector('.pub .room').getBoundingClientRect().top+430}))")
         await pg.wait_for_function("S.cast.runaway.x===60&&!pubBusy()&&S.follow===0", timeout=12000)
         cam = await pg.evaluate("()=>document.getElementById('pubview').scrollLeft")
-        await pg.evaluate("()=>{S.cast=null;S.pubX=null;S.ask='master';render();document.querySelector('[data-act=\"start:runaway\"]').click()}"); await pg.wait_for_timeout(150)
+        await pg.evaluate("()=>{meta.clears=0;S.cast=null;S.pubX=null;S.ask='master';render();document.querySelector('[data-act=\"start:runaway\"]').click()}"); await pg.wait_for_timeout(150)
         way = await pg.evaluate("()=>S.screen+S.cast.runaway.pose"); await pg.mouse.click(200, 300)
         check(cam == 0 and way == 'homewalk' and await pg.evaluate("()=>S.screen==='fight'&&!S.leaving&&!S.cast"), f'a tap moves her and the view follows; a second tap skips the way to the door {cam} {way}')
 
         got = await pg.evaluate("""async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={},R=S.cast=null;S.screen='home';S.ask='master';S.pubX=0;render();S.pubOn=1;
           const btn=document.querySelector('[data-act^="start:"]'),turn=f=>{let n=0;const p=k=>S.cast[k].pose;while(pubBusy()&&n++<4000&&!(f&&f())){const b={};for(const k in S.cast)b[k]=p(k);pubMove(16);for(const k in S.cast)b[k]===p(k)?pubDraw(k):pubRedraw(k);}};
-          S.strollNext=0;stroll();out.up=S.stroll&&S.stroll.k==='cutpurse'&&S.cast.cutpurse.pose==='rise'&&S.cast.ashbound.pose==='seated';   // the Mage is locked
+          S.strollNext=0;stroll();out.shut=!S.stroll;meta.clears=1;const luck=Math.random;Math.random=()=>0;      // locked heroes stay seated; after a win the first one at the table gets up
+          S.strollNext=0;stroll();out.up=S.stroll&&S.stroll.k==='cutpurse'&&S.cast.cutpurse.pose==='rise'&&S.cast.ashbound.pose==='seated';
           turn();const c=S.cast.cutpurse;out.away=c.pose==='standing'&&c.seat===0&&!!document.querySelector('.who.cutpurse.'+(looksAt(c.x,c.y)?'behind':'standing'));stroll();S.stroll.until=1;stroll();turn();
           out.back=S.cast.cutpurse.pose==='seated'&&!!document.querySelector('.who.cutpurse.seated');stroll();out.done=!S.stroll;
           out.box=btn.isConnected&&btn===document.querySelector('[data-act^="start:"]');
           // picked while she is out: she goes to the hearth, and the Knight takes her chair
           S.strollNext=0;stroll();turn(()=>S.cast.cutpurse.pose==='walk');pickHero('cutpurse');stroll();turn();const p=S.cast;
           out.swap=!S.stroll&&p.cutpurse.x===HEARTH[0]&&p.cutpurse.seat===null&&p.runaway.pose==='seated'&&p.runaway.seat===0;
-          pickHero('runaway');S.strollNext=Infinity;S.pubOn=0;S.ask=0;S.cast=null;S.pubX=null;render();return out;}""")
-        check(all(got.values()) and len(got) == 6, f'heroes at the table stroll and come back, and the box stays untouched {got}')
+          pickHero('runaway');Math.random=luck;meta.clears=0;S.strollNext=Infinity;S.pubOn=0;S.ask=0;S.cast=null;S.pubX=null;render();return out;}""")
+        check(all(got.values()) and len(got) == 7, f'heroes at the table stroll and come back, and the box stays untouched {got}')
 
         print('The map')
         got = await pg.evaluate("""()=>{const out={},keep=JSON.stringify(meta),tap=q=>document.querySelector(q).click(),txt=()=>document.querySelector('.pubbox').textContent;
@@ -226,7 +227,7 @@ async def main():
           tap('[data-act^="perk:"]');let h=hs(R);out.free=[same,a.split(',').length,h.pending,h.bank,Object.values(h.perks).reduce((x,y)=>x+y,0)];
           // levels: 6, 10, 14 ...; paying is refused without the Embers; one at a time
           load({level:1,forms:{},bank:15,perks:{}});S.screen='train';render();out.buy=[tap('[data-act="level"]'),hs(R).bank,hs(R).level,hs(R).pending,tap('[data-act="level"]')];tap('[data-act^="perk:"]');out.buy.push(tap('[data-act="level"]'),hs(R).bank);
-          hs(R).bank=10;render();tap('[data-act="level"]');out.news=app.textContent.includes('Iron Broadsword');out.renown=renown();
+          hs(R).bank=10;render();tap('[data-act="level"]');out.news=app.textContent.includes('Iron Broadsword');
           // every level up to the last, then training closes
           hs(R).bank=9999;for(let i=0;i<40;i++){tap('[data-act^="perk:"]');tap('[data-act="level"]');}out.all=[hs(R).level,hs(R).pending,perksLeft(R),tap('[data-act="level"]')];
           // the smith
@@ -236,16 +237,16 @@ async def main():
           // banking at the end of a run
           load({level:1,forms:{},bank:3,perks:{}});startRun(R);run.embers=20;run.heat=5;run.deck=['strike'];end(false);out.end=[hs(R).bank,hs(R).level,app.textContent.includes('banks 30 Embers')&&app.textContent.includes('33'),!!document.querySelector('[data-act^="perk:"]')];
           // locked cards, by hero, line, form and pact
-          const pool=(k,w,t,bare)=>{meta=freshMeta();hs('cutpurse').level=6;hs(R).level=6;hs(k).weapon=w;hs(k).forms={[w]:t};if(bare){meta.clears=1;hs(k).pacts=['bare'];}startRun(k);S.dlg&&endTalk();const s=new Set();for(let i=0;i<400;i++){lootPick(3).forEach(c=>s.add(c));lootPick(3,true).forEach(c=>s.add(c));makeShop().items.forEach(x=>s.add(x.id));}return Object.keys(LOCKED).filter(c=>s.has(c)).join();};
+          const pool=(k,w,t,bare)=>{meta=freshMeta();if(k!==R)meta.clears=1;hs('cutpurse').level=6;hs(R).level=6;hs(k).weapon=w;hs(k).forms={[w]:t};if(bare){meta.clears=1;hs(k).pacts=['bare'];}startRun(k);S.dlg&&endTalk();const s=new Set();for(let i=0;i<400;i++){lootPick(3).forEach(c=>s.add(c));lootPick(3,true).forEach(c=>s.add(c));makeShop().items.forEach(x=>s.add(x.id));}return Object.keys(LOCKED).filter(c=>s.has(c)).join();};
           out.loot=[pool(R,'blade',0),pool(R,'blade',1),pool(R,'shield',1),pool(R,'spear',3),pool(R,'blade',1,1),pool(R,'blade',2,1),pool('cutpurse','daggers',0),pool('ashbound','staff',0)];
-          meta=freshMeta();hs('cutpurse').perks.fingers=1;startRun('cutpurse');out.fingers=run.deck.includes('adrenaline');
+          meta=freshMeta();meta.clears=1;hs('cutpurse').perks.fingers=1;startRun('cutpurse');out.fingers=run.deck.includes('adrenaline');
           meta=JSON.parse(keep);S.news=null;S.pubX=null;S.cast=null;S.screen='home';render();save();return out;}""")
         none = [None, None, True]
         check(got['fresh'] == [1, 0, 0, '{}', '{}'] + none and got['mid'] == [5, 17 + 15 + 19, 0, '{"blade":2,"shield":0}', '{"tougher":2,"medic":1,"hedge":1}'] + none
               and got['maxed'][:4] == [22, 100 + 260 + 0 + 39, 0, '{"blade":3,"shield":3,"spear":1}'] and got['maxed'][-1] and got['pend'][:4] == [3, 4, 1, '{"blade":1}'],
               f"old saves keep levels, upgrades and forms; leftovers go to the bank {[got[k] for k in ('fresh', 'mid', 'maxed', 'pend')]}")
         check(got['free'] == [True, 3, 0, 4, 2] and got['closed'] == 'nonefalse', f"a waiting upgrade is free, leaving never rerolls it, and a fully trained hero can't pay {got['free']} {got['closed']}")
-        check(got['buy'] == ['ok', 9, 2, 1, 'none', 'off', 9] and got['news'] and got['renown'] == 2 and got['all'] == [13, 0, 0, 'none'], f"levels cost 6, 10, 14, and unlock weapons and Renown {got['buy']} {got['news']} {got['renown']} {got['all']}")
+        check(got['buy'] == ['ok', 9, 2, 1, 'none', 'off', 9] and got['news'] and got['all'] == [13, 0, 0, 'none'], f"levels cost 6, 10, 14, and unlock weapons {got['buy']} {got['news']} {got['all']}")
         check(got['shows'] and got['forge'] == ['ok', 75, 'ok', 50, 'ok', 0, 'none', 'off', '{"blade":3}'], f"the smith shows the next form and takes 10, 25, 50 {got['shows']} {got['forge']}")
         check(got['names'] == 'The Truthteller,Dawnbreaker,The Oathkeeper,The Last Bastion' + 'true' and got['said'], f"weapon names, and the Dawnbreaker and Last Bastion icons {got['names']} {got['said']}")
         check(got['end'] == [33, 1, True, False], f"a run only banks its Embers, with the Heat bonus {got['end']}")
@@ -393,11 +394,13 @@ async def main():
         check([b1, b2] == [want['rattrick'], want['rattrickEnd']] and lies and up[0] == 'again' and up[3] and gone == 'hidden' and after == 'reward', f'Rattrick talks before his fight, and vanishes from the ground after it {len(b1)} {len(b2)} {lies} {up} {gone} {after}')
         await pg.evaluate("()=>{delete meta.scenes.fae;enter({kind:'fight',mon:'pixies'})}"); k0 = await scene()
         await pg.evaluate("()=>{enter({kind:'fight',mon:'king'});run.chamber=PLAN.length}"); held2 = await upto(3)
-        await pg.evaluate("()=>{endTalk();delete meta.scenes.king;enter({kind:'fight',mon:'king'});run.chamber=PLAN.length}"); k1 = await scene()
+        await pg.evaluate("()=>{endTalk();delete meta.scenes.king;enter({kind:'fight',mon:'king'});run.chamber=PLAN.length;meta.clears=0}"); k1 = await scene()
         await pg.evaluate(blow); await pg.wait_for_function(talks, timeout=9000); thrown = await upto(1)
         await pg.wait_for_function("()=>S.dlg&&S.dlg.i===2", timeout=3000)
         await pg.evaluate("()=>{S.dlg.i=0;S.dlg.shown=0;drawTalk()}"); k2 = await scene()
         won = await pg.evaluate("()=>[S.screen,run.amulet]")
+        party = await pg.evaluate("()=>{const first=app.textContent.includes('Your party is here'),open=unlocked('cutpurse')&&unlocked('ashbound');run.party=0;render();return [first,open,app.textContent.includes('Your party is here')]}")
+        check(party == [True, True, False], f'the first win brings the Rogue and the Mage, and says so once {party}')
         check([k0, k1, k2] == [want['fae'], want['king'], want['kingEnd']] and held2[:2] == ['hold', True] and thrown[0] == 'toss' and thrown[4] and won == ['end', 1], f'The Fae Prince shows the amulet, and throws it to her when he loses {len(k0)} {len(k1)} {len(k2)} {held2} {thrown} {won}')
         await pg.evaluate("()=>{startRun('runaway');if(S.dlg)endTalk()}")
         # a halfway scene also comes when Burn does it at the end of a turn
@@ -437,7 +440,7 @@ async def main():
         got = await pg.evaluate('''()=>{const keep=JSON.stringify(meta),o={},h=hs('runaway'),come=()=>{openMap();goPlace('smithy');const id=S.dlg&&S.dlg.id;if(S.dlg)endTalk();return id;};meta.scenes={godfrey:1};h.forms={};h.bank=99;h.level=9;S.smithLine='';
           o.before=[come(),come()];S.wh='runaway';S.screen='smith';forge('runaway','blade');o.quiet=[S.screen,S.dlg];const l=[];for(let i=0;i<30;i++)l.push(come());
           o.first=l[0];o.all=[...new Set(l)].sort();o.twice=l.some((x,i)=>i&&x===l[i-1]);h.forms.blade=2;S.screen='smith';forge('runaway','blade');o.final=[S.screen,S.dlg&&S.dlg.id];endTalk();o.back=[S.screen,app.textContent.includes('is now the Dawnbreaker')];
-          hs('cutpurse').level=9;meta.hero='cutpurse';o.rogue=come();meta=JSON.parse(keep);S.screen='fight';startRun('runaway');if(S.dlg)endTalk();return o;}''')
+          hs('cutpurse').level=9;meta.clears=1;meta.hero='cutpurse';o.rogue=come();meta=JSON.parse(keep);S.screen='fight';startRun('runaway');if(S.dlg)endTalk();return o;}''')
         check(got == {'before': ['smithReady'] * 2, 'quiet': ['smith', None], 'first': 'smithWell', 'all': ['smithHolding', 'smithHot', 'smithWell'], 'twice': False, 'final': ['smithy', 'smithFinal'], 'back': ['smith', True], 'rogue': None},
               f'Godfrey greets her before and after her first improvement, and admires a final form {got}')
         await pg.evaluate("()=>{meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]))}")
@@ -477,7 +480,7 @@ async def main():
             pg, errs = await b.new_page(viewport={'width': 390, 'height': 760}), []
             pg.on('pageerror', lambda e: errs.append(str(e))); await pg.goto(url)
             await pg.wait_for_function("typeof S!=='undefined' && S.screen==='title'", timeout=60000)
-            await pg.evaluate("()=>{S.screen='home';S.strollNext=Infinity;meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]));hs('cutpurse').level=5}")   # Renown 4 unlocks the Mage
+            await pg.evaluate("()=>{S.screen='home';S.strollNext=Infinity;meta.scenes=Object.fromEntries(Object.keys(SCENES).map(k=>[k,1]));meta.clears=1}")   # one win unlocks the Rogue and the Mage
             for mon in mons:
                 e0 = len(errs)
                 await pg.evaluate(f"()=>{{startRun('{hero}');run.layer=MON2['{mon}']?2:1;enter({{kind:'fight',mon:'{mon}'}})}}")

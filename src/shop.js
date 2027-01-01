@@ -61,10 +61,9 @@ const perksOpen=k=>Object.keys(HEROES[k].perks).filter(p=>(hs(k).perks[p]||0)<HE
 const perksLeft=k=>perksOpen(k).reduce((a,p)=>a+HEROES[k].perks[p].max-(hs(k).perks[p]||0),0);
 const canTrain=k=>perksLeft(k)>hs(k).pending;          // closed once every upgrade is owned
 function buyLevel(k){
-  const h=hs(k),cost=trainCost(k),r0=renown();if(h.pending>0||!canTrain(k)||h.bank<cost)return;
+  const h=hs(k),cost=trainCost(k);if(h.pending>0||!canTrain(k)||h.bank<cost)return;
   h.bank-=cost;h.level++;h.pending++;
-  S.news=[...WEAPONS[k].filter((w,i)=>WUNLOCK[i]===h.level).map(w=>`<b>New weapon: ${w.forms[0]}.</b> Equip it at the weapon rack.`),
-    ...Object.values(HEROES).filter(x=>x.renown>r0&&x.renown<=renown()).map(x=>`<b>Renown ${renown()}. New hero: ${x.n}.</b>`)];
+  S.news=[...WEAPONS[k].filter((w,i)=>WUNLOCK[i]===h.level).map(w=>`<b>New weapon: ${w.forms[0]}.</b> Equip it at the weapon rack.`)];
   perkChoices(k);save();render();
 }
 function perkChoices(k){       // the offer stays the same until one is taken
